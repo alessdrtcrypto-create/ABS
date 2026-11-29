@@ -27,6 +27,7 @@ class Settings:
     # Correzione Dixon-Coles sui risultati bassi (rho negativo = piu' pareggi 0-0/1-1)
     dixon_coles_rho: float = field(default_factory=lambda: _env_float("ABS_DC_RHO", -0.05))
     history_dir: str = field(default_factory=lambda: os.environ.get("ABS_HISTORY_DIR", "data/history"))
+    registry_path: str = field(default_factory=lambda: os.environ.get("ABS_REGISTRY", "data/registro.json"))
 
 
 # Classificazione bookmaker: sharp (mercato professionale), asian (book asiatici), soft (europei/retail)

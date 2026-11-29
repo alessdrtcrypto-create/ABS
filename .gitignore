@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 data/history/*.json
 .streamlit/secrets.toml
+data/registro.json
+data/*.tmp

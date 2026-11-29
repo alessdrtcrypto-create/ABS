@@ -120,6 +120,25 @@ def pct(x):
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
+def add_to_registry_form(p: Pick, key: str):
+    from abs_analyzer.tracker import Bet, Registro
+
+    res_ = ss.get("result")
+    with st.popover("➕ Aggiungi al registro giocate"):
+        with st.form(f"reg_{key}"):
+            quota = st.number_input("Quota presa", min_value=1.01, value=float(p.quota_migliore or p.quota_consigliata_min or 1.9), step=0.01)
+            stake = st.number_input("Stake (unita')", min_value=0.1, value=float(p.stake_unita), step=0.5)
+            book = st.text_input("Bookmaker", p.bookmaker_migliore or "")
+            if st.form_submit_button("Salva"):
+                snap_ = res_.snapshot if res_ else None
+                Registro(Settings().registry_path).add(Bet(
+                    partita=f"{snap_.home_team} - {snap_.away_team}" if snap_ else "?",
+                    campionato=snap_.league if snap_ else None, mercato=p.mercato, esito_giocato=p.esito,
+                    bookmaker=book or None, quota=quota, stake=stake, prob_modello_pct=p.probabilita_pct,
+                    fiducia=p.fiducia))
+                st.success("Giocata salvata: aggiorna risultato e quota di chiusura nella pagina 'Registro giocate'.")
+
+
 def show_pick(p: Pick, main: bool = False):
     color = {"alta": "🟢", "media": "🟡", "bassa": "🔴"}[p.fiducia]
     box = st.container(border=True)
@@ -133,6 +152,8 @@ def show_pick(p: Pick, main: bool = False):
     c[4].metric("EV", "-" if p.valore_atteso_pct is None else f"{p.valore_atteso_pct:+.1f}%")
     c[5].metric("Stake", f"{p.stake_unita:g} u", p.fiducia, delta_color="off")
     box.write(p.motivazione)
+    with box:
+        add_to_registry_form(p, f"{p.mercato}_{p.esito}_{main}")
 
 
 # ============================================================ input

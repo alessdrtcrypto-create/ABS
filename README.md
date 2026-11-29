@@ -68,6 +68,26 @@ python -m abs_analyzer analizza stringa.png --no-ricerca --note "interessa il me
 python -m abs_analyzer quant examples/atletico_mineiro_vasco.json
 ```
 
+## Registro giocate (ROI e CLV)
+Per sapere **con i numeri** se il metodo ha un vantaggio, registra ogni giocata:
+- dalla scheda Pronostico con **➕ Aggiungi al registro giocate**, oppure dalla pagina **Registro giocate** (menu laterale);
+- a partita iniziata inserisci la **quota di chiusura** dello stesso esito e, a fine partita, il risultato.
+
+Il registro calcola profitto, ROI, percentuale di vinte (anche contro quelle attese dal modello), drawdown massimo,
+**CLV** (quanto la tua quota batte quella di chiusura) e statistiche per mercato, fiducia, campionato e bookmaker.
+Un verdetto automatico indica se ROI e CLV sono statisticamente significativi o ancora dovuti al caso.
+I dati restano in `data/registro.json` (non pubblicati nel repository).
+
+```bash
+python -m abs_analyzer registro aggiungi --partita "Atletico MG - Vasco" --mercato Multigol --esito "1-4" --quota 1.32 --stake 1 --prob 79
+```
+```bash
+python -m abs_analyzer registro chiudi <id> --risultato vinta --chiusura 1.28
+```
+```bash
+python -m abs_analyzer registro riepilogo
+```
+
 ## Configurazione (facoltativa)
 Le variabili d'ambiente sono in `.env.example`: modello (predefinito `claude-opus-5-5`), soglia value, quota di gol nel 1° tempo,
 numero massimo di ricerche web. Le chiamate usano il fallback automatico del server

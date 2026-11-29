@@ -26,8 +26,49 @@ def main(argv=None) -> int:
     q = sub.add_parser("quant", help="Solo motore quantitativo da un JSON di dati (nessuna chiamata AI)")
     q.add_argument("json_file")
 
+    r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
+    rs = r.add_subparsers(dest="azione", required=True)
+    ra = rs.add_parser("aggiungi")
+    ra.add_argument("--partita", required=True)
+    ra.add_argument("--mercato", required=True)
+    ra.add_argument("--esito", required=True)
+    ra.add_argument("--quota", type=float, required=True)
+    ra.add_argument("--stake", type=float, default=1.0)
+    ra.add_argument("--bookmaker")
+    ra.add_argument("--campionato")
+    ra.add_argument("--prob", type=float, help="Probabilita' del modello in %%")
+    ra.add_argument("--fiducia", choices=["alta", "media", "bassa"])
+    rc = rs.add_parser("chiudi", help="Inserisce risultato e/o quota di chiusura")
+    rc.add_argument("id")
+    rc.add_argument("--risultato", choices=["vinta", "persa", "rimborsata", "mezza vinta", "mezza persa", "in attesa"])
+    rc.add_argument("--chiusura", type=float, help="Quota di chiusura dello stesso esito")
+    rs.add_parser("elenco")
+    rs.add_parser("riepilogo")
+
     args = ap.parse_args(argv)
     settings = Settings()
+
+    if args.cmd == "registro":
+        from .tracker import Bet, Registro, summary
+
+        reg = Registro(settings.registry_path)
+        if args.azione == "aggiungi":
+            b = reg.add(Bet(partita=args.partita, campionato=args.campionato, mercato=args.mercato,
+                            esito_giocato=args.esito, quota=args.quota, stake=args.stake, bookmaker=args.bookmaker,
+                            prob_modello_pct=args.prob, fiducia=args.fiducia))
+            print(f"Giocata registrata con id {b.id}")
+        elif args.azione == "chiudi":
+            b = reg.update(args.id, risultato=args.risultato, quota_chiusura=args.chiusura)
+            print(f"Aggiornata {b.id}: {b.risultato}, chiusura {b.quota_chiusura}")
+        elif args.azione == "elenco":
+            for b in reg.bets:
+                print(f"{b.id}  {b.data}  {b.partita}  {b.esito_giocato} @ {b.quota}  {b.stake}u  -> {b.risultato}"
+                      f"{'' if b.quota_chiusura is None else f'  (chiusura {b.quota_chiusura})'}")
+        else:
+            s = summary(reg.bets)
+            s.pop("andamento")
+            print(json.dumps(s, ensure_ascii=False, indent=1))
+        return 0
 
     if args.cmd == "quant":
         snap = MatchSnapshot.model_validate_json(Path(args.json_file).read_text(encoding="utf-8"))
