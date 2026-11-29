@@ -38,12 +38,15 @@ def main(argv=None) -> int:
     ra.add_argument("--campionato")
     ra.add_argument("--prob", type=float, help="Probabilita' del modello in %%")
     ra.add_argument("--fiducia", choices=["alta", "media", "bassa"])
+    ra.add_argument("--simulata", action="store_true", help="Pronostico monitorato senza soldi reali")
+    ra.add_argument("--note")
     rc = rs.add_parser("chiudi", help="Inserisce risultato e/o quota di chiusura")
     rc.add_argument("id")
     rc.add_argument("--risultato", choices=["vinta", "persa", "rimborsata", "mezza vinta", "mezza persa", "in attesa"])
     rc.add_argument("--chiusura", type=float, help="Quota di chiusura dello stesso esito")
     rs.add_parser("elenco")
-    rs.add_parser("riepilogo")
+    rp = rs.add_parser("riepilogo")
+    rp.add_argument("--vista", choices=["reali", "simulate", "tutte"], default="tutte")
 
     args = ap.parse_args(argv)
     settings = Settings()
@@ -55,17 +58,19 @@ def main(argv=None) -> int:
         if args.azione == "aggiungi":
             b = reg.add(Bet(partita=args.partita, campionato=args.campionato, mercato=args.mercato,
                             esito_giocato=args.esito, quota=args.quota, stake=args.stake, bookmaker=args.bookmaker,
-                            prob_modello_pct=args.prob, fiducia=args.fiducia))
+                            prob_modello_pct=args.prob, fiducia=args.fiducia, simulata=args.simulata, note=args.note))
             print(f"Giocata registrata con id {b.id}")
         elif args.azione == "chiudi":
             b = reg.update(args.id, risultato=args.risultato, quota_chiusura=args.chiusura)
             print(f"Aggiornata {b.id}: {b.risultato}, chiusura {b.quota_chiusura}")
         elif args.azione == "elenco":
             for b in reg.bets:
-                print(f"{b.id}  {b.data}  {b.partita}  {b.esito_giocato} @ {b.quota}  {b.stake}u  -> {b.risultato}"
+                print(f"{b.id}  {'[SIM] ' if b.simulata else ''}{b.data}  {b.partita}  {b.esito_giocato} @ {b.quota}  {b.stake}u  -> {b.risultato}"
                       f"{'' if b.quota_chiusura is None else f'  (chiusura {b.quota_chiusura})'}")
         else:
-            s = summary(reg.bets)
+            bets = {"reali": [b for b in reg.bets if not b.simulata], "simulate": [b for b in reg.bets if b.simulata],
+                    "tutte": reg.bets}[args.vista]
+            s = summary(bets)
             s.pop("andamento")
             print(json.dumps(s, ensure_ascii=False, indent=1))
         return 0

@@ -76,7 +76,7 @@ Per sapere **con i numeri** se il metodo ha un vantaggio, registra ogni giocata:
 Il registro calcola profitto, ROI, percentuale di vinte (anche contro quelle attese dal modello), drawdown massimo,
 **CLV** (quanto la tua quota batte quella di chiusura) e statistiche per mercato, fiducia, campionato e bookmaker.
 Un verdetto automatico indica se ROI e CLV sono statisticamente significativi o ancora dovuti al caso.
-I dati restano in `data/registro.json` (non pubblicati nel repository).
+I dati restano in `data/registro.json` (salvato nel repository, cosi' lo storico non va perso).
 
 ```bash
 python -m abs_analyzer registro aggiungi --partita "Atletico MG - Vasco" --mercato Multigol --esito "1-4" --quota 1.32 --stake 1 --prob 79

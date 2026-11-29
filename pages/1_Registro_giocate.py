@@ -31,14 +31,16 @@ with st.expander("➕ Nuova giocata manuale", expanded=not reg.bets):
         book = c[2].text_input("Bookmaker")
         prob = c[3].number_input("Prob. modello % (facoltativa)", min_value=0.0, max_value=100.0, value=0.0, step=0.5)
         fid = c[4].selectbox("Fiducia", ["", "alta", "media", "bassa"])
-        data = st.date_input("Data")
+        c = st.columns(2)
+        data = c[0].date_input("Data")
+        sim = c[1].checkbox("Simulata (test senza soldi reali)")
         if st.form_submit_button("Salva giocata"):
             if not (partita and mercato and esito):
                 st.error("Compila i campi obbligatori (*).")
             else:
                 reg.add(Bet(data=data.isoformat(), partita=partita, campionato=campionato or None, mercato=mercato,
                             esito_giocato=esito, bookmaker=book or None, quota=quota, stake=stake,
-                            prob_modello_pct=prob or None, fiducia=fid or None))
+                            prob_modello_pct=prob or None, fiducia=fid or None, simulata=sim))
                 st.rerun()
 
 if not reg.bets:
@@ -46,7 +48,11 @@ if not reg.bets:
     st.stop()
 
 # ------------------------------------------------------------ riepilogo
-s = summary(reg.bets)
+vista = st.radio("Riepilogo di", ["Giocate reali", "Giocate simulate (test)", "Tutte"], horizontal=True)
+sel = {"Giocate reali": [b for b in reg.bets if not b.simulata],
+       "Giocate simulate (test)": [b for b in reg.bets if b.simulata],
+       "Tutte": reg.bets}[vista]
+s = summary(sel)
 st.subheader("Riepilogo")
 c = st.columns(6)
 c[0].metric("Giocate chiuse", s["giocate"], f"{s['in_attesa']} in attesa", delta_color="off")

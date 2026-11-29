@@ -29,6 +29,7 @@ class Bet(BaseModel):
     quota_chiusura: Optional[float] = Field(default=None, description="Quota dello stesso esito alla chiusura (decimale)")
     fiducia: Optional[str] = None
     risultato: Esito = "in attesa"
+    simulata: bool = Field(default=False, description="True = pronostico monitorato senza soldi reali")
     note: Optional[str] = None
 
 
