@@ -26,9 +26,11 @@ def validate(snap: MatchSnapshot) -> dict:
                 errors.append(f"{q.bookmaker} {q.market} {side.upper()}: quota fuori scala {vals}")
             if all(v is not None for v in vals) and snap.odds_format == "decimal":
                 pay = payout_pct(vals)
-                lo, hi = (85, 99.5) if q.market == "1X2" else (90, 99.8)
+                lo, hi = (80, 99.5) if q.market == "1X2" else (85, 99.8)
                 if pay is not None and not lo <= pay <= hi:
                     errors.append(f"{q.bookmaker} {q.market} {side.upper()}: payout {pay:.1f}% implausibile -> quote {vals} da ricontrollare")
+                elif pay is not None and q.market != "1X2" and pay < 90:
+                    warnings.append(f"{q.bookmaker} {q.market} {side.upper()}: payout basso {pay:.1f}% (margine alto) -> verifica {vals}")
                 elif pay is not None and q.market == "1X2" and pay > 98:
                     warnings.append(f"{q.bookmaker} 1X2 {side.upper()}: payout {pay:.1f}% molto alto, ricontrolla {vals}")
 

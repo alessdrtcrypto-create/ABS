@@ -74,7 +74,9 @@ def analyze_trends(trends: list[ConfTrend], mk: dict, ht_share: float) -> Option
             "1": _pct(t.euro_1, t.euro_1_pct, t.tot), "X": _pct(t.euro_x, t.euro_x_pct, t.tot),
             "2": _pct(t.euro_2, t.euro_2_pct, t.tot),
             "Over 2.5": _pct(t.over25, t.over25_pct, t.tot), "Under 2.5": _pct(t.under25, t.under25_pct, t.tot),
-            "Goal": _pct(t.gg, t.gg_pct, t.tot), "NoGoal": _pct(t.ng, t.ng_pct, t.tot),
+            # GG+NG puo' essere < TOT (partite non classificate): normalizza sul totale GG+NG
+            "Goal": t.gg / (t.gg + t.ng) if t.gg is not None and t.ng and t.gg + t.ng else _pct(t.gg, t.gg_pct, t.tot),
+            "NoGoal": t.ng / (t.gg + t.ng) if t.gg is not None and t.ng is not None and t.gg + t.ng else _pct(t.ng, t.ng_pct, t.tot),
             "Multigol 1-4": _pct(t.mg14_yes, t.mg14_yes_pct, t.tot),
         }
 
