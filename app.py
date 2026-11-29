@@ -1,0 +1,422 @@
+"""ABS Analyzer - interfaccia web.  Avvio:  streamlit run app.py"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from abs_analyzer.config import Settings
+from abs_analyzer.engine import analyze
+from abs_analyzer.pipeline import AnalysisResult, list_history, save_history
+from abs_analyzer.report import to_markdown
+from abs_analyzer.schemas import MarketQuote, MatchSnapshot, Pick
+
+st.set_page_config(page_title="ABS Analyzer - Stringhe asiatiche", page_icon="⚽", layout="wide")
+
+EXAMPLE = Path(__file__).parent / "examples" / "esempio_stringa.json"
+QUOTE_COLS = list(MarketQuote.model_fields.keys())
+ss = st.session_state
+ss.setdefault("snapshot", None)
+ss.setdefault("result", None)
+
+
+# ============================================================ sidebar
+
+with st.sidebar:
+    st.title("⚽ ABS Analyzer")
+    st.caption("Analisi professionale delle stringhe asiatiche AsianBetSoccer")
+    api_key = st.text_input("Chiave API Anthropic", type="password",
+                            value=os.environ.get("ANTHROPIC_API_KEY", ""),
+                            help="Lascia vuoto se hai gia' configurato ANTHROPIC_API_KEY o `ant auth login`.")
+    model = st.selectbox("Modello", ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2"], index=0)
+    do_research = st.toggle("Ricerca web (statistiche, forma, infortuni, quote esterne)", value=True)
+    with st.expander("Parametri del modello"):
+        value_thr = st.slider("Soglia value bet (EV %)", 0.0, 10.0, 2.0, 0.5)
+        ht_share = st.slider("Quota gol nel 1° tempo", 0.38, 0.50, 0.45, 0.01)
+        rho = st.slider("Correzione Dixon-Coles (rho)", -0.15, 0.05, -0.05, 0.01)
+        effort = st.selectbox("Profondita' di ragionamento (sintesi)", ["medium", "high", "xhigh", "max"], index=1)
+    settings = Settings(model=model, value_threshold_pct=value_thr, ht_goal_share=ht_share,
+                        dixon_coles_rho=rho, effort_synthesis=effort)
+
+    st.divider()
+    st.subheader("Storico analisi")
+    hist = list_history(settings.history_dir)
+    if hist:
+        choice = st.selectbox("Apri un'analisi salvata", ["-"] + [p.name for p in hist[:100]])
+        if choice != "-" and st.button("Carica"):
+            data = json.loads((Path(settings.history_dir) / choice).read_text(encoding="utf-8"))
+            ss.result = AnalysisResult.from_dict(data)
+            ss.snapshot = ss.result.snapshot
+            st.rerun()
+    else:
+        st.caption("Nessuna analisi salvata.")
+
+
+def _client_key():
+    return api_key.strip() or None
+
+
+# ============================================================ helpers
+
+def snapshot_to_df(snap: MatchSnapshot) -> pd.DataFrame:
+    return pd.DataFrame([q.model_dump() for q in snap.quotes], columns=QUOTE_COLS)
+
+
+def _clean(v):
+    if v is None:
+        return None
+    if isinstance(v, float) and math.isnan(v):
+        return None
+    if v is pd.NA or (hasattr(pd, "isna") and not isinstance(v, (list, dict)) and pd.isna(v)):
+        return None
+    return v
+
+
+def df_to_quotes(df: pd.DataFrame) -> list[MarketQuote]:
+    out = []
+    for rec in df.to_dict(orient="records"):
+        rec = {k: _clean(v) for k, v in rec.items()}
+        if not rec.get("bookmaker") or not rec.get("market"):
+            continue
+        rec.setdefault("period", "FT")
+        rec["period"] = rec.get("period") or "FT"
+        out.append(MarketQuote.model_validate(rec))
+    return out
+
+
+def tbl(data) -> pd.DataFrame:
+    """DataFrame con colonne miste convertite in testo (evita errori di serializzazione Arrow)."""
+    df = data if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
+    for col in df.columns:
+        if df[col].dtype == object:
+            df[col] = df[col].map(lambda v: "" if v is None else (v if isinstance(v, str) else str(v)))
+    return df
+
+
+def pct(x):
+    return "-" if x is None else f"{x * 100:.1f}%"
+
+
+def show_pick(p: Pick, main: bool = False):
+    color = {"alta": "🟢", "media": "🟡", "bassa": "🔴"}[p.fiducia]
+    box = st.container(border=True)
+    box.markdown(f"### {color} {p.mercato}: **{p.esito}**" if main else f"**{color} {p.mercato}: {p.esito}**")
+    c = box.columns(6)
+    c[0].metric("Probabilita'", f"{p.probabilita_pct:.1f}%")
+    c[1].metric("Quota fair", "-" if p.quota_fair is None else f"{p.quota_fair:.2f}")
+    c[2].metric("Quota minima", "-" if p.quota_consigliata_min is None else f"{p.quota_consigliata_min:.2f}")
+    c[3].metric("Miglior quota", "-" if p.quota_migliore is None else f"{p.quota_migliore:.2f}",
+                p.bookmaker_migliore or None, delta_color="off")
+    c[4].metric("EV", "-" if p.valore_atteso_pct is None else f"{p.valore_atteso_pct:+.1f}%")
+    c[5].metric("Stake", f"{p.stake_unita:g} u", p.fiducia, delta_color="off")
+    box.write(p.motivazione)
+
+
+# ============================================================ input
+
+st.header("1 · Carica la stringa asiatica")
+col_up, col_note = st.columns([3, 2])
+with col_up:
+    files = st.file_uploader("Screenshot AsianBetSoccer (book singolo o comparatore; anche piu' immagini della stessa partita)",
+                             type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
+    if files:
+        st.image([f.getvalue() for f in files], width=320)
+with col_note:
+    notes = st.text_area("Note per l'analisi (facoltative)",
+                         placeholder="Es. 'la linea handicap e' riferita all'ospite', 'interessa soprattutto il mercato gol', "
+                                     "'partita di coppa', ...", height=120)
+    b1, b2, b3 = st.columns(3)
+    read_btn = b1.button("📷 Leggi immagine", disabled=not files, width="stretch")
+    full_btn = b2.button("🚀 Analisi completa", type="primary", disabled=not files, width="stretch")
+    demo_btn = b3.button("🧪 Dati di esempio", width="stretch")
+
+
+def _images():
+    return [(f.getvalue(), f.type or "image/png") for f in files] if files else []
+
+
+if demo_btn:
+    ss.snapshot = MatchSnapshot.model_validate_json(EXAMPLE.read_text(encoding="utf-8"))
+    ss.result = None
+
+if read_btn or full_btn:
+    from abs_analyzer import llm
+
+    try:
+        with st.spinner("Lettura dei dati dall'immagine..."):
+            ss.snapshot = llm.extract_snapshot(llm.make_client(_client_key()), _images(), settings, hint=notes)
+        ss.result = None
+    except Exception as e:  # noqa: BLE001
+        st.error(f"Errore nella lettura dell'immagine: {e}")
+
+
+def run_analysis(snap: MatchSnapshot):
+    from abs_analyzer import llm
+
+    client = llm.make_client(_client_key())
+    research, stats, sources = "", {}, []
+    with st.status("Analisi in corso...", expanded=True) as status:
+        if do_research:
+            st.write("🔎 Ricerca web: quote esterne, U/O 2.5, volumi, classifica, forma, H2H, infortuni, corner...")
+            research, stats, sources = llm.research_match(client, snap, settings)
+            st.write(f"Fonti consultate: {len(sources)}")
+        st.write("📐 Motore quantitativo: Poisson/Dixon-Coles, correlazioni, flussi sharp/smart, value bet...")
+        quant = analyze(snap, settings, stats)
+        if "errore" in quant:
+            status.update(label="Dati insufficienti", state="error")
+            st.error(quant["errore"])
+            return
+        st.write("🧠 Sintesi e pronostico...")
+        report = llm.synthesize(client, snap, quant, research, settings, notes)
+        res = AnalysisResult(snap, quant, research, stats, sources, report)
+        save_history(res, settings.history_dir)
+        ss.result = res
+        status.update(label="Analisi completata", state="complete", expanded=False)
+
+
+# ============================================================ verifica dati
+
+if ss.snapshot is not None:
+    snap: MatchSnapshot = ss.snapshot
+    st.header("2 · Verifica i dati letti")
+    st.caption("Controlla e, se serve, correggi i valori. Convenzioni: AH = handicap della CASA (negativo = casa favorita); "
+               "a = casa / over / 1, b = ospite / under / 2. Le quote AH/OU possono restare nel formato originale (HK, Malay...).")
+    c = st.columns(4)
+    home = c[0].text_input("Casa", snap.home_team)
+    away = c[1].text_input("Ospite", snap.away_team)
+    league = c[2].text_input("Campionato", snap.league or "")
+    kickoff = c[3].text_input("Calcio d'inizio", snap.kickoff or "")
+    fmt = st.selectbox("Formato quote AH/OU", ["decimal", "hk", "malay", "indo", "unknown"],
+                       index=["decimal", "hk", "malay", "indo", "unknown"].index(snap.odds_format))
+    df = st.data_editor(
+        snapshot_to_df(snap), num_rows="dynamic", width="stretch", key="editor",
+        column_config={
+            "market": st.column_config.SelectboxColumn("market", options=["AH", "OU", "1X2"], required=True),
+            "period": st.column_config.SelectboxColumn("period", options=["FT", "HT"], required=True),
+        },
+    )
+    if snap.extraction_notes:
+        with st.expander("Note di lettura"):
+            for n in snap.extraction_notes:
+                st.write("• " + n)
+    try:
+        edited = MatchSnapshot(home_team=home, away_team=away, league=league or None, kickoff=kickoff or None,
+                               page_type=snap.page_type, odds_format=fmt, quotes=df_to_quotes(df),
+                               extraction_notes=snap.extraction_notes)
+    except Exception as e:  # noqa: BLE001
+        st.error(f"Dati non validi: {e}")
+        edited = None
+
+    cc = st.columns(2)
+    go = cc[0].button("📊 Analizza e crea il pronostico", type="primary", disabled=edited is None, width="stretch")
+    quick = cc[1].button("📐 Solo analisi quantitativa (senza AI)", disabled=edited is None, width="stretch")
+    if edited is not None and (go or (full_btn and ss.result is None)):
+        try:
+            run_analysis(edited)
+        except Exception as e:  # noqa: BLE001
+            st.error(f"Errore durante l'analisi: {e}")
+    if edited is not None and quick:
+        ss.result = AnalysisResult(edited, analyze(edited, settings))
+
+
+# ============================================================ risultati
+
+res: AnalysisResult | None = ss.result
+if res is not None:
+    q = res.quant
+    st.header(f"3 · {res.snapshot.home_team} - {res.snapshot.away_team}")
+    if "errore" in q:
+        st.error(q["errore"])
+        st.stop()
+    for w in q.get("avvisi", []):
+        st.warning(w)
+
+    tabs = st.tabs(["🎯 Pronostico", "📈 Movimenti & correlazioni", "💰 Flussi / sharp / smart",
+                    "⚖️ Comparazione & value", "📊 Probabilita' mercati", "🚩 Corner & HT", "📚 Statistiche & news", "🗂 Dati"])
+
+    with tabs[0]:
+        r = res.report
+        if r is None:
+            st.info("Solo analisi quantitativa: esegui 'Analizza e crea il pronostico' per il report completo.")
+        else:
+            st.success(r.verdetto_sintetico)
+            st.subheader("Pronostico principale")
+            show_pick(r.pronostico_principale, main=True)
+            st.subheader("Alternative")
+            for p in r.pronostici_alternativi:
+                show_pick(p)
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Rischi e segnali contrari**")
+                for x in r.rischi_e_segnali_contrari:
+                    st.write("⚠️ " + x)
+            with c2:
+                st.markdown("**Mercati da evitare**")
+                for x in r.mercati_da_evitare:
+                    st.write("⛔ " + x)
+            st.caption("Affidabilita' dati: " + r.affidabilita_dati)
+        md = to_markdown(res)
+        d1, d2 = st.columns(2)
+        d1.download_button("⬇️ Scarica report (Markdown)", md, file_name="pronostico.md", width="stretch")
+        d2.download_button("⬇️ Scarica dati completi (JSON)", json.dumps(res.to_dict(), ensure_ascii=False, indent=1, default=str),
+                           file_name="analisi.json", width="stretch")
+
+    with tabs[1]:
+        m = q["modello"]
+        g = m["gol_attesi_consenso_cu"]
+        c = st.columns(5)
+        c[0].metric("Gol attesi casa", g["casa"])
+        c[1].metric("Gol attesi ospite", g["ospite"])
+        c[2].metric("Gol totali attesi", g["totale"])
+        c[3].metric("Linea AH equa", m["linea_AH_equa"])
+        c[4].metric("Total line equa", m["total_line_equa"])
+        if res.report:
+            st.markdown("**Money line** — " + res.report.lettura_money_line)
+            st.markdown("**Handicap asiatico (quota vs spread)** — " + res.report.lettura_handicap_asiatico)
+            st.markdown("**Total line (quota vs linea)** — " + res.report.lettura_total_line)
+            st.markdown("**Spread vs total** — " + res.report.correlazione_spread_total)
+        st.markdown("**Lettura automatica spread/total**")
+        for line in q["correlazione_spread_total"]["lettura"]:
+            st.write("• " + line)
+        ev = q.get("evoluzione_op_cu") or {}
+        if ev:
+            st.markdown("**Evoluzione apertura → attuale (probabilita' di consenso)**")
+            rows = [{"mercato": k, "OP": v["op"], "CU": v["cu"], "Δ": v.get("delta_pp", v.get("delta"))} for k, v in ev.items()]
+            st.dataframe(tbl(rows), hide_index=True, width="stretch")
+        st.markdown("**Dettaglio per bookmaker**")
+        rows = []
+        for b in q["per_bookmaker"]:
+            for k, mm in b["mercati"].items():
+                rows.append({
+                    "book": b["bookmaker"], "cat.": b["categoria"], "mercato": k,
+                    "linea OP": mm.get("linea_op"), "linea CU": mm.get("linea_cu"),
+                    "quote OP": mm.get("quote_op"), "quote CU": mm.get("quote_cu"),
+                    "payout OP": mm.get("payout_op_pct"), "payout CU": mm.get("payout_cu_pct"),
+                    "Δ payout": mm.get("delta_payout_pp"), "Pt": mm.get("points_ABS"), "Pay": mm.get("payout_ABS"),
+                    "denaro su": mm.get("direzione_denaro") or mm.get("esito_che_prende_denaro"),
+                    "lettura": mm.get("lettura") or (f"Δ prob 1/X/2 (pp): {mm.get('delta_prob_pp')}" if "delta_prob_pp" in mm else ""),
+                })
+        st.dataframe(tbl(rows), hide_index=True, width="stretch")
+        ga = [{"book": b["bookmaker"], **{f"{w} {k}": v for w in ("op", "cu") for k, v in b["gol_attesi"][w].items()},
+               "Δ supremazia": b["gol_attesi"]["delta_supremazia"], "Δ totale": b["gol_attesi"]["delta_totale"]}
+              for b in q["per_bookmaker"] if b.get("gol_attesi")]
+        if ga:
+            st.markdown("**Gol attesi impliciti per bookmaker (da spread + total)**")
+            st.dataframe(pd.DataFrame(ga), hide_index=True, width="stretch")
+
+    with tabs[2]:
+        f = q["flussi_denaro"]
+        c = st.columns(4)
+        c[0].metric("Direzione sharp/asiatica", f["direzione_sharp"], f"{f['asiatico_sharp_delta_supremazia']} gol" if f["asiatico_sharp_delta_supremazia"] is not None else None, delta_color="off")
+        c[1].metric("Direzione europea (1X2)", f["direzione_europea_1X2"] or "n.d.")
+        c[2].metric("Accordo book sharp", f"{f['accordo_book_sharp_pct']}%" if f["accordo_book_sharp_pct"] is not None else "n.d.")
+        c[3].metric("Δ gol totali (sharp)", f["asiatico_sharp_delta_gol_totali"] if f["asiatico_sharp_delta_gol_totali"] is not None else "n.d.")
+        if res.report:
+            st.markdown(res.report.flussi_denaro_sharp_smart)
+        st.markdown("**Segnali**")
+        for s_ in f["segnali"]:
+            st.write("• " + s_)
+        st.markdown("**Smart money**")
+        for s_ in f["smart_money"]:
+            st.write("💡 " + s_)
+        for s_ in f["allarmi_payout"]:
+            st.warning(s_)
+        for s_ in f["note_payout"]:
+            st.write("• " + s_)
+        st.markdown("**Points / Payout AsianBetSoccer aggregati**")
+        st.json({"Points": f["points_ABS_per_mercato"], "Payout": f["payout_ABS_per_mercato"]}, expanded=False)
+
+    with tabs[3]:
+        cmp_ = q["comparazione_e_value"]
+        if res.report:
+            st.markdown(res.report.comparazione_bookmaker_value)
+        st.caption(cmp_["nota"])
+        st.markdown("**Value bet (quote sovrastimate dal book)**")
+        if cmp_["value_bet_quote_sovrastimate"]:
+            st.dataframe(tbl(cmp_["value_bet_quote_sovrastimate"]), hide_index=True, width="stretch")
+        else:
+            st.write("Nessuna quota sopra la soglia di value.")
+        st.markdown("**Quote sottostimate / penalizzate (lato esposto del book)**")
+        if cmp_["quote_sottostimate_penalizzate"]:
+            st.dataframe(tbl(cmp_["quote_sottostimate_penalizzate"]), hide_index=True, width="stretch")
+        else:
+            st.write("Nessuna.")
+        st.markdown("**Migliori quote per esito**")
+        st.dataframe(tbl(cmp_["migliori_quote"]), hide_index=True, width="stretch")
+        if cmp_["dispersione_1X2"]:
+            st.markdown("**Dispersione quote 1X2 tra bookmaker**")
+            st.dataframe(pd.DataFrame(cmp_["dispersione_1X2"]).T, width="stretch")
+
+    with tabs[4]:
+        pm = q["probabilita_mercati"]
+        c = st.columns(3)
+        with c[0]:
+            st.markdown("**1X2 / Doppia chance / Goal**")
+            st.table(pd.DataFrame({
+                "esito": ["1", "X", "2", "1X", "X2", "12", "Goal", "NoGoal"],
+                "prob": [pct(pm["1X2"]["1"]), pct(pm["1X2"]["X"]), pct(pm["1X2"]["2"]), pct(pm["doppia_chance"]["1X"]),
+                         pct(pm["doppia_chance"]["X2"]), pct(pm["doppia_chance"]["12"]), pct(pm["goal_nogoal"]["Goal"]),
+                         pct(pm["goal_nogoal"]["NoGoal"])],
+            }).set_index("esito"))
+        with c[1]:
+            st.markdown("**Under / Over FT**")
+            st.table(pd.DataFrame([{"linea": k, "Over": pct(v["over"]), "Under": pct(v["under"])} for k, v in pm["under_over"].items()]).set_index("linea"))
+            st.markdown("**Multigol**")
+            st.table(pd.DataFrame([{"range": k, "prob": pct(v)} for k, v in pm["multigol"].items()]).set_index("range"))
+        with c[2]:
+            st.markdown("**Risultati esatti piu' probabili**")
+            st.table(pd.DataFrame([{"risultato": x["risultato"], "prob": pct(x["prob"])} for x in pm["risultati_esatti_top"]]).set_index("risultato"))
+            st.markdown("**Squadre over**")
+            st.table(pd.DataFrame([{"esito": f"Casa over {k}", "prob": pct(v)} for k, v in pm["squadra_casa_over"].items()]
+                                  + [{"esito": f"Ospite over {k}", "prob": pct(v)} for k, v in pm["squadra_ospite_over"].items()]).set_index("esito"))
+        st.markdown("**Handicap asiatico (quote eque)**")
+        st.dataframe(pd.DataFrame([{"linea casa": k, **v} for k, v in pm["handicap_asiatico_casa"].items()]), hide_index=True, width="stretch")
+
+    with tabs[5]:
+        pm, co = q["probabilita_mercati"], q["corner"]
+        c = st.columns(2)
+        with c[0]:
+            st.subheader("Over 0.5 primo tempo")
+            pt = pm["primo_tempo"]
+            st.metric("Probabilita' Over 0.5 HT", pct(pt["over_0.5"]), f"quota fair {1 / pt['over_0.5']:.2f}", delta_color="off")
+            st.write(f"Gol attesi 1T: {pt['gol_attesi']:.2f} · Over 1.5 HT {pct(pt['over_1.5'])} · "
+                     f"Casa segna 1T {pct(pt['casa_segna'])} · Ospite segna 1T {pct(pt['ospite_segna'])}")
+            st.write(f"1X2 primo tempo: 1 {pct(pt['1X2']['1'])} · X {pct(pt['1X2']['X'])} · 2 {pct(pt['1X2']['2'])}")
+            st.write(f"Over 0.5 secondo tempo: {pct(pm['secondo_tempo']['over_0.5'])} · Gol in entrambi i tempi: {pct(pm['gol_in_entrambi_i_tempi'])}")
+            if res.report:
+                st.markdown(res.report.analisi_over05_ht)
+        with c[1]:
+            st.subheader("Corner")
+            ca = co["corner_attesi"]
+            st.write(f"Corner attesi: casa **{ca['casa']:.1f}** · ospite **{ca['ospite']:.1f}** · totale **{ca['totale']:.1f}** "
+                     f"(1T {ca['primo_tempo']:.1f}) — fonte: {co['fonte']}")
+            st.table(pd.DataFrame([{"linea": k, "Over": pct(v), "Under": pct(1 - v)} for k, v in co["totale_over"].items()]).set_index("linea"))
+            st.write(f"Piu' corner: casa {pct(co['1X2_corner']['1'])} · pari {pct(co['1X2_corner']['X'])} · ospite {pct(co['1X2_corner']['2'])}")
+            if res.report:
+                st.markdown(res.report.analisi_corner)
+
+    with tabs[6]:
+        if res.report:
+            st.markdown(res.report.analisi_statistica)
+            st.divider()
+        if res.research:
+            with st.expander("Dossier completo della ricerca web", expanded=not res.report):
+                st.markdown(res.research)
+        else:
+            st.info("Ricerca web non eseguita.")
+        if res.sources:
+            with st.expander(f"Fonti ({len(res.sources)})"):
+                for s_ in res.sources:
+                    st.markdown(f"- [{s_['titolo']}]({s_['url']})")
+
+    with tabs[7]:
+        st.json(res.snapshot.model_dump(), expanded=False)
+        st.json(q, expanded=False)
+
+st.divider()
+st.caption("Strumento di analisi a scopo informativo: nessun pronostico e' garantito. Gioco vietato ai minori di 18 anni; "
+           "gioca responsabilmente.")

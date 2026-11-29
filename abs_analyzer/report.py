@@ -1,0 +1,52 @@
+"""Esportazione del report in Markdown."""
+from __future__ import annotations
+
+from .pipeline import AnalysisResult
+from .schemas import Pick
+
+
+def _pick_md(p: Pick, title: str = "") -> str:
+    q = lambda x, f="{:.2f}": "-" if x is None else f.format(x)  # noqa: E731
+    return (
+        f"{title}**{p.mercato} - {p.esito}**  \n"
+        f"Probabilita' {p.probabilita_pct:.1f}% | quota fair {q(p.quota_fair)} | quota minima {q(p.quota_consigliata_min)} | "
+        f"miglior quota {q(p.quota_migliore)} ({p.bookmaker_migliore or '-'}) | EV {q(p.valore_atteso_pct, '{:+.1f}%')} | "
+        f"fiducia {p.fiducia} | stake {p.stake_unita:g}u  \n"
+        f"{p.motivazione}\n"
+    )
+
+
+def to_markdown(res: AnalysisResult) -> str:
+    s, q, r = res.snapshot, res.quant, res.report
+    out = [f"# {s.home_team} - {s.away_team}", f"{s.league or ''} {s.kickoff or ''}".strip(), ""]
+    if r:
+        out += ["## Verdetto", r.verdetto_sintetico, "", "## Pronostico principale", _pick_md(r.pronostico_principale), "",
+                "## Alternative"]
+        out += [_pick_md(p, "- ") for p in r.pronostici_alternativi]
+        sections = [
+            ("Money line (1X2)", r.lettura_money_line),
+            ("Handicap asiatico: quota vs spread", r.lettura_handicap_asiatico),
+            ("Total line: quota vs linea", r.lettura_total_line),
+            ("Correlazione spread / total", r.correlazione_spread_total),
+            ("Comparazione bookmaker e value bet", r.comparazione_bookmaker_value),
+            ("Flussi di denaro, sharp e smart money", r.flussi_denaro_sharp_smart),
+            ("Statistiche pre-partita", r.analisi_statistica),
+            ("Corner", r.analisi_corner),
+            ("Over 0.5 primo tempo", r.analisi_over05_ht),
+        ]
+        for t, body in sections:
+            out += [f"## {t}", body, ""]
+        out += ["## Rischi e segnali contrari"] + [f"- {x}" for x in r.rischi_e_segnali_contrari] + [""]
+        out += ["## Mercati da evitare"] + [f"- {x}" for x in r.mercati_da_evitare] + [""]
+        out += ["## Affidabilita' dei dati", r.affidabilita_dati, ""]
+    m = q.get("modello", {})
+    if m:
+        g = m["gol_attesi_consenso_cu"]
+        out += ["## Modello quantitativo",
+                f"Gol attesi: casa {g['casa']} - ospite {g['ospite']} (totale {g['totale']}); "
+                f"linea AH equa {m['linea_AH_equa']}, total line equa {m['total_line_equa']}", ""]
+    if res.sources:
+        out += ["## Fonti web"] + [f"- [{x['titolo']}]({x['url']})" for x in res.sources[:40]] + [""]
+    out += ["---", "_Analisi generata automaticamente a scopo informativo. Il gioco e' vietato ai minori e puo' causare "
+            "dipendenza: gioca responsabilmente._"]
+    return "\n".join(out)

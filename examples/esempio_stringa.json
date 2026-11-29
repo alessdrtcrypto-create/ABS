@@ -1,0 +1,22 @@
+{
+  "home_team": "Atalanta",
+  "away_team": "Torino",
+  "league": "Serie A",
+  "kickoff": "2026-11-30 18:00",
+  "page_type": "comparatore",
+  "odds_format": "decimal",
+  "extraction_notes": ["Esempio dimostrativo con dati fittizi: non riferito a una partita reale."],
+  "quotes": [
+    {"bookmaker": "Pinnacle", "market": "AH", "period": "FT", "open_line": -0.75, "open_a": 1.98, "open_draw": null, "open_b": 1.92, "cur_line": -1.0, "cur_a": 1.95, "cur_draw": null, "cur_b": 1.95, "points": -0.25, "payout": -0.3, "raw_text": "0.5/1 -> 1"},
+    {"bookmaker": "Pinnacle", "market": "OU", "period": "FT", "open_line": 2.75, "open_a": 1.97, "open_draw": null, "open_b": 1.93, "cur_line": 3.0, "cur_a": 2.02, "cur_draw": null, "cur_b": 1.88, "points": 0.25, "payout": -0.1, "raw_text": "2.5/3 -> 3"},
+    {"bookmaker": "Pinnacle", "market": "1X2", "period": "FT", "open_line": null, "open_a": 1.72, "open_draw": 4.00, "open_b": 4.70, "cur_line": null, "cur_a": 1.62, "cur_draw": 4.30, "cur_b": 5.20, "points": null, "payout": null, "raw_text": null},
+    {"bookmaker": "SBOBET", "market": "AH", "period": "FT", "open_line": -0.75, "open_a": 0.96, "open_draw": null, "open_b": 0.92, "cur_line": -1.0, "cur_a": 0.94, "cur_draw": null, "cur_b": 0.94, "points": -0.25, "payout": -0.2, "raw_text": "HK"},
+    {"bookmaker": "SBOBET", "market": "OU", "period": "FT", "open_line": 2.75, "open_a": 0.95, "open_draw": null, "open_b": 0.93, "cur_line": 3.0, "cur_a": 1.00, "cur_draw": null, "cur_b": 0.88, "points": 0.25, "payout": 0.0, "raw_text": "HK"},
+    {"bookmaker": "188Bet", "market": "AH", "period": "FT", "open_line": -0.75, "open_a": 1.96, "open_draw": null, "open_b": 1.90, "cur_line": -0.75, "cur_a": 1.80, "cur_draw": null, "cur_b": 2.06, "points": -0.16, "payout": -0.4, "raw_text": null},
+    {"bookmaker": "188Bet", "market": "OU", "period": "FT", "open_line": 2.75, "open_a": 1.95, "open_draw": null, "open_b": 1.91, "cur_line": 2.75, "cur_a": 1.82, "cur_draw": null, "cur_b": 2.04, "points": -0.13, "payout": -0.3, "raw_text": null},
+    {"bookmaker": "Bet365", "market": "AH", "period": "FT", "open_line": -0.75, "open_a": 1.95, "open_draw": null, "open_b": 1.90, "cur_line": -1.0, "cur_a": 1.97, "cur_draw": null, "cur_b": 1.87, "points": -0.25, "payout": -0.2, "raw_text": null},
+    {"bookmaker": "Bet365", "market": "1X2", "period": "FT", "open_line": null, "open_a": 1.70, "open_draw": 3.90, "open_b": 4.60, "cur_line": null, "cur_a": 1.62, "cur_draw": 4.10, "cur_b": 5.00, "points": null, "payout": null, "raw_text": null},
+    {"bookmaker": "Bet365", "market": "OU", "period": "FT", "open_line": 2.5, "open_a": 1.80, "open_draw": null, "open_b": 2.00, "cur_line": 2.5, "cur_a": 1.70, "cur_draw": null, "cur_b": 2.15, "points": -0.10, "payout": -0.2, "raw_text": null},
+    {"bookmaker": "SBOBET", "market": "OU", "period": "HT", "open_line": 1.25, "open_a": 0.98, "open_draw": null, "open_b": 0.88, "cur_line": 1.25, "cur_a": 0.92, "cur_draw": null, "cur_b": 0.94, "points": -0.06, "payout": 0.0, "raw_text": "HK"}
+  ]
+}
