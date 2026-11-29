@@ -31,11 +31,13 @@ def to_markdown(res: AnalysisResult) -> str:
             ("Comparazione bookmaker e value bet", r.comparazione_bookmaker_value),
             ("Flussi di denaro, sharp e smart money", r.flussi_denaro_sharp_smart),
             ("Statistiche pre-partita", r.analisi_statistica),
+            ("Asian Conf Trend e ACX", r.analisi_trend_abs),
             ("Corner", r.analisi_corner),
             ("Over 0.5 primo tempo", r.analisi_over05_ht),
         ]
         for t, body in sections:
-            out += [f"## {t}", body, ""]
+            if body:
+                out += [f"## {t}", body, ""]
         out += ["## Rischi e segnali contrari"] + [f"- {x}" for x in r.rischi_e_segnali_contrari] + [""]
         out += ["## Mercati da evitare"] + [f"- {x}" for x in r.mercati_da_evitare] + [""]
         out += ["## Affidabilita' dei dati", r.affidabilita_dati, ""]

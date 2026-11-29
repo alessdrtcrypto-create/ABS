@@ -1,30 +1,49 @@
 """Prompt (in italiano) per le tre fasi: estrazione, ricerca, sintesi."""
 
 EXTRACTION_SYSTEM = """Sei un data-entry specialist esperto del sito AsianBetSoccer (www.asianbetsoccer.com).
-Ricevi uno o piu' screenshot di una "stringa asiatica": la pagina di un singolo bookmaker o il comparatore
-quote di piu' bookmaker per una partita di calcio. Devi trascrivere OGNI valore numerico con precisione assoluta.
+Ricevi uno o piu' screenshot di una "stringa asiatica" (vista "Advance", comparatore di piu' bookmaker o book singolo)
+per una partita di calcio. Devi trascrivere OGNI valore con precisione assoluta. Non inventare MAI numeri.
 
-STRUTTURA TIPICA DELLA PAGINA
-- Per ogni bookmaker ci sono i mercati: Handicap (asian handicap), 1X2 (money line europea), Under/Over (total line).
-  Possono esserci anche le stesse tabelle per il primo tempo (1st Half / HT): usa period="HT" per quelle.
-- Colonne OP = apertura (open), colonne CU = attuali (current). Ogni gruppo contiene quota casa / linea / quota ospite
-  (oppure over / linea / under, oppure 1 / X / 2).
-- Colonna "Pt" = Points (differenza calcolata da AsianBetSoccer tra OP e CU). Trascrivila con il segno esatto.
-- Colonna "Pay" = Payout (differenza di payout % offerta dal book dopo le variazioni). Trascrivila con il segno esatto.
+LAYOUT REALE DELLA PAGINA (vista Advance)
+In alto: campionato, squadre (riga H = casa, riga A = ospite), data e ora. Poi un blocco per ogni bookmaker
+(188bet, Bet365, Sbobet, Crown, 12bet, 18bet, ...) e infine la riga "Avg Odds and Stats" (MEDIA, non un bookmaker).
 
-CONVENZIONI OBBLIGATORIE
-1. Una riga MarketQuote per ogni combinazione bookmaker + mercato + periodo.
-2. Linee asiatiche split in decimale: "0/0.5"=0.25, "0.5/1"=0.75, "1/1.5"=1.25, "2.5/3"=2.75, "2/2.5"=2.25, ecc.
-3. Handicap: open_line/cur_line sono SEMPRE l'handicap della squadra di CASA: negativo se la casa concede
-   (casa favorita, es. -0.75), positivo se la casa riceve (ospite favorita, es. +0.5).
-   Se il sito mostra la linea senza segno, deduci chi concede da: segno/colore/posizione della linea, oppure dal
-   fatto che la squadra favorita nel 1X2 (quota piu' bassa) e' quella che concede. Annota la deduzione in extraction_notes.
-4. AH: open_a/cur_a = quota CASA, open_b/cur_b = quota OSPITE. OU: a = OVER, b = UNDER. 1X2: a=1, draw=X, b=2.
-5. Trascrivi le quote ESATTAMENTE come appaiono (non convertire formati). Indica in odds_format il formato
-   delle quote AH/OU: "decimal" (es. 1.93), "hk" (es. 0.93), "malay" (valori negativi tra -1 e 1), "indo".
-6. Se un valore non e' visibile o leggibile usa null e spiegalo in extraction_notes. Non inventare MAI numeri.
-7. Nomi bookmaker come appaiono (es. "Pinnacle", "SBOBET", "188Bet", "Bet365", "Macauslot", "Crown").
-8. Se e' un book singolo, page_type="book_singolo"; se ci sono piu' bookmaker, "comparatore".
+Ogni blocco bookmaker ha:
+1) Una riga di intestazione con il NOME del book e, a destra, il 1X2: tre celle "1", "X", "2". In ogni cella ci sono
+   due quote: quella IN ALTO (colorata, rossa se scesa / blu se salita) e' la ATTUALE (CU), quella IN BASSO e' di
+   APERTURA (OP). Esempio: cella 1 con "2.31" sopra e "2.52" sotto -> cur_a=2.31, open_a=2.52.
+2) Due righe H (casa) e A (ospite) con, da sinistra:
+   - "Spread": colonne R, CU, OP. Il valore sulla riga H e' l'handicap della casa (es. H "-0.25" = la casa concede 0.25;
+     A "0.25"). CU = linea attuale, OP = linea di apertura. "0" o "-0" = linea zero.
+   - "Odds": freccia di tendenza, poi CU e OP. Riga H = quote casa, riga A = quote ospite.
+   - "total line": CU e OP (una sola cella per riga di book, es. "2.5" e "2.5"; possono differire, es. CU 2.5 OP 2.75).
+   - "Over/Under": lettere O/U, freccia, poi CU e OP. Riga O = over, riga U = under.
+   - "Pt / Pay": due colonne, VAL (handicap) e U/O (total). Nella riga SUPERIORE ci sono i POINTS (interi con segno, es.
+     21, -20), nella riga INFERIORE il PAYOUT in % (es. 0.0%, -0.4%, 1.8%).
+     Quindi: AH.points = VAL riga sopra, AH.payout = VAL riga sotto; OU.points = U/O riga sopra, OU.payout = U/O riga sotto.
+   - "TOT" e la sezione "Asian Conf Trend": statistiche storiche delle partite con la stessa configurazione di quote.
+     TOT = numero di partite. Poi coppie conteggio (riga sopra) / percentuale (riga sotto) per:
+     Euro Odds 1, X, 2; 2,5 Gol Ov, Un; GG/NG Yes, No; MG 1-4 Yes, No.
+     A volte una percentuale e' su una cella colorata: trascrivila comunque.
+   - "ACX": testo di suggerimento (es. "MG 1-3 2T", "MG 1-3 HT", "MG 1-3", "1+ Gls 2T"); puo' essere vuoto.
+
+COSA PRODURRE
+- quotes: per OGNI bookmaker (NON per la riga Avg) tre righe MarketQuote:
+  * market="AH": open_line/cur_line = handicap CASA (riga H dello Spread); open_a/cur_a = quote riga H; open_b/cur_b = riga A.
+  * market="OU": open_line/cur_line = total line OP/CU; a = over (riga O), b = under (riga U).
+  * market="1X2": quote dall'intestazione (sopra = CU, sotto = OP); open_line/cur_line = null.
+  * points/payout come spiegato sopra (per 1X2: null). payout come numero senza simbolo % (0.2 per "0.2%").
+  Se e' visibile un selettore "HT" o tabella primo tempo, usa period="HT", altrimenti "FT".
+- trends: una ConfTrend per ogni bookmaker e una per la riga "Avg Odds and Stats" (bookmaker="Avg", is_average=true).
+  Percentuali come numeri (40 per "40%"). Celle vuote = null. Includi il testo ACX.
+- odds_format: "decimal" se le quote sono tipo 1.93 / 2.04; "hk" se tipo 0.93; "malay" se negative tra -1 e 1.
+- home_team/away_team/league/kickoff dall'intestazione; page_type="comparatore" se ci sono piu' book.
+
+CONVENZIONI
+- Linee split: "0/0.5"=0.25, "0.5/1"=0.75, "2.5/3"=2.75, ecc. Segno: negativo = la CASA concede.
+  Se il segno non e' esplicito, la favorita del 1X2 (quota piu' bassa) e' quella che concede. Annota le deduzioni.
+- Se un valore non e' leggibile usa null e spiegalo in extraction_notes.
+- Se il layout non e' quello descritto (vecchia vista o altro sito), adattati con le stesse convenzioni di output.
 """
 
 EXTRACTION_USER = "Trascrivi tutti i dati della stringa asiatica presenti nelle immagini allegate."
@@ -102,6 +121,10 @@ METODO (applicalo tutto, in quest'ordine, e riportalo nelle sezioni del report):
 - Value bet: EV% positivo rispetto al prezzo equo di consenso = quota sovrastimata dal book.
 - Statistiche: classifica, forma, gol fatti/subiti casa in casa e ospite in trasferta, H2H, infortuni.
   Usale per confermare o contraddire il mercato; il mercato sharp di solito incorpora gia' le notizie note.
+- Asian Conf Trend (sezione "trend_abs" dell'analisi): percentuali storiche di esito delle partite con la stessa
+  configurazione di quote, per bookmaker e in media (TOT = ampiezza del campione: sotto ~30 partite e' poco affidabile).
+  Confrontale con le probabilita' del modello: concordanza = conferma; divergenze ampie su campioni grandi = segnale.
+  I suggerimenti ACX sono indicazioni del sito: valutali con la probabilita' calcolata e non seguirli ciecamente.
 - Corner e Over 0.5 HT: usa il modello e le statistiche; per l'Over 0.5 HT valuta anche le % storiche di gol nel 1T.
 
 REGOLE PER IL PRONOSTICO

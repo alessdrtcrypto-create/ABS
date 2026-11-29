@@ -30,6 +30,34 @@ class MarketQuote(BaseModel):
     raw_text: Optional[str] = Field(description="Testo grezzo letto per la riga (linee nel formato originale, es. '0.5/1')")
 
 
+class ConfTrend(BaseModel):
+    """Sezione 'Asian Conf Trend' di AsianBetSoccer: esiti storici delle partite con la stessa
+    configurazione di quote del bookmaker (TOT = numero di partite del campione)."""
+
+    bookmaker: str = Field(description="Nome del bookmaker, oppure 'Avg' per la riga 'Avg Odds and Stats'")
+    is_average: bool = Field(description="True per la riga 'Avg Odds and Stats'")
+    tot: Optional[int] = Field(description="Colonna TOT: numero di partite del campione storico")
+    euro_1: Optional[int] = Field(description="Euro Odds 1: conteggio vittorie casa")
+    euro_x: Optional[int]
+    euro_2: Optional[int]
+    euro_1_pct: Optional[float] = Field(description="Percentuale sotto il conteggio (es. 40 per '40%')")
+    euro_x_pct: Optional[float]
+    euro_2_pct: Optional[float]
+    over25: Optional[int] = Field(description="2,5 Gol Ov: conteggio")
+    under25: Optional[int]
+    over25_pct: Optional[float]
+    under25_pct: Optional[float]
+    gg: Optional[int] = Field(description="GG/NG Yes: conteggio partite con entrambe a segno")
+    ng: Optional[int]
+    gg_pct: Optional[float]
+    ng_pct: Optional[float]
+    mg14_yes: Optional[int] = Field(description="MG 1-4 Yes: conteggio partite con 1-4 gol totali")
+    mg14_no: Optional[int]
+    mg14_yes_pct: Optional[float]
+    mg14_no_pct: Optional[float]
+    acx: Optional[str] = Field(description="Testo della colonna ACX (suggerimento), es. 'MG 1-3 2T', '1+ Gls 2T'; null se vuota")
+
+
 class MatchSnapshot(BaseModel):
     """Tutti i dati leggibili da uno (o piu') screenshot AsianBetSoccer."""
 
@@ -42,6 +70,7 @@ class MatchSnapshot(BaseModel):
         description="Formato delle quote AH/OU nell'immagine"
     )
     quotes: list[MarketQuote]
+    trends: list[ConfTrend] = Field(default_factory=list, description="Righe 'Asian Conf Trend' (una per bookmaker + riga Avg)")
     extraction_notes: list[str] = Field(description="Valori illeggibili, dubbi di lettura, convenzioni dedotte")
 
 
@@ -73,6 +102,7 @@ class PredictionReport(BaseModel):
     comparazione_bookmaker_value: str
     flussi_denaro_sharp_smart: str
     analisi_statistica: str = Field(description="Classifica, forma, gol casa/trasferta, H2H, infortuni")
+    analisi_trend_abs: str = Field(default="", description="Lettura di Asian Conf Trend (storico configurazioni) e suggerimenti ACX")
     analisi_corner: str
     analisi_over05_ht: str
     rischi_e_segnali_contrari: list[str]

@@ -13,12 +13,13 @@ from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
 from abs_analyzer.pipeline import AnalysisResult, list_history, save_history
 from abs_analyzer.report import to_markdown
-from abs_analyzer.schemas import MarketQuote, MatchSnapshot, Pick
+from abs_analyzer.schemas import ConfTrend, MarketQuote, MatchSnapshot, Pick
 
 st.set_page_config(page_title="ABS Analyzer - Stringhe asiatiche", page_icon="⚽", layout="wide")
 
-EXAMPLE = Path(__file__).parent / "examples" / "esempio_stringa.json"
+EXAMPLE = Path(__file__).parent / "examples" / "atletico_mineiro_vasco.json"
 QUOTE_COLS = list(MarketQuote.model_fields.keys())
+TREND_COLS = list(ConfTrend.model_fields.keys())
 ss = st.session_state
 ss.setdefault("snapshot", None)
 ss.setdefault("result", None)
@@ -74,6 +75,24 @@ def _clean(v):
     if v is pd.NA or (hasattr(pd, "isna") and not isinstance(v, (list, dict)) and pd.isna(v)):
         return None
     return v
+
+
+def trends_to_df(snap: MatchSnapshot) -> pd.DataFrame:
+    return pd.DataFrame([t.model_dump() for t in snap.trends], columns=TREND_COLS)
+
+
+def df_to_trends(df: pd.DataFrame) -> list[ConfTrend]:
+    out = []
+    for rec in df.to_dict(orient="records"):
+        rec = {k: _clean(v) for k, v in rec.items()}
+        if not rec.get("bookmaker"):
+            continue
+        rec["is_average"] = bool(rec.get("is_average"))
+        for k in ("tot", "euro_1", "euro_x", "euro_2", "over25", "under25", "gg", "ng", "mg14_yes", "mg14_no"):
+            if rec.get(k) is not None:
+                rec[k] = int(rec[k])
+        out.append(ConfTrend.model_validate(rec))
+    return out
 
 
 def df_to_quotes(df: pd.DataFrame) -> list[MarketQuote]:
@@ -199,6 +218,10 @@ if ss.snapshot is not None:
             "period": st.column_config.SelectboxColumn("period", options=["FT", "HT"], required=True),
         },
     )
+    with st.expander(f"Asian Conf Trend e ACX ({len(snap.trends)} righe)", expanded=False):
+        st.caption("Storico delle partite con la stessa configurazione di quote: TOT = partite, poi conteggi e "
+                   "percentuali per 1/X/2, Over/Under 2.5, GG/NG, MG 1-4, e il suggerimento ACX. La riga Avg ha is_average = vero.")
+        tdf = st.data_editor(trends_to_df(snap), num_rows="dynamic", width="stretch", key="trend_editor")
     if snap.extraction_notes:
         with st.expander("Note di lettura"):
             for n in snap.extraction_notes:
@@ -206,6 +229,7 @@ if ss.snapshot is not None:
     try:
         edited = MatchSnapshot(home_team=home, away_team=away, league=league or None, kickoff=kickoff or None,
                                page_type=snap.page_type, odds_format=fmt, quotes=df_to_quotes(df),
+                               trends=df_to_trends(tdf),
                                extraction_notes=snap.extraction_notes)
     except Exception as e:  # noqa: BLE001
         st.error(f"Dati non validi: {e}")
@@ -236,7 +260,7 @@ if res is not None:
         st.warning(w)
 
     tabs = st.tabs(["🎯 Pronostico", "📈 Movimenti & correlazioni", "💰 Flussi / sharp / smart",
-                    "⚖️ Comparazione & value", "📊 Probabilita' mercati", "🚩 Corner & HT", "📚 Statistiche & news", "🗂 Dati"])
+                    "⚖️ Comparazione & value", "🧭 Trend ABS", "📊 Probabilita' mercati", "🚩 Corner & HT", "📚 Statistiche & news", "🗂 Dati"])
 
     with tabs[0]:
         r = res.report
@@ -352,6 +376,26 @@ if res is not None:
             st.dataframe(pd.DataFrame(cmp_["dispersione_1X2"]).T, width="stretch")
 
     with tabs[4]:
+        tr = q.get("trend_abs")
+        if not tr:
+            st.info("Nessun dato 'Asian Conf Trend' nello screenshot.")
+        else:
+            if res.report and res.report.analisi_trend_abs:
+                st.markdown(res.report.analisi_trend_abs)
+            st.caption(f"{tr['nota']} Riferimento: {tr['riferimento']} ({tr['campione_riferimento']} partite).")
+            st.markdown("**Storico ABS vs modello sulle quote**")
+            st.dataframe(tbl(tr["confronto_con_modello"]), hide_index=True, width="stretch")
+            for s_ in tr["segnali"]:
+                st.write("• " + s_)
+            if tr["acx_valutati"]:
+                st.markdown("**Suggerimenti ACX valutati con il modello**")
+                st.dataframe(tbl(tr["acx_valutati"]), hide_index=True, width="stretch")
+            st.markdown("**Trend per bookmaker (%)**")
+            st.dataframe(tbl(tr["per_bookmaker"]), hide_index=True, width="stretch")
+            if tr["campioni_piccoli"]:
+                st.warning("Campioni piccoli (poco affidabili): " + ", ".join(tr["campioni_piccoli"]))
+
+    with tabs[5]:
         pm = q["probabilita_mercati"]
         c = st.columns(3)
         with c[0]:
@@ -376,7 +420,7 @@ if res is not None:
         st.markdown("**Handicap asiatico (quote eque)**")
         st.dataframe(pd.DataFrame([{"linea casa": k, **v} for k, v in pm["handicap_asiatico_casa"].items()]), hide_index=True, width="stretch")
 
-    with tabs[5]:
+    with tabs[6]:
         pm, co = q["probabilita_mercati"], q["corner"]
         c = st.columns(2)
         with c[0]:
@@ -399,7 +443,7 @@ if res is not None:
             if res.report:
                 st.markdown(res.report.analisi_corner)
 
-    with tabs[6]:
+    with tabs[7]:
         if res.report:
             st.markdown(res.report.analisi_statistica)
             st.divider()
@@ -413,7 +457,7 @@ if res is not None:
                 for s_ in res.sources:
                     st.markdown(f"- [{s_['titolo']}]({s_['url']})")
 
-    with tabs[7]:
+    with tabs[8]:
         st.json(res.snapshot.model_dump(), expanded=False)
         st.json(q, expanded=False)
 

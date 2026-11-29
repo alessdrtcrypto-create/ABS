@@ -37,6 +37,7 @@ from .poisson import (
     score_matrix,
 )
 from .schemas import MarketQuote, MatchSnapshot
+from .trends import analyze_trends, is_average_name
 
 
 # =============================================================== normalizzazione
@@ -93,6 +94,8 @@ def normalize(snapshot: MatchSnapshot) -> list[BookView]:
     books: dict[str, BookView] = {}
     for q in snapshot.quotes:
         name = (q.bookmaker or "?").strip()
+        if is_average_name(name):
+            continue  # la riga "Avg Odds and Stats" e' una media, non un bookmaker
         key = name.lower()
         if key not in books:
             books[key] = BookView(name=name, category=classify_bookmaker(name))
@@ -379,7 +382,10 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     # ---- 7) corner
     corners = corner_model(ref_cu.lh, ref_cu.la, stats or {})
 
-    # ---- 8) candidati del modello
+    # ---- 8) Asian Conf Trend e ACX
+    trend = analyze_trends(snapshot.trends, markets_cu, ht_share)
+
+    # ---- 9) candidati del modello
     candidates = _candidates(markets_cu, comparison)
 
     return {
@@ -402,6 +408,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         "flussi_denaro": flows,
         "correlazione_spread_total": corr,
         "comparazione_e_value": comparison,
+        "trend_abs": trend,
         "corner": _round_tree(corners, 3),
         "candidati_modello": candidates,
         "avvisi": warnings,

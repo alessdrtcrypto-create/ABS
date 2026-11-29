@@ -9,7 +9,7 @@ team total, corner, Over 0.5 HT.
 
 | Fase | Cosa fa |
 |---|---|
-| 1. Lettura immagine | Claude (vision) trascrive ogni riga: bookmaker, mercato (AH / OU / 1X2, FT e HT), linee e quote **OP** (apertura) e **CU** (attuali), colonne **Pt** (Points) e **Pay** (Payout). I dati sono **modificabili** prima dell'analisi. |
+| 1. Lettura immagine | Claude (vision) legge la vista **Advance** di AsianBetSoccer: per ogni bookmaker Spread, Odds, total line e Over/Under (colonne **CU** attuali e **OP** apertura), **Pt / Pay** (Points sopra, Payout % sotto), il 1X2 nell'intestazione (quota attuale sopra, apertura sotto), la sezione **Asian Conf Trend** (TOT, 1X2, 2.5 gol, GG/NG, MG 1-4) e il suggerimento **ACX**. La riga "Avg Odds and Stats" viene letta ma esclusa dai calcoli sulle quote. Tutti i dati sono **modificabili** prima dell'analisi. |
 | 2. Ricerca web | Money line di Pinnacle / 188Bet / SBOBET / Bet365 e altri, variazioni Under/Over 2.5, volumi (Betfair), classifica, forma, gol fatti/subiti in casa (squadra di casa) e in trasferta (ospite), H2H, infortuni, corner, gol nel 1° tempo. Con le fonti. |
 | 3. Motore quantitativo | Calcoli deterministici (nessuna AI): vedi sotto. |
 | 4. Pronostico | Claude incrocia i dati, i calcoli e la ricerca e produce il report: pronostico principale + alternative, con probabilità, quota equa, quota minima, EV, fiducia e stake. |
@@ -24,6 +24,7 @@ team total, corner, Over 0.5 HT.
 - **Payout / Points**: payout per ogni riga in apertura e attuale; un payout che scende segnala un book che si protegge da un flusso tutto da una parte. Points e Payout di ABS vengono sommati per mercato.
 - **Flussi di denaro**: book **sharp** (Pinnacle, SBOBET, Crown, ISN, Betfair Exchange…), **asiatici** (188Bet, Macauslot…) e **soft/europei** (Bet365…). Il motore rileva steam, divergenza tra sharp e pubblico (**smart money**) e accordo tra i book.
 - **Comparazione e value bet**: prezzo equo di consenso ponderato (sharp ×3, asiatici ×2, soft ×1, Pinnacle ×1.5); EV% di ogni quota; quote **sovrastimate** (value) e **sottostimate** (il lato su cui il book è più esposto); migliori quote.
+- **Asian Conf Trend e ACX**: le percentuali storiche delle partite con la stessa configurazione di quote (riga Avg o media ponderata per TOT) vengono confrontate con le probabilità del modello, con verifica statistica delle divergenze e avviso sui campioni piccoli. I suggerimenti ACX (es. "MG 1-3 2T", "1+ Gls 2T") vengono tradotti in probabilità e quota equa.
 - **Corner**: modello binomiale negativo che combina il profilo della partita ricavato dalle quote con le medie corner delle squadre (casa in casa, ospite in trasferta).
 - **Over 0.5 HT**: probabilità dal modello (quota di gol nel 1° tempo regolabile), da confrontare con le statistiche storiche.
 
@@ -54,7 +55,7 @@ streamlit run app.py
    Probabilità mercati, Corner & HT, Statistiche & news, Dati. Puoi scaricare il report in Markdown e i dati in JSON.
    Ogni analisi viene salvata nello **storico** (`data/history/`).
 
-Con **Dati di esempio** + **Solo analisi quantitativa** provi il motore senza chiave API.
+Con **Dati di esempio** (lo screenshot reale di Atlético Mineiro – Vasco) + **Solo analisi quantitativa** provi il motore senza chiave API.
 
 ### Riga di comando
 ```bash
@@ -64,7 +65,7 @@ python -m abs_analyzer analizza stringa.png --out pronostico.md
 python -m abs_analyzer analizza stringa.png --no-ricerca --note "interessa il mercato gol"
 ```
 ```bash
-python -m abs_analyzer quant examples/esempio_stringa.json
+python -m abs_analyzer quant examples/atletico_mineiro_vasco.json
 ```
 
 ## Configurazione (facoltativa)

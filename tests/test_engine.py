@@ -81,3 +81,49 @@ def test_corners_with_stats():
 def test_parse_research_stats():
     txt = "dossier...\n```json\n{\"media_corner_campionato\": 9.8}\n```"
     assert parse_research_stats(txt) == {"media_corner_campionato": 9.8}
+
+
+# ---------------------------------------------------------------- layout reale AsianBetSoccer (vista Advance)
+
+REAL = Path(__file__).parent.parent / "examples" / "atletico_mineiro_vasco.json"
+
+
+def _real():
+    return analyze(MatchSnapshot.model_validate_json(REAL.read_text(encoding="utf-8")))
+
+
+def test_real_avg_row_excluded():
+    r = _real()
+    names = [b["nome"] for b in r["bookmaker_analizzati"]]
+    assert names == ["188bet", "Bet365", "Sbobet", "Crown", "12bet", "18bet"]
+
+
+def test_real_market_reading():
+    r = _real()
+    # spread 0 -> -0.25 su tutti i book e 1X2 in calo sulla casa: denaro verso la casa
+    assert r["flussi_denaro"]["direzione_sharp"] == "casa"
+    assert r["flussi_denaro"]["accordo_book_sharp_pct"] == 100
+    assert r["evoluzione_op_cu"]["1"]["delta_pp"] > 3
+    # over in aumento / under in calo: gol attesi in leggero calo
+    assert r["evoluzione_op_cu"]["gol_attesi_totali"]["delta"] < 0
+    assert r["modello"]["linea_AH_equa"] == "-0.25"
+
+
+def test_real_trends_and_acx():
+    tr = _real()["trend_abs"]
+    assert tr["riferimento"] == "riga Avg Odds and Stats" and tr["campione_riferimento"] == 337
+    assert set(tr["campioni_piccoli"]) == {"Sbobet", "18bet"}
+    mg = next(c for c in tr["confronto_con_modello"] if c["esito"] == "Multigol 1-4")
+    assert mg["trend_pct"] == 80.0 and abs(mg["differenza_pp"]) < 3
+    acx = {a["esito"]: a for a in tr["acx_valutati"]}
+    assert acx["Multigol 1-3 2° tempo"]["citato_da"] == ["188bet", "Crown", "Avg"]
+    assert "Almeno 1 gol 2° tempo" in acx
+
+
+def test_acx_parser():
+    from abs_analyzer.trends import evaluate_acx
+
+    mk = {"multigol": {"1-3": 0.6}}
+    out = evaluate_acx("1+ Gls 2T, MG 1-3 2T", 2.7, 0.45, mk)
+    assert {o["esito"] for o in out} == {"Multigol 1-3 2° tempo", "Almeno 1 gol 2° tempo"}
+    assert evaluate_acx("MG 1-3", 2.7, 0.45, mk)[0]["prob_modello"] == 0.6
