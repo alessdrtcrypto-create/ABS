@@ -295,9 +295,10 @@
    "raw_text": null
   },
   {
-   "bookmaker": "Avg Odds and Stats",
-   "market": "AH",
+   "bookmaker": "Avg",
    "period": "FT",
+   "raw_text": "riga Avg Odds and Stats",
+   "market": "AH",
    "open_line": 0,
    "open_a": 1.93,
    "open_draw": null,
@@ -307,8 +308,39 @@
    "cur_draw": null,
    "cur_b": 1.82,
    "points": 22,
-   "payout": 0.2,
-   "raw_text": null
+   "payout": 0.2
+  },
+  {
+   "bookmaker": "Avg",
+   "period": "FT",
+   "raw_text": "riga Avg Odds and Stats",
+   "market": "OU",
+   "open_line": 2.5,
+   "open_a": 1.82,
+   "open_draw": null,
+   "open_b": 2.02,
+   "cur_line": 2.5,
+   "cur_a": 1.91,
+   "cur_draw": null,
+   "cur_b": 1.96,
+   "points": 15,
+   "payout": 1.1
+  },
+  {
+   "bookmaker": "Avg",
+   "period": "FT",
+   "raw_text": "riga Avg Odds and Stats",
+   "market": "1X2",
+   "open_line": null,
+   "open_a": 2.6,
+   "open_draw": 3.37,
+   "open_b": 2.48,
+   "cur_line": null,
+   "cur_a": 2.35,
+   "cur_draw": 3.36,
+   "cur_b": 2.88,
+   "points": null,
+   "payout": null
   }
  ],
  "extraction_notes": [
@@ -476,8 +508,8 @@
    "under25_pct": 53,
    "gg": 170,
    "ng": 139,
-   "gg_pct": 55,
-   "ng_pct": 45,
+   "gg_pct": 50,
+   "ng_pct": 41,
    "mg14_yes": 269,
    "mg14_no": 68,
    "mg14_yes_pct": 80,

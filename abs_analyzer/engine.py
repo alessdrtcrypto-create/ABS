@@ -38,6 +38,7 @@ from .poisson import (
 )
 from .schemas import MarketQuote, MatchSnapshot
 from .trends import analyze_trends, is_average_name
+from .validation import validate
 
 
 # =============================================================== normalizzazione
@@ -409,6 +410,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         "correlazione_spread_total": corr,
         "comparazione_e_value": comparison,
         "trend_abs": trend,
+        "controlli_lettura": validate(snapshot),
         "corner": _round_tree(corners, 3),
         "candidati_modello": candidates,
         "avvisi": warnings,

@@ -127,3 +127,25 @@ def test_acx_parser():
     out = evaluate_acx("1+ Gls 2T, MG 1-3 2T", 2.7, 0.45, mk)
     assert {o["esito"] for o in out} == {"Multigol 1-3 2° tempo", "Almeno 1 gol 2° tempo"}
     assert evaluate_acx("MG 1-3", 2.7, 0.45, mk)[0]["prob_modello"] == 0.6
+
+
+def test_validation_real_ok():
+    from abs_analyzer.validation import validate
+
+    v = validate(MatchSnapshot.model_validate_json(REAL.read_text(encoding="utf-8")))
+    assert v["esito"] == "OK", v
+
+
+def test_validation_catches_misreads():
+    from abs_analyzer.validation import validate
+
+    data = json.loads(REAL.read_text(encoding="utf-8"))
+    for q in data["quotes"]:
+        if q["bookmaker"] == "Sbobet" and q["market"] == "AH":
+            q["cur_a"] = 2.80  # cifra letta male
+    for t in data["trends"]:
+        if t["bookmaker"] == "Avg":
+            t["gg_pct"] = 55  # percentuale letta male
+    v = validate(MatchSnapshot.model_validate(data))
+    assert any("Avg" in e and "GG/NG" in e for e in v["errori"])
+    assert any("Sbobet AH CU" in e for e in v["errori"]) or any("AH CU a" in w for w in v["avvisi"])

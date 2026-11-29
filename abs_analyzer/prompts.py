@@ -28,12 +28,14 @@ Ogni blocco bookmaker ha:
    - "ACX": testo di suggerimento (es. "MG 1-3 2T", "MG 1-3 HT", "MG 1-3", "1+ Gls 2T"); puo' essere vuoto.
 
 COSA PRODURRE
-- quotes: per OGNI bookmaker (NON per la riga Avg) tre righe MarketQuote:
+- quotes: per OGNI bookmaker tre righe MarketQuote:
   * market="AH": open_line/cur_line = handicap CASA (riga H dello Spread); open_a/cur_a = quote riga H; open_b/cur_b = riga A.
   * market="OU": open_line/cur_line = total line OP/CU; a = over (riga O), b = under (riga U).
   * market="1X2": quote dall'intestazione (sopra = CU, sotto = OP); open_line/cur_line = null.
   * points/payout come spiegato sopra (per 1X2: null). payout come numero senza simbolo % (0.2 per "0.2%").
   Se e' visibile un selettore "HT" o tabella primo tempo, usa period="HT", altrimenti "FT".
+- Includi ANCHE la riga "Avg Odds and Stats" in quotes (bookmaker="Avg", tre righe AH/OU/1X2): serve come controllo
+  incrociato e viene esclusa dai calcoli.
 - trends: una ConfTrend per ogni bookmaker e una per la riga "Avg Odds and Stats" (bookmaker="Avg", is_average=true).
   Percentuali come numeri (40 per "40%"). Celle vuote = null. Includi il testo ACX.
 - odds_format: "decimal" se le quote sono tipo 1.93 / 2.04; "hk" se tipo 0.93; "malay" se negative tra -1 e 1.

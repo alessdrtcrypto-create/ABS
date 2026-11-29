@@ -235,6 +235,17 @@ if ss.snapshot is not None:
         st.error(f"Dati non validi: {e}")
         edited = None
 
+    if edited is not None:
+        from abs_analyzer.validation import validate
+
+        v = validate(edited)
+        if v["esito"] == "OK":
+            st.success(f"Controlli di lettura superati ({len(v['verifiche_superate'])} verifiche, incluso il confronto con la riga Avg).")
+        for e in v["errori"]:
+            st.error("Da ricontrollare: " + e)
+        for w in v["avvisi"]:
+            st.warning(w)
+
     cc = st.columns(2)
     go = cc[0].button("📊 Analizza e crea il pronostico", type="primary", disabled=edited is None, width="stretch")
     quick = cc[1].button("📐 Solo analisi quantitativa (senza AI)", disabled=edited is None, width="stretch")
