@@ -100,5 +100,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Rivista: analisi pre-match su quote di chiusura (screenshot al 27' 0-0); sostituisce Over 1.5; quota = minima indicata"
+ },
+ {
+  "id": "adc35c3e",
+  "data": "2026-11-30",
+  "partita": "Odense BK - Nordsjaelland",
+  "campionato": "Denmark Superliga",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 2-5",
+  "bookmaker": null,
+  "quota": 1.42,
+  "stake": 1.0,
+  "prob_modello_pct": 72.9,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Pre-match su quote di chiusura; quota = minima indicata"
  }
 ]
