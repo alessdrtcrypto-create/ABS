@@ -74,6 +74,9 @@ class MatchSnapshot(BaseModel):
     score_away: Optional[int] = Field(default=None, description="Gol attuali squadra ospite (solo live)")
     corners_home: Optional[int] = Field(default=None, description="Corner attuali casa (cella 'ck', es. '2 - 0' -> 2)")
     corners_away: Optional[int] = Field(default=None, description="Corner attuali ospite")
+    quotes_are_live: bool = Field(default=False, description=(
+        "False (predefinito): anche a partita in corso le quote OP/CU di AsianBetSoccer sono PRE-MATCH "
+        "(CU = ultima quota prima del fischio d'inizio). True solo se le quote sono davvero in-play."))
     quotes: list[MarketQuote]
     trends: list[ConfTrend] = Field(default_factory=list, description="Righe 'Asian Conf Trend' (una per bookmaker + riga Avg)")
     extraction_notes: list[str] = Field(description="Valori illeggibili, dubbi di lettura, convenzioni dedotte")

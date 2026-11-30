@@ -156,8 +156,16 @@ def test_validation_catches_misreads():
 LIVE = Path(__file__).parent.parent / "examples" / "miedz_polonia_live.json"
 
 
-def test_live_time_adjustment():
+def test_match_in_progress_quotes_prematch_by_default():
     r = analyze(MatchSnapshot.model_validate_json(LIVE.read_text(encoding="utf-8")))
+    assert r["live"] is None and "in corso" in r["stato_partita"]["stato"]
+    assert r["evoluzione_op_cu"]["gol_attesi_totali"]["op"] > 3  # nessuna riduzione per il tempo
+
+
+def test_live_time_adjustment():
+    data = json.loads(LIVE.read_text(encoding="utf-8"))
+    data["quotes_are_live"] = True
+    r = analyze(MatchSnapshot.model_validate(data))
     assert r["live"]["minuto"] == 10 and r["live"]["corner"] == "2-0"
     # la total resta a 3 dopo 10' senza gol: rispetto all'apertura riportata al minuto, il mercato vuole PIU' gol
     assert r["evoluzione_op_cu"]["gol_attesi_totali"]["delta"] > 0.2

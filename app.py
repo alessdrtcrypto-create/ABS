@@ -239,9 +239,14 @@ if ss.snapshot is not None:
     sc_a = lc[2].number_input("Gol ospite", 0, 20, int(snap.score_away or 0))
     ck_h = lc[3].number_input("Corner casa", 0, 40, int(snap.corners_home or 0))
     ck_a = lc[4].number_input("Corner ospite", 0, 40, int(snap.corners_away or 0))
+    quotes_live = False
     if live_min:
-        st.warning(f"Partita LIVE al {live_min}' sul {sc_h}-{sc_a}: le quote CU sono in-play e l'analisi vale solo per "
-                   "questo momento.")
+        quotes_live = st.checkbox("Le quote sono davvero in-play (non pre-match)", value=bool(snap.quotes_are_live),
+                                  help="Su AsianBetSoccer le quote restano pre-match anche a partita iniziata: "
+                                       "lascia deselezionato salvo casi particolari.")
+        st.info(f"Partita in corso al {live_min}' sul {sc_h}-{sc_a}. "
+                + ("Quote trattate come IN-PLAY." if quotes_live else
+                   "Quote trattate come PRE-MATCH (CU = chiusura): analisi pre-partita."))
     df = st.data_editor(
         snapshot_to_df(snap), num_rows="dynamic", width="stretch", key="editor",
         column_config={
@@ -264,6 +269,7 @@ if ss.snapshot is not None:
                                live_minute=live_min or None, score_home=sc_h if live_min else None,
                                score_away=sc_a if live_min else None,
                                corners_home=ck_h if live_min else None, corners_away=ck_a if live_min else None,
+                               quotes_are_live=quotes_live,
                                extraction_notes=snap.extraction_notes)
     except Exception as e:  # noqa: BLE001
         st.error(f"Dati non validi: {e}")
@@ -301,6 +307,8 @@ if res is not None:
     if "errore" in q:
         st.error(q["errore"])
         st.stop()
+    if q.get("stato_partita"):
+        st.info(f"⏱ {q['stato_partita']['stato']} — {q['stato_partita']['nota']}")
     if q.get("live"):
         st.error(f"🔴 {q['live']['stato']} — {q['live']['nota']}")
     for w in q.get("avvisi", []):

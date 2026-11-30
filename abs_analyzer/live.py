@@ -1,5 +1,8 @@
 """Gestione delle stringhe LIVE: minuto, punteggio e corner correnti.
 
+IMPORTANTE: su AsianBetSoccer, anche quando la partita e' in corso, le quote OP/CU restano quelle PRE-MATCH
+(CU = chiusura). Le correzioni live si applicano solo se `quotes_are_live` e' True.
+
 Convenzioni dei mercati asiatici in-play:
 - Handicap asiatico live: si applica ai gol segnati DA ADESSO alla fine (il punteggio attuale e' azzerato).
 - Over/Under live: la linea si riferisce al totale FINALE (gol gia' segnati inclusi).
@@ -62,6 +65,15 @@ class LiveState:
 
 
 def from_snapshot(snap) -> Optional[LiveState]:
+    """Stato live da usare NEI CALCOLI: solo se le quote sono davvero in-play (quotes_are_live).
+    Su AsianBetSoccer le quote restano pre-match anche a partita iniziata."""
+    if not getattr(snap, "quotes_are_live", False):
+        return None
+    return match_state(snap)
+
+
+def match_state(snap) -> Optional[LiveState]:
+    """Stato della partita (minuto, punteggio, corner) a solo scopo informativo."""
     m = getattr(snap, "live_minute", None)
     if m is None or m <= 0:
         return None

@@ -72,7 +72,7 @@
   "data": "2026-11-30",
   "partita": "Miedz Legnica - Polonia Bytom",
   "campionato": "Polonia I Liga",
-  "mercato": "Under/Over FT (live)",
+  "mercato": "Under/Over FT",
   "esito_giocato": "Over 1.5",
   "bookmaker": null,
   "quota": 1.27,
@@ -82,23 +82,23 @@
   "fiducia": "media",
   "risultato": "in attesa",
   "simulata": true,
-  "note": "LIVE dal 10' sul 0-0; quota = minima indicata"
+  "note": "Analisi pre-match su quote di chiusura (screenshot a gara iniziata, 10' 0-0); quota = minima indicata"
  },
  {
   "id": "03c577ba",
   "data": "2026-11-30",
   "partita": "Goztepe - Trabzonspor",
   "campionato": "Turkey Super Lig",
-  "mercato": "Under/Over FT (live)",
-  "esito_giocato": "Over 1.5",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
   "bookmaker": null,
-  "quota": 1.32,
+  "quota": 1.35,
   "stake": 1.0,
-  "prob_modello_pct": 79.0,
+  "prob_modello_pct": 77.2,
   "quota_chiusura": null,
   "fiducia": "media",
   "risultato": "in attesa",
   "simulata": true,
-  "note": "LIVE dal 27' sul 0-0; quota = minima indicata"
+  "note": "Rivista: analisi pre-match su quote di chiusura (screenshot al 27' 0-0); sostituisce Over 1.5; quota = minima indicata"
  }
 ]

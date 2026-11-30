@@ -37,7 +37,7 @@ from .poisson import (
     score_matrix,
 )
 from .schemas import MarketQuote, MatchSnapshot
-from .live import LiveState, from_snapshot as live_from_snapshot
+from .live import LiveState, from_snapshot as live_from_snapshot, match_state
 from .poisson import shift_matrix
 from .trends import analyze_trends, is_average_name
 from .validation import validate
@@ -421,6 +421,11 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
     return {
         "partita": f"{snapshot.home_team} - {snapshot.away_team}",
+        "stato_partita": None if (ms := match_state(snapshot)) is None or live is not None else {
+            "stato": ms.label().replace("LIVE", "Partita in corso:"),
+            "nota": ("Le quote dello screenshot sono PRE-MATCH (CU = chiusura): l'analisi e' pre-partita. "
+                     "Minuto e punteggio sono solo informativi; le quote CU sono le quote di chiusura, utili per il CLV."),
+        },
         "live": None if live is None else {
             "stato": live.label(),
             "minuto": live.minute, "punteggio": f"{live.score_home}-{live.score_away}",

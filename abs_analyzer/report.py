@@ -19,6 +19,8 @@ def _pick_md(p: Pick, title: str = "") -> str:
 def to_markdown(res: AnalysisResult) -> str:
     s, q, r = res.snapshot, res.quant, res.report
     out = [f"# {s.home_team} - {s.away_team}", f"{s.league or ''} {s.kickoff or ''}".strip(), ""]
+    if q.get("stato_partita"):
+        out += [f"**{q['stato_partita']['stato']}** - {q['stato_partita']['nota']}", ""]
     if q.get("live"):
         out += [f"**{q['live']['stato']}** - quote CU in-play. {q['live']['nota']}", ""]
     if r:
