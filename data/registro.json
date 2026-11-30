@@ -117,5 +117,39 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Pre-match su quote di chiusura; quota = minima indicata"
+ },
+ {
+  "id": "224e9370",
+  "data": "2026-11-30",
+  "partita": "Catanzaro - Avellino",
+  "campionato": "Italy Serie B",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.3,
+  "stake": 1.0,
+  "prob_modello_pct": 79.6,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Pre-match su quote di chiusura; quota = minima indicata"
+ },
+ {
+  "id": "36436f44",
+  "data": "2026-11-30",
+  "partita": "Latina - Grosseto",
+  "campionato": "Italy Serie C",
+  "mercato": "Under/Over FT",
+  "esito_giocato": "Over 1.5",
+  "bookmaker": null,
+  "quota": 1.32,
+  "stake": 1.0,
+  "prob_modello_pct": 78.7,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Pre-match su quote di chiusura (screenshot al 2' 0-0); quota = minima indicata"
  }
 ]
