@@ -149,3 +149,36 @@ def test_validation_catches_misreads():
     v = validate(MatchSnapshot.model_validate(data))
     assert any("Avg" in e and "GG/NG" in e for e in v["errori"])
     assert any("Sbobet AH CU" in e for e in v["errori"]) or any("AH CU a" in w for w in v["avvisi"])
+
+
+# ---------------------------------------------------------------- partite live
+
+LIVE = Path(__file__).parent.parent / "examples" / "miedz_polonia_live.json"
+
+
+def test_live_time_adjustment():
+    r = analyze(MatchSnapshot.model_validate_json(LIVE.read_text(encoding="utf-8")))
+    assert r["live"]["minuto"] == 10 and r["live"]["corner"] == "2-0"
+    # la total resta a 3 dopo 10' senza gol: rispetto all'apertura riportata al minuto, il mercato vuole PIU' gol
+    assert r["evoluzione_op_cu"]["gol_attesi_totali"]["delta"] > 0.2
+    assert r["flussi_denaro"]["direzione_sharp"] == "ospite"
+    assert r["corner"]["corner_attesi"]["casa"] > 2  # include i 2 corner gia' battuti
+
+
+def test_live_score_offset():
+    from abs_analyzer.live import LiveState
+    from abs_analyzer.poisson import markets_from_lambdas
+
+    mk = markets_from_lambdas(0.6, 0.4, live=LiveState(minute=70, score_home=1, score_away=0))
+    assert mk["1X2"]["1"] > 0.6  # in vantaggio a 20' dalla fine
+    assert mk["under_over"]["0.5"]["over"] == pytest.approx(1.0)  # un gol c'e' gia'
+    assert mk["primo_tempo"] is None  # primo tempo finito
+    assert mk["goal_nogoal"]["Goal"] == pytest.approx(1 - __import__("math").exp(-0.4), abs=0.02)
+
+
+def test_live_first_half_share():
+    from abs_analyzer.live import LiveState
+
+    s = LiveState(minute=10)
+    assert 0.4 < s.rest_first_half_share < 0.5 and s.remaining_fraction == pytest.approx(86 / 96)
+    assert LiveState(minute=60).rest_first_half_share == 0

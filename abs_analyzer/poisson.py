@@ -38,9 +38,8 @@ def _shares(matrix, value_fn: Callable[[int, int], float], line: float) -> tuple
     parts = split_quarter(line)
     w = 1.0 / len(parts)
     A = B = 0.0
-    n = len(matrix)
-    for i in range(n):
-        for j in range(n):
+    for i in range(len(matrix)):
+        for j in range(len(matrix[i])):
             p = matrix[i][j]
             if p == 0:
                 continue
@@ -177,10 +176,26 @@ def fit_lambdas(
 
 # ------------------------------------------------------------------ mercati derivati
 
-def markets_from_lambdas(lh: float, la: float, rho: float = 0.0, ht_share: float = 0.45) -> dict:
-    m = score_matrix(lh, la, rho=rho)
+def shift_matrix(m: list[list[float]], sh: int, sa: int) -> list[list[float]]:
+    """Da matrice dei gol futuri a matrice dei punteggi finali (aggiunge il punteggio attuale)."""
+    if not sh and not sa:
+        return m
     n = len(m)
-    cells = [(i, j, m[i][j]) for i in range(n) for j in range(n)]
+    out = [[0.0] * (n + sa) for _ in range(n + sh)]
+    for i in range(n):
+        for j in range(n):
+            out[i + sh][j + sa] = m[i][j]
+    return out
+
+
+def markets_from_lambdas(lh: float, la: float, rho: float = 0.0, ht_share: float = 0.45, live=None) -> dict:
+    """Probabilita' di tutti i mercati. Con `live` (LiveState) lh/la sono i gol attesi RIMANENTI e i mercati
+    sul risultato/totale finale includono il punteggio attuale; l'handicap asiatico resta sui gol futuri."""
+    m_rem = score_matrix(lh, la, rho=rho)
+    sh, sa = (live.score_home, live.score_away) if live else (0, 0)
+    m = shift_matrix(m_rem, sh, sa)
+    n = len(m)
+    cells = [(i, j, m[i][j]) for i in range(len(m)) for j in range(len(m[0]))]
 
     def P(cond) -> float:
         return sum(p for i, j, p in cells if cond(i, j))
@@ -208,7 +223,7 @@ def markets_from_lambdas(lh: float, la: float, rho: float = 0.0, ht_share: float
         out["squadra_casa_over"][f"{t}"] = P(lambda i, j, t=t: i > t)
         out["squadra_ospite_over"][f"{t}"] = P(lambda i, j, t=t: j > t)
     for line in (-2.0, -1.75, -1.5, -1.25, -1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0):
-        A, B = ah_home_shares(m, line)
+        A, B = ah_home_shares(m_rem, line)
         out["handicap_asiatico_casa"][f"{line:+.2f}"] = {
             "q_casa": A / (A + B) if A + B else None,
             "quota_fair_casa": 1 + B / A if A else None,
@@ -218,21 +233,40 @@ def markets_from_lambdas(lh: float, la: float, rho: float = 0.0, ht_share: float
     out["risultati_esatti_top"] = [{"risultato": f"{i}-{j}", "prob": p} for i, j, p in top]
 
     # Primo tempo (HT) e secondo tempo
-    lh1, la1 = lh * ht_share, la * ht_share
-    mh = score_matrix(lh1, la1, rho=rho * 0.5)
-    nh = len(mh)
-    cells_h = [(i, j, mh[i][j]) for i in range(nh) for j in range(nh)]
-    ph = lambda c: sum(p for i, j, p in cells_h if c(i, j))  # noqa: E731
-    mu2 = (lh + la) * (1 - ht_share)
-    out["primo_tempo"] = {
-        "gol_attesi": lh1 + la1,
-        "1X2": {"1": ph(lambda i, j: i > j), "X": ph(lambda i, j: i == j), "2": ph(lambda i, j: i < j)},
-        "over_0.5": ph(lambda i, j: i + j > 0),
-        "over_1.5": ph(lambda i, j: i + j > 1),
-        "under_1.5": ph(lambda i, j: i + j <= 1),
-        "casa_segna": 1 - math.exp(-lh1),
-        "ospite_segna": 1 - math.exp(-la1),
-    }
-    out["secondo_tempo"] = {"gol_attesi": mu2, "over_0.5": 1 - math.exp(-mu2), "over_1.5": 1 - math.exp(-mu2) * (1 + mu2)}
-    out["gol_in_entrambi_i_tempi"] = (1 - math.exp(-(lh1 + la1))) * (1 - math.exp(-mu2))
+    if live is None:
+        r1, r2 = ht_share, 1 - ht_share
+    else:
+        r1, r2 = live.rest_first_half_share, live.second_half_share
+    mu2 = (lh + la) * r2
+    if r1 > 0:
+        lh1, la1 = lh * r1, la * r1
+        mh = shift_matrix(score_matrix(lh1, la1, rho=rho * 0.5), sh, sa)
+        cells_h = [(i, j, mh[i][j]) for i in range(len(mh)) for j in range(len(mh[0]))]
+        ph = lambda c: sum(p for i, j, p in cells_h if c(i, j))  # noqa: E731
+        out["primo_tempo"] = {
+            "gol_attesi": sh + sa + lh1 + la1,
+            "1X2": {"1": ph(lambda i, j: i > j), "X": ph(lambda i, j: i == j), "2": ph(lambda i, j: i < j)},
+            "over_0.5": ph(lambda i, j: i + j > 0),
+            "over_1.5": ph(lambda i, j: i + j > 1),
+            "under_1.5": ph(lambda i, j: i + j <= 1),
+            "casa_segna": 1.0 if sh else 1 - math.exp(-lh1),
+            "ospite_segna": 1.0 if sa else 1 - math.exp(-la1),
+        }
+    else:
+        out["primo_tempo"] = None  # primo tempo gia' concluso
+    if live is None or live.in_first_half:
+        out["secondo_tempo"] = {"gol_attesi": mu2, "over_0.5": 1 - math.exp(-mu2),
+                                "over_1.5": 1 - math.exp(-mu2) * (1 + mu2)}
+    else:
+        # nel 2T non conosciamo i gol gia' segnati nel 2T: diamo i gol ancora da segnare
+        out["secondo_tempo"] = {"gol_attesi": mu2, "over_0.5": 1 - math.exp(-mu2),
+                                "over_1.5": 1 - math.exp(-mu2) * (1 + mu2),
+                                "nota": "nel 2T: probabilita' di ALTRI gol da adesso alla fine"}
+    if live is None:
+        out["gol_in_entrambi_i_tempi"] = (1 - math.exp(-(lh * r1 + la * r1))) * (1 - math.exp(-mu2))
+    else:
+        out["gol_in_entrambi_i_tempi"] = None
+    mu_rem = lh + la
+    out["gol_rimanenti"] = {"attesi": mu_rem, "almeno_1": 1 - math.exp(-mu_rem),
+                            "almeno_2": 1 - math.exp(-mu_rem) * (1 + mu_rem)}
     return out

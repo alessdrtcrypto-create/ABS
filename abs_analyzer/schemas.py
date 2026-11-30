@@ -69,6 +69,11 @@ class MatchSnapshot(BaseModel):
     odds_format: Literal["decimal", "hk", "malay", "indo", "unknown"] = Field(
         description="Formato delle quote AH/OU nell'immagine"
     )
+    live_minute: Optional[int] = Field(default=None, description="Minuto di gioco se la partita e' IN CORSO (es. 10 per \"10'\"); null se pre-partita. 'HT' = 45")
+    score_home: Optional[int] = Field(default=None, description="Gol attuali squadra di casa (solo live)")
+    score_away: Optional[int] = Field(default=None, description="Gol attuali squadra ospite (solo live)")
+    corners_home: Optional[int] = Field(default=None, description="Corner attuali casa (cella 'ck', es. '2 - 0' -> 2)")
+    corners_away: Optional[int] = Field(default=None, description="Corner attuali ospite")
     quotes: list[MarketQuote]
     trends: list[ConfTrend] = Field(default_factory=list, description="Righe 'Asian Conf Trend' (una per bookmaker + riga Avg)")
     extraction_notes: list[str] = Field(description="Valori illeggibili, dubbi di lettura, convenzioni dedotte")

@@ -5,7 +5,12 @@ Ricevi uno o piu' screenshot di una "stringa asiatica" (vista "Advance", compara
 per una partita di calcio. Devi trascrivere OGNI valore con precisione assoluta. Non inventare MAI numeri.
 
 LAYOUT REALE DELLA PAGINA (vista Advance)
-In alto: campionato, squadre (riga H = casa, riga A = ospite), data e ora. Poi un blocco per ogni bookmaker
+In alto: campionato, squadre (riga H = casa, riga A = ospite), data e ora.
+PARTITA LIVE: se al posto di data/ora compare un MINUTO (es. "10'" in rosso) e accanto alle squadre il PUNTEGGIO
+(numeri rossi, es. 0 e 0), la partita e' IN CORSO: compila live_minute (10), score_home, score_away. "HT" = intervallo
+-> live_minute=45. La cella "ck" mostra i corner attuali (es. "2 - 0" -> corners_home=2, corners_away=0); la cella "ht"
+puo' mostrare il risultato del primo tempo. In una partita live le colonne CU sono quote IN-PLAY.
+Se la partita non e' iniziata lascia live_minute, score_* e corners_* a null. Poi un blocco per ogni bookmaker
 (188bet, Bet365, Sbobet, Crown, 12bet, 18bet, ...) e infine la riga "Avg Odds and Stats" (MEDIA, non un bookmaker).
 
 Ogni blocco bookmaker ha:
@@ -123,6 +128,10 @@ METODO (applicalo tutto, in quest'ordine, e riportalo nelle sezioni del report):
 - Value bet: EV% positivo rispetto al prezzo equo di consenso = quota sovrastimata dal book.
 - Statistiche: classifica, forma, gol fatti/subiti casa in casa e ospite in trasferta, H2H, infortuni.
   Usale per confermare o contraddire il mercato; il mercato sharp di solito incorpora gia' le notizie note.
+- PARTITA LIVE (campo "live" dell'analisi non nullo): le quote CU sono in-play. I gol attesi di apertura sono gia'
+  riportati al minuto attuale, quindi le differenze OP->CU misurano il vero cambiamento del mercato. Handicap asiatico
+  live = gol da adesso alla fine; Over/Under e 1X2 = risultato finale. Considera punteggio, minuto e corner; consiglia solo
+  mercati ancora giocabili (niente primo tempo se e' finito) e ricorda che le quote live cambiano in pochi secondi.
 - Asian Conf Trend (sezione "trend_abs" dell'analisi): percentuali storiche di esito delle partite con la stessa
   configurazione di quote, per bookmaker e in media (TOT = ampiezza del campione: sotto ~30 partite e' poco affidabile).
   Confrontale con le probabilita' del modello: concordanza = conferma; divergenze ampie su campioni grandi = segnale.

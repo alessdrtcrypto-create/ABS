@@ -443,5 +443,10 @@
  ],
  "extraction_notes": [
   "Screenshot LIVE al 10' sul 0-0 (corner 2-0): CU = quote in-play, OP = apertura pre-partita."
- ]
+ ],
+ "live_minute": 10,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 2,
+ "corners_away": 0
 }

@@ -37,6 +37,8 @@ from .poisson import (
     score_matrix,
 )
 from .schemas import MarketQuote, MatchSnapshot
+from .live import LiveState, from_snapshot as live_from_snapshot
+from .poisson import shift_matrix
 from .trends import analyze_trends, is_average_name
 from .validation import validate
 
@@ -153,16 +155,22 @@ def _q_two_way(side: Side) -> Optional[float]:
     return p[0] if p else None
 
 
-def _fit_side(book: BookView, which: str, rho: float, default_total: float) -> Optional[Fit]:
+def _fit_side(book: BookView, which: str, rho: float, default_total: float,
+              live: Optional[LiveState] = None) -> Optional[Fit]:
+    """Fit dei gol attesi. Per le quote live (which='cu' con `live`) restituisce i gol attesi RIMANENTI:
+    la total line viene ridotta dei gol gia' segnati e il 1X2 si usa solo a punteggio in parita'."""
     ah, ou, x = book.get("AH"), book.get("OU"), book.get("1X2")
+    is_live = live is not None and which == "cu"
     kw: dict = {"rho": rho, "default_total": default_total}
     if ah and getattr(ah, which).complete("AH"):
         s = getattr(ah, which)
         kw.update(ah_line=s.line, q_home=_q_two_way(s))
     if ou and getattr(ou, which).complete("OU"):
         s = getattr(ou, which)
-        kw.update(total_line=s.line, q_over=_q_two_way(s))
-    if x and getattr(x, which).complete("1X2"):
+        line = s.line - (live.goals if is_live else 0)
+        if line > 0:
+            kw.update(total_line=line, q_over=_q_two_way(s))
+    if x and getattr(x, which).complete("1X2") and not (is_live and live.score_home != live.score_away):
         kw.update(p1x2=devig_power(getattr(x, which).odds("1X2")))
     if "ah_line" not in kw and "p1x2" not in kw and "total_line" not in kw:
         return None
@@ -179,7 +187,7 @@ def _weighted_fit(fits: list[tuple[Fit, float]]) -> Optional[Fit]:
 
 
 def _book_weight(book: BookView) -> float:
-    w = CATEGORY_WEIGHT.get(book.category, 1.0)
+    w = CATEGORY_WEIGHT.get(book.category, 1.0)  # noqa: E501
     if "pinnacle" in book.name.lower():
         w *= 1.5
     return w
@@ -244,17 +252,25 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     settings = settings or Settings()
     rho, ht_share = settings.dixon_coles_rho, settings.ht_goal_share
     books = normalize(snapshot)
-    warnings: list[str] = fix_handicap_signs(books)
+    live = live_from_snapshot(snapshot)
+    warnings: list[str] = fix_handicap_signs(books) if live is None else []
+    f_rem = live.remaining_fraction if live else 1.0
+
+    def scale(fit: Optional[Fit]) -> Optional[Fit]:
+        """Riporta un fit pre-partita (OP) al minuto attuale della partita live."""
+        if fit is None or live is None:
+            return fit
+        return Fit(fit.lh * f_rem, fit.la * f_rem, method=fit.method + f" (riportato al {live.minute}')")
 
     # ---- 1) total di riferimento (per i book con solo AH)
     ou_books = []
     for b in books:
         r = b.get("OU")
-        if r and r.cu.complete("OU"):
-            f = fit_lambdas(total_line=r.cu.line, q_over=_q_two_way(r.cu), rho=rho)
+        if r and r.cu.complete("OU") and r.cu.line - (live.goals if live else 0) > 0:
+            f = fit_lambdas(total_line=r.cu.line - (live.goals if live else 0), q_over=_q_two_way(r.cu), rho=rho)
             if f:
                 ou_books.append((f.total, _book_weight(b)))
-    default_total = (sum(t * w for t, w in ou_books) / sum(w for _, w in ou_books)) if ou_books else 2.6
+    default_total = (sum(t * w for t, w in ou_books) / sum(w for _, w in ou_books)) if ou_books else 2.6 * f_rem
     if not ou_books:
         warnings.append("Nessuna total line leggibile: gol totali attesi assunti a 2.6 (media europea).")
 
@@ -263,8 +279,8 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     fits_cu, fits_op = [], []
     for b in books:
         entry: dict = {"bookmaker": b.name, "categoria": b.category, "mercati": {}}
-        f_op = _fit_side(b, "op", rho, default_total)
-        f_cu = _fit_side(b, "cu", rho, default_total)
+        f_op = scale(_fit_side(b, "op", rho, default_total / f_rem))
+        f_cu = _fit_side(b, "cu", rho, default_total, live)
         if f_cu:
             fits_cu.append((f_cu, _book_weight(b)))
         if f_op:
@@ -301,7 +317,9 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
                     "var_pct_casa": safe_round(pct_change(r.cu.a, r.op.a), 2),
                     "var_pct_ospite": safe_round(pct_change(r.cu.b, r.op.b), 2),
                     "prob_casa_copre_op": safe_round(qo), "prob_casa_copre_cu": safe_round(qc),
-                    "direzione_denaro": side, "lettura": label,
+                    "direzione_denaro": side,
+                    "lettura": label + (" [live: parte del movimento e' dovuta a tempo e punteggio; "
+                                        "vedi i gol attesi riportati al minuto]" if live else ""),
                 })
             elif market == "OU" and r.op.complete("OU") and r.cu.complete("OU"):
                 d_line = r.cu.line - r.op.line
@@ -331,7 +349,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
                 })
                 # coerenza 1X2 vs modello AH/OU dello stesso book
                 if f_cu and ("AH" in f_cu.method):
-                    mk = markets_from_lambdas(f_cu.lh, f_cu.la, rho=rho)
+                    mk = markets_from_lambdas(f_cu.lh, f_cu.la, rho=rho, live=live)
                     model = [mk["1X2"]["1"], mk["1X2"]["X"], mk["1X2"]["2"]]
                     m["coerenza_con_AH_OU_pp"] = [safe_round((pc[i] - model[i]) * 100, 2) for i in range(3)]
             entry["mercati"][f"{market}_{period}"] = m
@@ -344,10 +362,10 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
     # Pinnacle come riferimento sharp se presente
     pinn = next((b for b in books if "pinnacle" in b.name.lower()), None)
-    pinn_fit = _fit_side(pinn, "cu", rho, default_total) if pinn else None
+    pinn_fit = _fit_side(pinn, "cu", rho, default_total, live) if pinn else None
 
-    markets_cu = markets_from_lambdas(ref_cu.lh, ref_cu.la, rho=rho, ht_share=ht_share)
-    markets_op = markets_from_lambdas(ref_op.lh, ref_op.la, rho=rho, ht_share=ht_share) if ref_op else None
+    markets_cu = markets_from_lambdas(ref_cu.lh, ref_cu.la, rho=rho, ht_share=ht_share, live=live)
+    markets_op = markets_from_lambdas(ref_op.lh, ref_op.la, rho=rho, ht_share=ht_share, live=live) if ref_op else None
 
     # ---- 3) evoluzione mercato (apertura -> attuale) sui mercati chiave
     evol = {}
@@ -364,7 +382,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
             "Over 2.5": pair(["under_over", "2.5", "over"]),
             "Over 3.5": pair(["under_over", "3.5", "over"]),
             "Goal": pair(["goal_nogoal", "Goal"]),
-            "Over 0.5 HT": pair(["primo_tempo", "over_0.5"]),
+            **({"Over 0.5 HT": pair(["primo_tempo", "over_0.5"])} if markets_cu.get("primo_tempo") else {}),
             "gol_attesi_totali": {"op": safe_round(ref_op.total, 2), "cu": safe_round(ref_cu.total, 2),
                                   "delta": safe_round(ref_cu.total - ref_op.total, 2)},
             "supremazia_casa": {"op": safe_round(ref_op.supremacy, 2), "cu": safe_round(ref_cu.supremacy, 2),
@@ -375,22 +393,43 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     flows = _money_flows(books, per_book)
 
     # ---- 5) correlazione spread <-> total
-    corr = _spread_total_correlation(ref_op, ref_cu, markets_cu)
+    corr = _spread_total_correlation(ref_op, ref_cu, markets_cu, live)
 
     # ---- 6) comparazione bookmaker e value
-    comparison = _compare_and_value(books, ref_cu, rho, settings.value_threshold_pct)
+    comparison = _compare_and_value(books, ref_cu, rho, settings.value_threshold_pct, live)
 
     # ---- 7) corner
-    corners = corner_model(ref_cu.lh, ref_cu.la, stats or {})
+    if live:
+        # il modello corner lavora sull'intera partita: usa il profilo pre-partita (o live riportato a 96')
+        base = ref_op or ref_cu
+        corners = corner_model(base.lh / f_rem, base.la / f_rem, stats or {}, live=live)
+    else:
+        corners = corner_model(ref_cu.lh, ref_cu.la, stats or {})
 
     # ---- 8) Asian Conf Trend e ACX
-    trend = analyze_trends(snapshot.trends, markets_cu, ht_share)
+    if live and ref_op:
+        # i trend ABS sono statistiche pre-partita: confronto con il modello pre-partita (apertura, partita intera)
+        mk_pre = markets_from_lambdas(ref_op.lh / f_rem, ref_op.la / f_rem, rho=rho, ht_share=ht_share)
+        trend = analyze_trends(snapshot.trends, mk_pre, ht_share)
+        if trend:
+            trend["nota"] += " Partita live: confronto fatto con il modello PRE-PARTITA (quote di apertura)."
+    else:
+        trend = analyze_trends(snapshot.trends, markets_cu, ht_share)
 
     # ---- 9) candidati del modello
     candidates = _candidates(markets_cu, comparison)
 
     return {
         "partita": f"{snapshot.home_team} - {snapshot.away_team}",
+        "live": None if live is None else {
+            "stato": live.label(),
+            "minuto": live.minute, "punteggio": f"{live.score_home}-{live.score_away}",
+            "corner": None if live.corners_home is None else f"{live.corners_home}-{live.corners_away}",
+            "frazione_partita_rimanente": round(f_rem, 3),
+            "nota": ("Quote CU = live. I gol attesi 'op' sono quelli pre-partita RIPORTATI al minuto attuale, "
+                     "cosi' il confronto OP->CU misura il vero cambiamento del mercato e non il tempo trascorso. "
+                     "Handicap asiatico live = gol da adesso alla fine; Over/Under e 1X2 = risultato finale."),
+        },
         "campionato": snapshot.league,
         "bookmaker_analizzati": [{"nome": b.name, "categoria": b.category} for b in books],
         "modello": {
@@ -544,17 +583,18 @@ def _fair_line(fn, lines) -> float:
     return min(lines, key=lambda L: abs(fn(L) - 0.5))
 
 
-def _spread_total_correlation(ref_op: Optional[Fit], ref_cu: Fit, mk: dict) -> dict:
+def _spread_total_correlation(ref_op: Optional[Fit], ref_cu: Fit, mk: dict, live: Optional[LiveState] = None) -> dict:
     m = score_matrix(ref_cu.lh, ref_cu.la)
+    m_fin = shift_matrix(m, live.score_home, live.score_away) if live else m
     ah_lines = [x / 4 for x in range(-12, 13)]
-    ou_lines = [x / 4 for x in range(2, 25)]
+    ou_lines = [x / 4 for x in range(2, 25 + 4 * (live.goals if live else 0))]
 
     def qh(L):
         A, B = ah_home_shares(m, L)
         return A / (A + B) if A + B else 0.5
 
     def qo(L):
-        A, B = ou_over_shares(m, L)
+        A, B = ou_over_shares(m_fin, L)
         return A / (A + B) if A + B else 0.5
 
     out = {
@@ -565,6 +605,8 @@ def _spread_total_correlation(ref_op: Optional[Fit], ref_cu: Fit, mk: dict) -> d
     }
     L = out["lettura"]
     share = ref_cu.lh / ref_cu.total if ref_cu.total else 0.5
+    if live:
+        L.append(f"{live.label()}: i gol attesi sono quelli RIMANENTI; quelli di apertura sono riportati al minuto attuale.")
     L.append(f"Profilo attuale: {ref_cu.lh:.2f} gol attesi casa vs {ref_cu.la:.2f} ospite (totale {ref_cu.total:.2f}; "
              f"la casa produce il {share * 100:.0f}% dei gol attesi).")
     if ref_cu.total >= 2.9 and abs(ref_cu.supremacy) >= 0.6:
@@ -583,12 +625,15 @@ def _spread_total_correlation(ref_op: Optional[Fit], ref_cu: Fit, mk: dict) -> d
             L.append("Spread e total non si sono mossi in modo significativo dall'apertura.")
         else:
             fav = "casa" if ds > 0 else "ospite"
-            if ds * dt > 0 and abs(dt) >= 0.05:
-                L.append(f"Spread verso {fav} e total in salita: il denaro si aspetta piu' gol della {fav} "
-                         f"(gol attesi casa {dlh:+.2f}, ospite {dla:+.2f}).")
-            elif ds * dt < 0 and abs(dt) >= 0.05:
-                L.append(f"Spread verso {fav} ma total in calo: il mercato riduce i gol dell'avversaria "
-                         f"(gol attesi casa {dlh:+.2f}, ospite {dla:+.2f}) - scenario vittoria/copertura con under.")
+            more = "casa" if dlh > dla else "ospite"
+            if abs(dt) >= 0.05 and abs(ds) >= 0.03:
+                if dt > 0:
+                    L.append(f"Spread verso {fav} e total in salita ({dt:+.2f} gol): il mercato si aspetta piu' gol, "
+                             f"soprattutto della {more} (gol attesi casa {dlh:+.2f}, ospite {dla:+.2f}).")
+                else:
+                    less = "ospite" if more == "casa" else "casa"
+                    L.append(f"Spread verso {fav} e total in calo ({dt:+.2f} gol): il mercato riduce i gol, soprattutto "
+                             f"della {less} (gol attesi casa {dlh:+.2f}, ospite {dla:+.2f}) - scenario copertura {fav} con under.")
             elif abs(dt) >= 0.05:
                 L.append(f"Spread quasi fermo, total {'in salita' if dt > 0 else 'in calo'} ({dt:+.2f} gol): denaro sul mercato gol, "
                          f"non sul risultato.")
@@ -599,9 +644,10 @@ def _spread_total_correlation(ref_op: Optional[Fit], ref_cu: Fit, mk: dict) -> d
 
 # =============================================================== comparazione e value
 
-def _compare_and_value(books: list[BookView], ref: Fit, rho: float, thr: float) -> dict:
-    m = score_matrix(ref.lh, ref.la, rho=rho)
-    mk = markets_from_lambdas(ref.lh, ref.la, rho=rho)
+def _compare_and_value(books: list[BookView], ref: Fit, rho: float, thr: float, live: Optional[LiveState] = None) -> dict:
+    m = score_matrix(ref.lh, ref.la, rho=rho)  # gol futuri (handicap asiatico live)
+    m_fin = shift_matrix(m, live.score_home, live.score_away) if live else m  # punteggio finale (U/O, 1X2)
+    mk = markets_from_lambdas(ref.lh, ref.la, rho=rho, live=live)
     p1x2 = [mk["1X2"]["1"], mk["1X2"]["X"], mk["1X2"]["2"]]
     quotes, best = [], {}
 
@@ -627,7 +673,7 @@ def _compare_and_value(books: list[BookView], ref: Fit, rho: float, thr: float) 
                 add(b, "AH", "casa", format_ah(c.line), c.a, ev_two_way(A, B, c.a), 1 + B / A if A else None)
                 add(b, "AH", "ospite", format_ah(-c.line), c.b, ev_two_way(B, A, c.b), 1 + A / B if B else None)
             elif market == "OU":
-                A, B = ou_over_shares(m, c.line)
+                A, B = ou_over_shares(m_fin, c.line)
                 add(b, "OU", "over", c.line, c.a, ev_two_way(A, B, c.a), 1 + B / A if A else None)
                 add(b, "OU", "under", c.line, c.b, ev_two_way(B, A, c.b), 1 + A / B if B else None)
 
@@ -677,11 +723,12 @@ def _candidates(mk: dict, comparison: dict) -> list[dict]:
     for k, v in mk["goal_nogoal"].items():
         add("Goal/NoGoal", k, v)
     pt = mk["primo_tempo"]
-    add("Primo tempo", "Over 0.5 HT", pt["over_0.5"])
-    add("Primo tempo", "Over 1.5 HT", pt["over_1.5"])
-    add("Primo tempo", "Under 1.5 HT", pt["under_1.5"])
-    for k, v in pt["1X2"].items():
-        add("1X2 primo tempo", k, v)
+    if pt:
+        add("Primo tempo", "Over 0.5 HT", pt["over_0.5"])
+        add("Primo tempo", "Over 1.5 HT", pt["over_1.5"])
+        add("Primo tempo", "Under 1.5 HT", pt["under_1.5"])
+        for k, v in pt["1X2"].items():
+            add("1X2 primo tempo", k, v)
     add("Secondo tempo", "Over 0.5 2T", mk["secondo_tempo"]["over_0.5"])
     add("Squadre", "Casa over 0.5", mk["squadra_casa_over"]["0.5"])
     add("Squadre", "Casa over 1.5", mk["squadra_casa_over"]["1.5"])

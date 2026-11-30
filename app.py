@@ -232,6 +232,16 @@ if ss.snapshot is not None:
     kickoff = c[3].text_input("Calcio d'inizio", snap.kickoff or "")
     fmt = st.selectbox("Formato quote AH/OU", ["decimal", "hk", "malay", "indo", "unknown"],
                        index=["decimal", "hk", "malay", "indo", "unknown"].index(snap.odds_format))
+    st.markdown("**Partita in corso?** Lascia il minuto a 0 se e' pre-partita.")
+    lc = st.columns(5)
+    live_min = lc[0].number_input("Minuto", 0, 130, int(snap.live_minute or 0))
+    sc_h = lc[1].number_input("Gol casa", 0, 20, int(snap.score_home or 0))
+    sc_a = lc[2].number_input("Gol ospite", 0, 20, int(snap.score_away or 0))
+    ck_h = lc[3].number_input("Corner casa", 0, 40, int(snap.corners_home or 0))
+    ck_a = lc[4].number_input("Corner ospite", 0, 40, int(snap.corners_away or 0))
+    if live_min:
+        st.warning(f"Partita LIVE al {live_min}' sul {sc_h}-{sc_a}: le quote CU sono in-play e l'analisi vale solo per "
+                   "questo momento.")
     df = st.data_editor(
         snapshot_to_df(snap), num_rows="dynamic", width="stretch", key="editor",
         column_config={
@@ -251,6 +261,9 @@ if ss.snapshot is not None:
         edited = MatchSnapshot(home_team=home, away_team=away, league=league or None, kickoff=kickoff or None,
                                page_type=snap.page_type, odds_format=fmt, quotes=df_to_quotes(df),
                                trends=df_to_trends(tdf),
+                               live_minute=live_min or None, score_home=sc_h if live_min else None,
+                               score_away=sc_a if live_min else None,
+                               corners_home=ck_h if live_min else None, corners_away=ck_a if live_min else None,
                                extraction_notes=snap.extraction_notes)
     except Exception as e:  # noqa: BLE001
         st.error(f"Dati non validi: {e}")
@@ -288,6 +301,8 @@ if res is not None:
     if "errore" in q:
         st.error(q["errore"])
         st.stop()
+    if q.get("live"):
+        st.error(f"🔴 {q['live']['stato']} — {q['live']['nota']}")
     for w in q.get("avvisi", []):
         st.warning(w)
 
@@ -458,18 +473,26 @@ if res is not None:
         with c[0]:
             st.subheader("Over 0.5 primo tempo")
             pt = pm["primo_tempo"]
-            st.metric("Probabilita' Over 0.5 HT", pct(pt["over_0.5"]), f"quota fair {1 / pt['over_0.5']:.2f}", delta_color="off")
-            st.write(f"Gol attesi 1T: {pt['gol_attesi']:.2f} · Over 1.5 HT {pct(pt['over_1.5'])} · "
-                     f"Casa segna 1T {pct(pt['casa_segna'])} · Ospite segna 1T {pct(pt['ospite_segna'])}")
-            st.write(f"1X2 primo tempo: 1 {pct(pt['1X2']['1'])} · X {pct(pt['1X2']['X'])} · 2 {pct(pt['1X2']['2'])}")
-            st.write(f"Over 0.5 secondo tempo: {pct(pm['secondo_tempo']['over_0.5'])} · Gol in entrambi i tempi: {pct(pm['gol_in_entrambi_i_tempi'])}")
+            if pt:
+                st.metric("Probabilita' Over 0.5 HT", pct(pt["over_0.5"]), f"quota fair {1 / pt['over_0.5']:.2f}", delta_color="off")
+                st.write(f"Gol attesi 1T: {pt['gol_attesi']:.2f} · Over 1.5 HT {pct(pt['over_1.5'])} · "
+                         f"Casa segna 1T {pct(pt['casa_segna'])} · Ospite segna 1T {pct(pt['ospite_segna'])}")
+                st.write(f"1X2 primo tempo: 1 {pct(pt['1X2']['1'])} · X {pct(pt['1X2']['X'])} · 2 {pct(pt['1X2']['2'])}")
+            else:
+                st.info("Primo tempo gia' concluso.")
+            st2 = pm["secondo_tempo"]
+            st.write(f"Over 0.5 secondo tempo{' (altri gol)' if st2.get('nota') else ''}: {pct(st2['over_0.5'])}"
+                     + (f" · Gol in entrambi i tempi: {pct(pm['gol_in_entrambi_i_tempi'])}" if pm.get("gol_in_entrambi_i_tempi") is not None else ""))
+            if pm.get("gol_rimanenti") and q.get("live"):
+                gr = pm["gol_rimanenti"]
+                st.write(f"Gol ancora da segnare: attesi {gr['attesi']:.2f} · almeno 1 {pct(gr['almeno_1'])} · almeno 2 {pct(gr['almeno_2'])}")
             if res.report:
                 st.markdown(res.report.analisi_over05_ht)
         with c[1]:
             st.subheader("Corner")
             ca = co["corner_attesi"]
             st.write(f"Corner attesi: casa **{ca['casa']:.1f}** · ospite **{ca['ospite']:.1f}** · totale **{ca['totale']:.1f}** "
-                     f"(1T {ca['primo_tempo']:.1f}) — fonte: {co['fonte']}")
+                     + (f"(1T {ca['primo_tempo']:.1f}) " if ca.get("primo_tempo") is not None else "") + f"— fonte: {co['fonte']}")
             st.table(pd.DataFrame([{"linea": k, "Over": pct(v), "Under": pct(1 - v)} for k, v in co["totale_over"].items()]).set_index("linea"))
             st.write(f"Piu' corner: casa {pct(co['1X2_corner']['1'])} · pari {pct(co['1X2_corner']['X'])} · ospite {pct(co['1X2_corner']['2'])}")
             if res.report:
