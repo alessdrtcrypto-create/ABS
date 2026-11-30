@@ -32,5 +32,39 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Quota = minima indicata nell'analisi (quota reale non rilevata)"
+ },
+ {
+  "id": "e260b590",
+  "data": "2026-11-30",
+  "partita": "Wales (W) U19 - Israel (W) U19",
+  "campionato": "European Women U19",
+  "mercato": "Gol 2° tempo",
+  "esito_giocato": "Almeno 1 gol 2T",
+  "bookmaker": null,
+  "quota": 1.25,
+  "stake": 1.0,
+  "prob_modello_pct": 82.7,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Quota = minima indicata nell'analisi"
+ },
+ {
+  "id": "84b8a37d",
+  "data": "2026-11-30",
+  "partita": "Wales (W) U19 - Israel (W) U19",
+  "campionato": "European Women U19",
+  "mercato": "1X2",
+  "esito_giocato": "2 (Israele)",
+  "bookmaker": "Bet365",
+  "quota": 4.2,
+  "stake": 0.5,
+  "prob_modello_pct": 25.4,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Value bet su quota Bet365 non aggiornata"
  }
 ]

@@ -38,6 +38,12 @@ def validate(snap: MatchSnapshot) -> dict:
     fields = [("open_a", "OP a"), ("open_b", "OP b"), ("cur_a", "CU a"), ("cur_b", "CU b"), ("open_draw", "OP X"), ("cur_draw", "CU X")]
     for a in avg:
         same = [q for q in books if q.market == a.market and q.period == a.period]
+        if a.market in ("AH", "OU"):
+            lines = {(q.open_line, q.cur_line) for q in same}
+            if len(lines) > 1:
+                ok.append(f"{a.market}: linee diverse tra i book, la riga Avg di AsianBetSoccer non e' una media semplice "
+                          f"-> confronto saltato (verifica visiva)")
+                continue
         for f, lab in fields:
             ref = getattr(a, f)
             side = f.split("_")[0]
