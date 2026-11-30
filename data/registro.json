@@ -66,5 +66,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Value bet su quota Bet365 non aggiornata"
+ },
+ {
+  "id": "fb150328",
+  "data": "2026-11-30",
+  "partita": "Miedz Legnica - Polonia Bytom",
+  "campionato": "Polonia I Liga",
+  "mercato": "Under/Over FT (live)",
+  "esito_giocato": "Over 1.5",
+  "bookmaker": null,
+  "quota": 1.27,
+  "stake": 1.0,
+  "prob_modello_pct": 81.9,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "LIVE dal 10' sul 0-0; quota = minima indicata"
  }
 ]
