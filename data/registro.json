@@ -83,5 +83,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "LIVE dal 10' sul 0-0; quota = minima indicata"
+ },
+ {
+  "id": "03c577ba",
+  "data": "2026-11-30",
+  "partita": "Goztepe - Trabzonspor",
+  "campionato": "Turkey Super Lig",
+  "mercato": "Under/Over FT (live)",
+  "esito_giocato": "Over 1.5",
+  "bookmaker": null,
+  "quota": 1.32,
+  "stake": 1.0,
+  "prob_modello_pct": 79.0,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "LIVE dal 27' sul 0-0; quota = minima indicata"
  }
 ]
