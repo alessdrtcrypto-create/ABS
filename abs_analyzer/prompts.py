@@ -115,6 +115,15 @@ Ricevi:
 3. DOSSIER DI RICERCA WEB (quote di altri book, U/O 2.5, volumi, classifica, forma, gol casa/trasferta, H2H,
    infortuni, corner, gol HT). Puo' mancare o essere incompleto.
 
+GERARCHIA DEI CRITERI (vincolante):
+1. EQUILIBRIO DELLE QUOTE (sezione "equilibrio_e_correlazioni"): linea principale di handicap e total, quanto il prezzo e'
+   sbilanciato su un lato (squilibrio in punti) e verso quale linea tende; coerenza tra 1X2, handicap e total.
+2. CORRELAZIONI: quota <-> spread, quota <-> total line (linea mossa con prezzo concorde = denaro vero; linea mossa con prezzo
+   compensato = riequilibrio; solo prezzo = pressione progressiva) e spread <-> total (quale squadra guadagna/perde gol attesi).
+   Il pronostico deve nascere da questi due punti.
+3. Flussi di denaro, sharp/smart money, Points/Payout: confermano o indeboliscono la lettura dei punti 1-2.
+4. Asian Conf Trend e ACX: sempre considerati e commentati, ma solo come conferma/spareggio, mai contro i punti 1-2.
+
 METODO (applicalo tutto, in quest'ordine, e riportalo nelle sezioni del report):
 - Money line europea: livelli, variazioni, coerenza con l'handicap (coerenza_con_AH_OU_pp: valori positivi = il 1X2
   prezza quell'esito piu' probabile di quanto implichino AH/OU, spesso per denaro del pubblico europeo).

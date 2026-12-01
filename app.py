@@ -358,6 +358,13 @@ if res is not None:
             st.markdown("**Handicap asiatico (quota vs spread)** — " + res.report.lettura_handicap_asiatico)
             st.markdown("**Total line (quota vs linea)** — " + res.report.lettura_total_line)
             st.markdown("**Spread vs total** — " + res.report.correlazione_spread_total)
+        eq = q.get("equilibrio_e_correlazioni")
+        if eq:
+            st.markdown("**⚖️ Equilibrio delle quote e correlazioni (criterio principale)**")
+            for line in eq["sintesi"]:
+                st.write("• " + line)
+            for line in eq["correlazioni"]:
+                st.caption(line)
         st.markdown("**Lettura automatica spread/total**")
         for line in q["correlazione_spread_total"]["lettura"]:
             st.write("• " + line)

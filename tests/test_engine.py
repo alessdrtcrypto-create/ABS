@@ -190,3 +190,13 @@ def test_live_first_half_share():
     s = LiveState(minute=10)
     assert 0.4 < s.rest_first_half_share < 0.5 and s.remaining_fraction == pytest.approx(86 / 96)
     assert LiveState(minute=60).rest_first_half_share == 0
+
+
+def test_equilibrium_and_line_move_refinement():
+    r = analyze(MatchSnapshot.model_validate_json((Path(__file__).parent.parent / "examples" / "goztepe_trabzonspor_live.json").read_text(encoding="utf-8")))
+    eq = r["equilibrio_e_correlazioni"]
+    assert eq["total"]["linea_principale"] == 2.75
+    # 3 -> 2.75 con over stabile: steam sull'under riconosciuto su (quasi) tutti i book
+    assert "steam" in eq["correlazioni"][1]
+    lab = next(b for b in r["per_bookmaker"] if b["bookmaker"] == "Sbobet")["mercati"]["OU_FT"]["lettura"]
+    assert "steam vero su under" in lab

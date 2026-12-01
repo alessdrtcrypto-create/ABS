@@ -45,6 +45,9 @@ def to_markdown(res: AnalysisResult) -> str:
         out += ["## Rischi e segnali contrari"] + [f"- {x}" for x in r.rischi_e_segnali_contrari] + [""]
         out += ["## Mercati da evitare"] + [f"- {x}" for x in r.mercati_da_evitare] + [""]
         out += ["## Affidabilita' dei dati", r.affidabilita_dati, ""]
+    eq = q.get("equilibrio_e_correlazioni")
+    if eq:
+        out += ["## Equilibrio delle quote e correlazioni"] + [f"- {x}" for x in eq["sintesi"] + eq["correlazioni"]] + [""]
     m = q.get("modello", {})
     if m:
         g = m["gol_attesi_consenso_cu"]

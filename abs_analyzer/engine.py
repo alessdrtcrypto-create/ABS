@@ -235,6 +235,28 @@ def _ou_move_label(d_line: float, d_over: Optional[float]) -> tuple[str, str]:
     return "under", "total line abbassata ma over sceso: spostamento compensato, pressione under moderata"
 
 
+def _refine_line_move(market: str, d_line: float, d_goals: float) -> tuple[str, str]:
+    """Correlazione linea<->quota misurata in gol attesi: uno spostamento di linea di un quarto, a prezzo invariato,
+    vale circa 0.25 gol. Se il prezzo assorbe tutto lo spostamento il movimento e' compensato; se lo segue e' steam."""
+    pos, neg = ("casa", "ospite") if market == "AH" else ("over", "under")
+    toward = pos if (d_line < 0 if market == "AH" else d_line > 0) else neg
+    sign = 1 if toward == pos else -1
+    eff = d_goals * sign  # gol attesi spostati nella direzione della linea
+    n_q = abs(d_line) / 0.25
+    if eff >= 0.15 * n_q:
+        return toward, (f"linea spostata verso {toward} di {abs(d_line):.2f} e prezzo concorde: steam vero su {toward} "
+                        f"({d_goals:+.2f} gol attesi)")
+    if eff >= 0.05 * n_q:
+        return toward, (f"linea spostata verso {toward} con prezzo parzialmente compensato: denaro su {toward} moderato "
+                        f"({d_goals:+.2f} gol attesi)")
+    if eff > -0.05 * n_q:
+        return "neutro", (f"linea spostata verso {toward} ma prezzo che assorbe lo spostamento: riequilibrio del book, "
+                          f"nessun flusso netto ({d_goals:+.2f} gol attesi)")
+    other = neg if toward == pos else pos
+    return other, (f"linea spostata verso {toward} ma prezzo che va oltre nell'altra direzione: pressione su {other} "
+                   f"({d_goals:+.2f} gol attesi)")
+
+
 def _intensity(x: float, strong: float) -> str:
     a = abs(x)
     if a >= strong:
@@ -309,6 +331,8 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
                 d_line = r.cu.line - r.op.line
                 d_h, d_a = r.cu.a - r.op.a, r.cu.b - r.op.b
                 side, label = _ah_move_label(d_line, d_h, d_a)
+                if abs(d_line) > 1e-9 and f_op and f_cu:
+                    side, label = _refine_line_move("AH", d_line, f_cu.supremacy - f_op.supremacy)
                 qo, qc = _q_two_way(r.op), _q_two_way(r.cu)
                 m.update({
                     "linea_op": format_ah(r.op.line), "linea_cu": format_ah(r.cu.line),
@@ -325,6 +349,8 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
                 d_line = r.cu.line - r.op.line
                 d_o = r.cu.a - r.op.a
                 side, label = _ou_move_label(d_line, d_o)
+                if abs(d_line) > 1e-9 and f_op and f_cu:
+                    side, label = _refine_line_move("OU", d_line, f_cu.total - f_op.total)
                 m.update({
                     "linea_op": r.op.line, "linea_cu": r.cu.line,
                     "quote_op": [r.op.a, r.op.b], "quote_cu": [r.cu.a, r.cu.b],
@@ -394,6 +420,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
     # ---- 5) correlazione spread <-> total
     corr = _spread_total_correlation(ref_op, ref_cu, markets_cu, live)
+    equil = _equilibrium(books, per_book, ref_op, ref_cu)
 
     # ---- 6) comparazione bookmaker e value
     comparison = _compare_and_value(books, ref_cu, rho, settings.value_threshold_pct, live)
@@ -451,6 +478,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         "evoluzione_op_cu": evol,
         "per_bookmaker": per_book,
         "flussi_denaro": flows,
+        "equilibrio_e_correlazioni": equil,
         "correlazione_spread_total": corr,
         "comparazione_e_value": comparison,
         "trend_abs": trend,
@@ -462,6 +490,95 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
 
 # =============================================================== flussi
+
+def _equilibrium(books: list[BookView], per_book: list[dict], ref_op: Optional[Fit], ref_cu: Fit) -> dict:
+    """Equilibrio delle quote e correlazioni: quota<->spread, quota<->total, spread<->total, coerenza 1X2/AH/OU."""
+    out: dict = {"handicap": None, "total": None, "coerenza_1X2_vs_AH_OU_pp": None, "correlazioni": [], "sintesi": []}
+
+    def side_balance(market: str, labels: tuple[str, str]):
+        rows = [(b, b.get(market)) for b in books]
+        rows = [(b, r) for b, r in rows if r and r.cu.complete(market)]
+        if not rows:
+            return None
+        lines = [r.cu.line for _, r in rows]
+        main = max(set(lines), key=lambda L: (lines.count(L), -abs(L)))
+        at_main = [(b, r) for b, r in rows if r.cu.line == main]
+        w = sum(_book_weight(b) for b, _ in at_main)
+        q = sum(_q_two_way(r.cu) * _book_weight(b) for b, r in at_main) / w
+        qo = None
+        op_main = [(b, r) for b, r in rows if r.op.complete(market) and r.op.line == main]
+        if op_main:
+            wo = sum(_book_weight(b) for b, _ in op_main)
+            qo = sum(_q_two_way(r.op) * _book_weight(b) for b, r in op_main) / wo
+        a_cu = statistics.fmean(r.cu.a for _, r in at_main)
+        b_cu = statistics.fmean(r.cu.b for _, r in at_main)
+        sk = (q - 0.5) * 100
+        if abs(sk) < 2.5:
+            txt = f"linea {format_ah(main) if market == 'AH' else main} in equilibrio ({a_cu:.2f} / {b_cu:.2f})"
+        else:
+            fav = labels[0] if sk > 0 else labels[1]
+            nxt = (main - 0.25 if sk > 0 else main + 0.25) if market == "AH" else (main + 0.25 if sk > 0 else main - 0.25)
+            nxt_s = format_ah(nxt) if market == "AH" else nxt
+            txt = (f"prezzo sbilanciato su {fav} ({a_cu:.2f} / {b_cu:.2f}, {abs(sk):.1f} punti oltre il 50%): "
+                   f"la linea {'e' if abs(sk) >= 5 else 'potrebbe essere'} vicina a passare a {nxt_s}")
+        return {"linea_principale": main, "book_sulla_linea": len(at_main), "quote_medie": [round(a_cu, 3), round(b_cu, 3)],
+                "prob_no_vig_" + labels[0]: round(q, 3), "prob_no_vig_apertura": None if qo is None else round(qo, 3),
+                "squilibrio_pp": round(sk, 1), "lettura": txt}
+
+    out["handicap"] = side_balance("AH", ("casa", "ospite"))
+    out["total"] = side_balance("OU", ("over", "under"))
+    for k in ("handicap", "total"):
+        if out[k]:
+            out["sintesi"].append(("Handicap: " if k == "handicap" else "Total: ") + out[k]["lettura"])
+
+    # coerenza 1X2 vs AH/OU (media dei book): positivo = il 1X2 prezza l'esito piu' probabile dell'handicap
+    coh = [e["mercati"]["1X2_FT"]["coerenza_con_AH_OU_pp"] for e in per_book
+           if "1X2_FT" in e["mercati"] and e["mercati"]["1X2_FT"].get("coerenza_con_AH_OU_pp")]
+    if coh:
+        v = [round(statistics.fmean(c[i] for c in coh), 2) for i in range(3)]
+        out["coerenza_1X2_vs_AH_OU_pp"] = v
+        big = max(range(3), key=lambda i: abs(v[i]))
+        if abs(v[big]) >= 1.5:
+            name = ["la casa", "il pareggio", "l'ospite"][big]
+            out["sintesi"].append(f"1X2 vs handicap/total: il mercato europeo prezza {name} "
+                                  f"{'piu' if v[big] > 0 else 'meno'} probabile ({v[big]:+.1f} punti) di quanto implichino "
+                                  f"spread e total: possibile denaro del pubblico europeo o valore sul lato opposto.")
+        else:
+            out["sintesi"].append("1X2, handicap e total sono coerenti tra loro (differenze sotto 1.5 punti).")
+
+    # correlazione quota <-> linea per mercato (quanti book: linea mossa / solo prezzo / compensato)
+    def move_mix(market):
+        mix = {"linea+prezzo concordi (steam)": 0, "linea con prezzo parzialmente compensato": 0,
+               "linea mossa ma compensata (nessun flusso)": 0, "solo prezzo": 0, "fermo": 0}
+        key = f"{market}_FT"
+        for e in per_book:
+            m = e["mercati"].get(key)
+            if not m or "delta_linea" not in m:
+                continue
+            lab = m.get("lettura", "")
+            if abs(m["delta_linea"]) < 1e-9:
+                mix["fermo" if m.get("direzione_denaro") == "neutro" else "solo prezzo"] += 1
+            elif "steam vero" in lab or "steam forte" in lab:
+                mix["linea+prezzo concordi (steam)"] += 1
+            elif "parzialmente" in lab or "moderat" in lab:
+                mix["linea con prezzo parzialmente compensato"] += 1
+            else:
+                mix["linea mossa ma compensata (nessun flusso)"] += 1
+        return mix
+
+    for market, lab in (("AH", "Quota-spread"), ("OU", "Quota-total")):
+        mix = move_mix(market)
+        n = sum(mix.values())
+        if n:
+            out["correlazioni"].append(f"{lab}: " + ", ".join(f"{k} {v}" for k, v in mix.items() if v) + f" (su {n} book)")
+    if ref_op:
+        ds, dt = ref_cu.supremacy - ref_op.supremacy, ref_cu.total - ref_op.total
+        quad = ("fermi" if abs(ds) < 0.05 and abs(dt) < 0.05 else
+                f"spread verso {'casa' if ds > 0 else 'ospite'} ({ds:+.2f}) e total {'su' if dt > 0 else 'giu'} ({dt:+.2f})")
+        out["correlazioni"].append(f"Spread-total: {quad}")
+        out["sintesi"].append(f"Spread-total: {quad}.")
+    return out
+
 
 def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
     groups = {"sharp": [], "asian": [], "soft": []}
