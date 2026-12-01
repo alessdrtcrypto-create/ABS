@@ -70,6 +70,9 @@ def analyze_trends(trends: list[ConfTrend], mk: dict, ht_share: float) -> Option
     }
 
     def row_pcts(t: ConfTrend) -> dict:
+        gg_bad = t.gg is not None and t.ng is not None and t.tot and t.gg + t.ng > t.tot
+        if gg_bad:  # dato incoerente nella pagina ABS (GG+NG > TOT): escluso
+            t = t.model_copy(update={"gg": None, "ng": None, "gg_pct": None, "ng_pct": None})
         return {
             "1": _pct(t.euro_1, t.euro_1_pct, t.tot), "X": _pct(t.euro_x, t.euro_x_pct, t.tot),
             "2": _pct(t.euro_2, t.euro_2_pct, t.tot),
