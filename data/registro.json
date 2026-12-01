@@ -270,5 +270,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Pre-match; ACX Crown+18bet; quota = minima indicata"
+ },
+ {
+  "id": "61c22a91",
+  "data": "2026-12-01",
+  "partita": "Leyton Orient - Peterborough United",
+  "campionato": "England League 1",
+  "mercato": "Under/Over FT",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.65,
+  "stake": 1.0,
+  "prob_modello_pct": 62.8,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Pre-match; primo pronostico con gerarchia equilibrio/correlazioni; quota = minima indicata"
  }
 ]
