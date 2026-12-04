@@ -338,5 +338,22 @@
   "risultato": "persa",
   "simulata": true,
   "note": "Value bet EV +2.1% su 18bet | Risultato: 4-1"
+ },
+ {
+  "id": "6e60aa67",
+  "data": "2026-12-04",
+  "partita": "Guarani CA - Sportivo Trinidense",
+  "campionato": "Primera Division de Paraguay",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.3,
+  "stake": 1.0,
+  "prob_modello_pct": 79.5,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "Pre-match; quota = minima indicata (sostituire con quota reale se disponibile)"
  }
 ]
