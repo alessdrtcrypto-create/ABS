@@ -12,9 +12,9 @@
   "prob_modello_pct": 79.0,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Quota = minima indicata nell'analisi (quota reale non rilevata)"
+  "note": "Quota = minima indicata nell'analisi (quota reale non rilevata) | Risultato: 0-2"
  },
  {
   "id": "9bec7e32",
@@ -29,9 +29,9 @@
   "prob_modello_pct": 80.5,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Quota = minima indicata nell'analisi (quota reale non rilevata)"
+  "note": "Quota = minima indicata nell'analisi (quota reale non rilevata) | Risultato: 2-1"
  },
  {
   "id": "e260b590",
@@ -46,9 +46,9 @@
   "prob_modello_pct": 82.7,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Quota = minima indicata nell'analisi"
+  "note": "Quota = minima indicata nell'analisi | Risultato: 1-1 (1T 0-0)"
  },
  {
   "id": "84b8a37d",
@@ -63,9 +63,9 @@
   "prob_modello_pct": 25.4,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "Value bet su quota Bet365 non aggiornata"
+  "note": "Value bet su quota Bet365 non aggiornata | Risultato: 1-1"
  },
  {
   "id": "fb150328",
@@ -80,9 +80,9 @@
   "prob_modello_pct": 81.9,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Analisi pre-match su quote di chiusura (screenshot a gara iniziata, 10' 0-0); quota = minima indicata"
+  "note": "Analisi pre-match su quote di chiusura (screenshot a gara iniziata, 10' 0-0); quota = minima indicata | Risultato: 2-1"
  },
  {
   "id": "03c577ba",
@@ -97,9 +97,9 @@
   "prob_modello_pct": 77.2,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Rivista: analisi pre-match su quote di chiusura (screenshot al 27' 0-0); sostituisce Over 1.5; quota = minima indicata"
+  "note": "Rivista: analisi pre-match su quote di chiusura (screenshot al 27' 0-0); sostituisce Over 1.5; quota = minima indicata | Risultato: 0-1"
  },
  {
   "id": "adc35c3e",
@@ -114,9 +114,9 @@
   "prob_modello_pct": 72.9,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match su quote di chiusura; quota = minima indicata"
+  "note": "Pre-match su quote di chiusura; quota = minima indicata | Risultato: 2-1"
  },
  {
   "id": "224e9370",
@@ -131,9 +131,9 @@
   "prob_modello_pct": 79.6,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match su quote di chiusura; quota = minima indicata"
+  "note": "Pre-match su quote di chiusura; quota = minima indicata | Risultato: 2-1"
  },
  {
   "id": "36436f44",
@@ -148,9 +148,9 @@
   "prob_modello_pct": 78.7,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match su quote di chiusura (screenshot al 2' 0-0); quota = minima indicata"
+  "note": "Pre-match su quote di chiusura (screenshot al 2' 0-0); quota = minima indicata | Risultato: 4-1"
  },
  {
   "id": "68d5c090",
@@ -165,9 +165,9 @@
   "prob_modello_pct": 78.2,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match su quote di chiusura; quota = minima indicata"
+  "note": "Pre-match su quote di chiusura; quota = minima indicata | Risultato: 0-1"
  },
  {
   "id": "8336be3d",
@@ -182,9 +182,9 @@
   "prob_modello_pct": 20.1,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "Value bet: EV +2.7% vs consenso; trend ABS 30%"
+  "note": "Value bet: EV +2.7% vs consenso; trend ABS 30% | Risultato: 0-1"
  },
  {
   "id": "f6739525",
@@ -199,9 +199,9 @@
   "prob_modello_pct": 78.3,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match su quote di chiusura; quota = minima indicata"
+  "note": "Pre-match su quote di chiusura; quota = minima indicata | Risultato: 2-0"
  },
  {
   "id": "b0158666",
@@ -216,9 +216,9 @@
   "prob_modello_pct": 81.0,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; quota = minima indicata"
+  "note": "Pre-match; quota = minima indicata | Risultato: 2-0"
  },
  {
   "id": "a0c19cac",
@@ -233,9 +233,9 @@
   "prob_modello_pct": 71.2,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; ACX Sbobet+Avg (562/808 partite); quota = minima indicata"
+  "note": "Pre-match; ACX Sbobet+Avg (562/808 partite); quota = minima indicata | Risultato: 2-0"
  },
  {
   "id": "8ff3ae0e",
@@ -250,9 +250,9 @@
   "prob_modello_pct": 79.1,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; quota = minima indicata"
+  "note": "Pre-match; quota = minima indicata | Risultato: 1-2 (fonti discordanti 1-2/2-1: 3 gol in ogni caso)"
  },
  {
   "id": "227805a9",
@@ -267,9 +267,9 @@
   "prob_modello_pct": 71.8,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; ACX Crown+18bet; quota = minima indicata"
+  "note": "Pre-match; ACX Crown+18bet; quota = minima indicata | Risultato: 1-1"
  },
  {
   "id": "61c22a91",
@@ -284,9 +284,9 @@
   "prob_modello_pct": 62.8,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; primo pronostico con gerarchia equilibrio/correlazioni; quota = minima indicata"
+  "note": "Pre-match; primo pronostico con gerarchia equilibrio/correlazioni; quota = minima indicata | Risultato: 2-1 (fonte unica)"
  },
  {
   "id": "d6157e26",
@@ -301,9 +301,9 @@
   "prob_modello_pct": 69.1,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; quota = minima indicata"
+  "note": "Pre-match; quota = minima indicata | Risultato: 1-1 (andata)"
  },
  {
   "id": "75a114d3",
@@ -318,9 +318,9 @@
   "prob_modello_pct": 68.9,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "Pre-match; quota = minima indicata"
+  "note": "Pre-match; quota = minima indicata | Risultato: 4-1"
  },
  {
   "id": "ee1041a2",
@@ -335,8 +335,8 @@
   "prob_modello_pct": 29.2,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "Value bet EV +2.1% su 18bet"
+  "note": "Value bet EV +2.1% su 18bet | Risultato: 4-1"
  }
 ]
