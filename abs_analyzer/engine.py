@@ -467,7 +467,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     # ---- 9) candidati del modello
     candidates = _candidates(markets_cu, comparison)
 
-    return {
+    result = {
         "partita": f"{snapshot.home_team} - {snapshot.away_team}",
         "stato_partita": None if (ms := match_state(snapshot)) is None or live is not None else {
             "stato": ms.label().replace("LIVE", "Partita in corso:"),
@@ -508,6 +508,10 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         "candidati_modello": candidates,
         "avvisi": warnings,
     }
+    from .picks import rule_based_pick  # import locale: picks legge l'analisi completa
+
+    result["pronostico_regole"] = rule_based_pick(result)
+    return result
 
 
 # =============================================================== flussi

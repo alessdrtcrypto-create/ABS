@@ -319,6 +319,29 @@ if res is not None:
 
     with tabs[0]:
         r = res.report
+        pr = q.get("pronostico_regole") or {}
+        if pr.get("pronostico_principale"):
+            mp = pr["pronostico_principale"]
+            with st.container(border=True):
+                st.markdown(f"#### 🧮 Pronostico a regole: **{mp['mercato']} – {mp['esito']}**")
+                c = st.columns(5)
+                c[0].metric("Probabilita'", f"{mp['prob_pct']}%")
+                c[1].metric("Quota equa", mp["quota_fair"])
+                c[2].metric("Quota minima", mp["quota_minima"])
+                c[3].metric("Fiducia", mp["fiducia"])
+                c[4].metric("Stake", f"{mp['stake_unita']:g} u")
+                st.caption(f"Segnale gol {pr['segnale_gol']:+.2f} · segnale risultato {pr['segnale_risultato']:+.2f} — "
+                           + pr["metodo"])
+                for x in mp["motivi"]:
+                    st.write("• " + x)
+                with st.expander("Lettura dei segnali, alternative e mercati da evitare"):
+                    for x in pr["lettura_segnali"]:
+                        st.write("• " + x)
+                    if pr["alternative"]:
+                        st.dataframe(tbl([{k: c_[k] for k in ("mercato", "esito", "prob_pct", "quota_fair", "quota_minima", "miglior_quota", "ev_pct", "punteggio")}
+                                          for c_ in pr["alternative"]]), hide_index=True, width="stretch")
+                    for x in pr["da_evitare"]:
+                        st.write("⛔ " + x)
         if r is None:
             st.info("Solo analisi quantitativa: esegui 'Analizza e crea il pronostico' per il report completo.")
         else:

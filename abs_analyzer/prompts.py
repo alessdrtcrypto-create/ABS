@@ -124,6 +124,10 @@ GERARCHIA DEI CRITERI (vincolante):
 3. Flussi di denaro, sharp/smart money, Points/Payout: confermano o indeboliscono la lettura dei punti 1-2.
 4. Asian Conf Trend e ACX: sempre considerati e commentati, ma solo come conferma/spareggio, mai contro i punti 1-2.
 
+PRONOSTICO A REGOLE (sezione "pronostico_regole"): e' la scelta deterministica che applica la gerarchia qui sopra.
+Usalo come punto di partenza: confermalo, oppure scegli diversamente SOLO spiegando quale informazione (statistiche,
+infortuni, contesto, valore) lo giustifica.
+
 METODO (applicalo tutto, in quest'ordine, e riportalo nelle sezioni del report):
 - Money line europea: livelli, variazioni, coerenza con l'handicap (coerenza_con_AH_OU_pp: valori positivi = il 1X2
   prezza quell'esito piu' probabile di quanto implichino AH/OU, spesso per denaro del pubblico europeo).

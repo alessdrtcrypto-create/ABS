@@ -25,6 +25,8 @@ def main(argv=None) -> int:
 
     q = sub.add_parser("quant", help="Solo motore quantitativo da un JSON di dati (nessuna chiamata AI)")
     q.add_argument("json_file")
+    pk = sub.add_parser("pronostico", help="Pronostico a regole leggibile da un JSON di dati (nessuna chiamata AI)")
+    pk.add_argument("json_file")
 
     r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
     rs = r.add_subparsers(dest="azione", required=True)
@@ -73,6 +75,29 @@ def main(argv=None) -> int:
             s = summary(bets)
             s.pop("andamento")
             print(json.dumps(s, ensure_ascii=False, indent=1))
+        return 0
+
+    if args.cmd == "pronostico":
+        snap = MatchSnapshot.model_validate_json(Path(args.json_file).read_text(encoding="utf-8"))
+        a = analyze(snap, settings)
+        pr = a["pronostico_regole"]
+        m = pr["pronostico_principale"]
+        print(f"{a['partita']}  (segnale gol {pr['segnale_gol']:+.2f}, risultato {pr['segnale_risultato']:+.2f})")
+        for x in pr["lettura_segnali"]:
+            print("  - " + x)
+        if m:
+            print(f"\nPRONOSTICO: {m['mercato']} - {m['esito']} | {m['prob_pct']}% | equa {m['quota_fair']} | minima {m['quota_minima']} | "
+                  f"fiducia {m['fiducia']} | stake {m['stake_unita']:g}u")
+            for x in m["motivi"]:
+                print("  * " + x)
+        print("\nAlternative:")
+        for c in pr["alternative"]:
+            print(f"  - {c['esito']} {c['prob_pct']}% (equa {c['quota_fair']})")
+        print("Da evitare:")
+        for x in pr["da_evitare"]:
+            print("  - " + x)
+        if pr["value_bet"]:
+            print("Value bet:", pr["value_bet"])
         return 0
 
     if args.cmd == "quant":

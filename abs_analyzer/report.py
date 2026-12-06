@@ -45,6 +45,16 @@ def to_markdown(res: AnalysisResult) -> str:
         out += ["## Rischi e segnali contrari"] + [f"- {x}" for x in r.rischi_e_segnali_contrari] + [""]
         out += ["## Mercati da evitare"] + [f"- {x}" for x in r.mercati_da_evitare] + [""]
         out += ["## Affidabilita' dei dati", r.affidabilita_dati, ""]
+    pr = q.get("pronostico_regole") or {}
+    if pr.get("pronostico_principale"):
+        mp = pr["pronostico_principale"]
+        out += ["## Pronostico a regole",
+                f"**{mp['mercato']} - {mp['esito']}** · {mp['prob_pct']}% · quota equa {mp['quota_fair']} · minima {mp['quota_minima']} · "
+                f"fiducia {mp['fiducia']} · stake {mp['stake_unita']:g}u"]
+        out += [f"- {x}" for x in mp["motivi"]]
+        if pr["alternative"]:
+            out += ["", "Alternative: " + "; ".join(f"{c['esito']} ({c['prob_pct']}%, equa {c['quota_fair']})" for c in pr["alternative"])]
+        out += [""] + [f"- Evitare: {x}" for x in pr["da_evitare"]] + [""]
     eq = q.get("equilibrio_e_correlazioni")
     if eq:
         out += ["## Equilibrio delle quote e correlazioni"] + [f"- {x}" for x in eq["sintesi"] + eq["correlazioni"]] + [""]
