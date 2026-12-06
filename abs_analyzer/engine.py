@@ -299,10 +299,12 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     # ---- 2) analisi per bookmaker
     per_book = []
     fits_cu, fits_op = [], []
+    book_fits: dict[str, tuple] = {}
     for b in books:
         entry: dict = {"bookmaker": b.name, "categoria": b.category, "mercati": {}}
         f_op = scale(_fit_side(b, "op", rho, default_total / f_rem))
         f_cu = _fit_side(b, "cu", rho, default_total, live)
+        book_fits[b.name] = (f_op, f_cu, _book_weight(b))
         if f_cu:
             fits_cu.append((f_cu, _book_weight(b)))
         if f_op:
@@ -383,6 +385,25 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
     ref_cu = _weighted_fit(fits_cu)
     ref_op = _weighted_fit(fits_op)
+
+    # aperture fuori mercato che si allineano al consenso: non sono flussi di denaro
+    align = _detect_alignment(book_fits)
+    for e in per_book:
+        a = align.get(e["bookmaker"])
+        if a:
+            e["allineamento_apertura"] = a["nota"]
+    clean = [n for n in book_fits if not align.get(n, {}).get("supremazia") and not align.get(n, {}).get("totale")]
+    if align and ref_cu and len(clean) >= 2:
+        # movimenti apertura->chiusura misurati solo sui book senza apertura anomala
+        ref_op_mov = _weighted_fit([(book_fits[n][0], book_fits[n][2]) for n in clean if book_fits[n][0]]) or ref_op
+        ref_cu_mov = _weighted_fit([(book_fits[n][1], book_fits[n][2]) for n in clean if book_fits[n][1]]) or ref_cu
+        shift_s = ref_cu.supremacy - ref_cu_mov.supremacy
+        shift_t = ref_cu.total - ref_cu_mov.total
+        # riporta il consenso di apertura "pulito" sulla scala del consenso attuale completo
+        if ref_op_mov:
+            lh = ref_op_mov.lh + (shift_t + shift_s) / 2
+            la = ref_op_mov.la + (shift_t - shift_s) / 2
+            ref_op = Fit(max(lh, 0.05), max(la, 0.05), method=ref_op_mov.method + " (aperture anomale escluse)")
     if not ref_cu:
         return {"errore": "Dati insufficienti: nessun mercato completo (AH, OU o 1X2) leggibile.", "avvisi": warnings}
 
@@ -416,11 +437,11 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         }
 
     # ---- 4) flussi di denaro: asiatico vs europeo, sharp vs soft
-    flows = _money_flows(books, per_book)
+    flows = _money_flows(books, per_book, align)
 
     # ---- 5) correlazione spread <-> total
     corr = _spread_total_correlation(ref_op, ref_cu, markets_cu, live)
-    equil = _equilibrium(books, per_book, ref_op, ref_cu)
+    equil = _equilibrium(books, per_book, ref_op, ref_cu, align)
 
     # ---- 6) comparazione bookmaker e value
     comparison = _compare_and_value(books, ref_cu, rho, settings.value_threshold_pct, live)
@@ -491,8 +512,10 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
 
 # =============================================================== flussi
 
-def _equilibrium(books: list[BookView], per_book: list[dict], ref_op: Optional[Fit], ref_cu: Fit) -> dict:
+def _equilibrium(books: list[BookView], per_book: list[dict], ref_op: Optional[Fit], ref_cu: Fit,
+                 align: Optional[dict] = None) -> dict:
     """Equilibrio delle quote e correlazioni: quota<->spread, quota<->total, spread<->total, coerenza 1X2/AH/OU."""
+    align = align or {}
     out: dict = {"handicap": None, "total": None, "coerenza_1X2_vs_AH_OU_pp": None, "correlazioni": [], "sintesi": []}
 
     def side_balance(market: str, labels: tuple[str, str]):
@@ -555,6 +578,10 @@ def _equilibrium(books: list[BookView], per_book: list[dict], ref_op: Optional[F
             m = e["mercati"].get(key)
             if not m or "delta_linea" not in m:
                 continue
+            al = align.get(e["bookmaker"], {})
+            if al.get("supremazia" if market == "AH" else "totale"):
+                mix["allineamento da apertura fuori mercato"] = mix.get("allineamento da apertura fuori mercato", 0) + 1
+                continue
             lab = m.get("lettura", "")
             if abs(m["delta_linea"]) < 1e-9:
                 mix["fermo" if m.get("direzione_denaro") == "neutro" else "solo prezzo"] += 1
@@ -580,7 +607,40 @@ def _equilibrium(books: list[BookView], per_book: list[dict], ref_op: Optional[F
     return out
 
 
-def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
+def _detect_alignment(book_fits: dict[str, tuple]) -> dict[str, dict]:
+    """Un book che apre lontano dal consenso degli altri e chiude vicino al consenso si e' solo ALLINEATO:
+    il suo movimento non e' denaro (tipico di Bet365/18bet). Soglie in gol attesi."""
+    out: dict[str, dict] = {}
+    names = [n for n, (fo, fc, _) in book_fits.items() if fo and fc]
+    if len(names) < 3:
+        return out
+    for n in names:
+        fo, fc, _ = book_fits[n]
+        others = [m for m in names if m != n]
+        res = {}
+        for key, get in (("supremazia", lambda f: f.supremacy), ("totale", lambda f: f.total)):
+            cons_op = statistics.median(get(book_fits[m][0]) for m in others)
+            cons_cu = statistics.median(get(book_fits[m][1]) for m in others)
+            dev_op = get(fo) - cons_op
+            dev_cu = get(fc) - cons_cu
+            move = get(fc) - get(fo)
+            cons_move = cons_cu - cons_op
+            if abs(dev_op) >= 0.2 and abs(dev_cu) <= 0.5 * abs(dev_op) and (move - cons_move) * dev_op < 0:
+                res[key] = round(-dev_op + dev_cu, 3)  # parte del movimento dovuta all'allineamento
+        if res:
+            parts = []
+            if "supremazia" in res:
+                parts.append(f"handicap ({res['supremazia']:+.2f} gol di allineamento)")
+            if "totale" in res:
+                parts.append(f"total ({res['totale']:+.2f} gol di allineamento)")
+            res["nota"] = (f"{n} aveva aperto fuori mercato su " + " e ".join(parts) +
+                           " e si e' allineato agli altri book: movimento escluso dai flussi di denaro.")
+            out[n] = res
+    return out
+
+
+def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[dict] = None) -> dict:
+    align = align or {}
     groups = {"sharp": [], "asian": [], "soft": []}
     tot_groups = {"sharp": [], "asian": [], "soft": []}
     euro_1x2 = []
@@ -588,12 +648,32 @@ def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
     pt_sum: dict[str, list[float]] = {}
     pay_sum: dict[str, list[float]] = {}
     lines = []
+    euro_aligned: list[str] = []
+
+    # allineamento sul 1X2: apertura lontana dal consenso (p1-p2) e chiusura vicina
+    gaps = {}
+    for e in per_book:
+        m = e["mercati"].get("1X2_FT", {})
+        if m.get("prob_fair_op") and m.get("prob_fair_cu"):
+            gaps[e["bookmaker"]] = (m["prob_fair_op"][0] - m["prob_fair_op"][2], m["prob_fair_cu"][0] - m["prob_fair_cu"][2])
+    if len(gaps) >= 3:
+        for n, (g_op, g_cu) in gaps.items():
+            oth = [v for k, v in gaps.items() if k != n]
+            c_op, c_cu = statistics.median(o[0] for o in oth), statistics.median(o[1] for o in oth)
+            d_op, d_cu = g_op - c_op, g_cu - c_cu
+            if abs(d_op) >= 0.06 and abs(d_cu) <= 0.5 * abs(d_op):
+                euro_aligned.append(n)  # aperto fuori mercato, poi allineato
+            elif abs(g_op - c_cu) <= 0.045 and abs(c_cu - c_op) >= 0.05:
+                euro_aligned.append(n)  # "apripista": aveva gia' aperto dove il mercato e' arrivato, il resto e' rumore
 
     for b, e in zip(books, per_book):
         ga = e.get("gol_attesi")
+        al = align.get(b.name, {})
         if ga:
-            groups[b.category].append(ga["delta_supremazia"] or 0.0)
-            tot_groups[b.category].append(ga["delta_totale"] or 0.0)
+            if not al.get("supremazia"):
+                groups[b.category].append(ga["delta_supremazia"] or 0.0)
+            if not al.get("totale"):
+                tot_groups[b.category].append(ga["delta_totale"] or 0.0)
         for key, m in e["mercati"].items():
             if m.get("points_ABS") is not None:
                 pt_sum.setdefault(key, []).append(m["points_ABS"])
@@ -607,7 +687,7 @@ def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
                 )
             if dp is not None and dp >= 0.5:
                 lines.append(f"{b.name} {key}: payout in aumento ({dp:+.2f} pp): mercato piu' competitivo/liquido, il book accetta volumi")
-            if key == "1X2_FT" and "delta_prob_pp" in m:
+            if key == "1X2_FT" and "delta_prob_pp" in m and not al.get("supremazia") and b.name not in euro_aligned:
                 euro_1x2.append((b.category, m["delta_prob_pp"]))
 
     def mean(vals):
@@ -659,14 +739,25 @@ def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
     euro_dir = None
     if euro_vec:
         diff = euro_vec[0] - euro_vec[2]
-        euro_dir = "casa" if diff > 0.5 else ("ospite" if diff < -0.5 else "neutro")
+        euro_dir = "casa" if diff > 2.0 else ("ospite" if diff < -2.0 else "neutro")
         signals.append(f"Mercato europeo (1X2): variazione prob. fair 1/X/2 = {euro_vec[0]:+.2f}/{euro_vec[1]:+.2f}/{euro_vec[2]:+.2f} pp "
                        f"-> flusso verso {euro_dir}")
         if euro_vec[1] > 1.0:
             signals.append("Il pareggio sta prendendo denaro sul mercato europeo (quota X in calo)")
 
     smart = []
-    if sharp_dir in ("casa", "ospite") and euro_dir in ("casa", "ospite") and sharp_dir != euro_dir:
+    al_moves = [e["gol_attesi"]["delta_supremazia"] for e in per_book
+                if align.get(e["bookmaker"], {}).get("supremazia") and e.get("gol_attesi")]
+    convergence = bool(al_moves) and s_sharp is not None and statistics.fmean(al_moves) * s_sharp < 0 \
+        and abs(statistics.fmean(al_moves)) >= 0.08
+    if convergence:
+        smart.append("CONVERGENZA: i book con apertura anomala e gli altri si sono mossi in direzioni opposte verso un prezzo "
+                     "comune. Il movimento residuo e' probabilmente anch'esso un assestamento del mercato, non denaro: "
+                     "nessun segnale sharp/smart affidabile sul risultato.")
+        signals.append("Movimenti sull'handicap dovuti a convergenza da aperture opposte (vedi smart money).")
+    if convergence:
+        pass
+    elif sharp_dir in ("casa", "ospite") and euro_dir in ("casa", "ospite") and sharp_dir != euro_dir:
         smart.append(f"DIVERGENZA: i book sharp/asiatici spingono su {sharp_dir} mentre il mercato europeo/retail va su {euro_dir}: "
                      f"tipico schema smart money ({sharp_dir}) contro denaro del pubblico ({euro_dir}).")
     if s_pure_sharp is not None and s_soft is not None and abs(s_pure_sharp) >= 0.08 and abs(s_pure_sharp) > 2 * abs(s_soft):
@@ -675,7 +766,7 @@ def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
     if s_pure_sharp is not None and s_soft is not None and abs(s_soft) >= 0.1 and abs(s_pure_sharp) < 0.04:
         smart.append(f"Solo i book soft si sono mossi ({s_soft:+.2f} gol) mentre gli sharp sono fermi: flusso del pubblico, "
                      f"non smart money. Possibile valore sul lato opposto ({side_name(-s_soft)}).")
-    if agree is not None and agree >= 80 and s_sharp is not None and abs(s_sharp) >= 0.12:
+    if not convergence and agree is not None and agree >= 80 and s_sharp is not None and abs(s_sharp) >= 0.12:
         smart.append(f"STEAM: {agree}% dei book asiatici/sharp concordi verso {sharp_dir}: movimento coordinato = sharp money.")
     if t_sharp is not None and t_soft is not None and abs(t_sharp) >= 0.08 and (t_sharp * t_soft < 0):
         smart.append(f"Total: sharp verso {'over' if t_sharp > 0 else 'under'} e soft verso {'over' if t_soft > 0 else 'under'}: divergenza sul mercato gol.")
@@ -692,6 +783,10 @@ def _money_flows(books: list[BookView], per_book: list[dict]) -> dict:
         "accordo_book_sharp_pct": agree,
         "points_ABS_per_mercato": {k: {"somma": round(sum(v), 3), "media": round(statistics.fmean(v), 3), "n": len(v)} for k, v in pt_sum.items()},
         "payout_ABS_per_mercato": {k: {"somma": round(sum(v), 3), "media": round(statistics.fmean(v), 3), "n": len(v)} for k, v in pay_sum.items()},
+        "allineamenti_esclusi": [a["nota"] for a in align.values()]
+        + [f"{n}: 1X2 aperto fuori mercato (o gia' al prezzo finale) e poi allineato, escluso dal flusso europeo."
+           for n in euro_aligned],
+        "convergenza_da_aperture_opposte": convergence,
         "segnali": signals,
         "smart_money": smart or ["Nessuno schema smart money netto rilevato dalle sole quote."],
         "allarmi_payout": payout_alerts,

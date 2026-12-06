@@ -200,3 +200,29 @@ def test_equilibrium_and_line_move_refinement():
     assert "steam" in eq["correlazioni"][1]
     lab = next(b for b in r["per_bookmaker"] if b["bookmaker"] == "Sbobet")["mercati"]["OU_FT"]["lettura"]
     assert "steam vero su under" in lab
+
+
+# ---------------------------------------------------------------- aperture fuori mercato
+
+def _ex(name):
+    return analyze(MatchSnapshot.model_validate_json((Path(__file__).parent.parent / "examples" / f"{name}.json").read_text(encoding="utf-8")))
+
+
+def test_offmarket_openings_are_not_smart_money():
+    r = _ex("guarani_trinidense")  # Bet365/18bet aperti con l'ospite favorito e poi allineati
+    fl = r["flussi_denaro"]
+    assert any("Bet365" in a for a in fl["allineamenti_esclusi"]) and any("18bet" in a for a in fl["allineamenti_esclusi"])
+    assert not any("Solo i book soft" in s or "DIVERGENZA" in s for s in fl["smart_money"])
+    for name in ("goztepe_trabzonspor_live", "cagliari_milan", "latina_grosseto", "odense_nordsjaelland"):
+        assert not any("DIVERGENZA" in s or "Solo i book soft" in s for s in _ex(name)["flussi_denaro"]["smart_money"]), name
+
+
+def test_convergence_from_opposite_openings():
+    fl = _ex("arba_saida")["flussi_denaro"]
+    assert fl["convergenza_da_aperture_opposte"] is True
+    assert not any(s.startswith("STEAM") for s in fl["smart_money"])
+
+
+def test_real_steam_still_detected():
+    for name in ("miedz_polonia_live", "maccabipt_hapoelpt", "catanzaro_avellino"):
+        assert any(s.startswith("STEAM") for s in _ex(name)["flussi_denaro"]["smart_money"]), name
