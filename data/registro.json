@@ -352,9 +352,9 @@
   "prob_modello_pct": 79.5,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "Pre-match; quota = minima indicata (sostituire con quota reale se disponibile)"
+  "note": "Pre-match; quota = minima indicata (sostituire con quota reale se disponibile) | Risultato: 1-1"
  },
  {
   "id": "0b52ef6c",
@@ -369,9 +369,9 @@
   "prob_modello_pct": 72.5,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE] pronostico a regole; quota = minima indicata"
+  "note": "[REGOLE] pronostico a regole; quota = minima indicata | Risultato: 2-2"
  },
  {
   "id": "486ac1c0",
@@ -386,9 +386,9 @@
   "prob_modello_pct": 67.5,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[MANUALE] scelta di Claude: steam casa + over + ACX 'Ho 2+ FT'; quota = minima indicata"
+  "note": "[MANUALE] scelta di Claude: steam casa + over + ACX 'Ho 2+ FT'; quota = minima indicata | Risultato: 2-2"
  },
  {
   "id": "6799a9f5",
