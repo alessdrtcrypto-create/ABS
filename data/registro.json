@@ -389,5 +389,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[MANUALE] scelta di Claude: steam casa + over + ACX 'Ho 2+ FT'; quota = minima indicata"
+ },
+ {
+  "id": "6799a9f5",
+  "data": "2026-12-07",
+  "partita": "Sevilla - Malaga",
+  "campionato": "Spanish La Liga",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 2-5",
+  "bookmaker": null,
+  "quota": 1.42,
+  "stake": 1.0,
+  "prob_modello_pct": 72.4,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] pronostici coincidenti; quote pre-match, screenshot al 9' 0-0; quota = minima indicata"
  }
 ]

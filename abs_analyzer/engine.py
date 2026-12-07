@@ -767,7 +767,22 @@ def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[di
     if s_pure_sharp is not None and s_soft is not None and abs(s_pure_sharp) >= 0.08 and abs(s_pure_sharp) > 2 * abs(s_soft):
         smart.append(f"I book sharp si sono mossi molto piu' dei soft ({s_pure_sharp:+.2f} vs {s_soft:+.2f} gol): "
                      f"movimento guidato da scommettitori professionali verso {side_name(s_pure_sharp)}.")
-    if s_pure_sharp is not None and s_soft is not None and abs(s_soft) >= 0.1 and abs(s_pure_sharp) < 0.04:
+    # un book soft che si muove solo per raggiungere il livello a cui gli sharp avevano gia' aperto non e' pubblico
+    sharp_op = [e["gol_attesi"]["op"]["casa"] - e["gol_attesi"]["op"]["ospite"] for b, e in zip(books, per_book)
+                if b.category in ("sharp", "asian") and e.get("gol_attesi")]
+    catch_up = False
+    if sharp_op:
+        med = statistics.median(sharp_op)
+        for b, e in zip(books, per_book):
+            ga = e.get("gol_attesi")
+            if b.category == "soft" and ga and abs(ga["delta_supremazia"] or 0) >= 0.1:
+                s_op = ga["op"]["casa"] - ga["op"]["ospite"]
+                if (med - s_op) * ga["delta_supremazia"] > 0 and abs(med - s_op) >= 0.5 * abs(ga["delta_supremazia"]):
+                    catch_up = True
+    if catch_up and s_soft is not None and abs(s_soft) >= 0.1 and s_pure_sharp is not None and abs(s_pure_sharp) < 0.04:
+        smart.append("Il movimento dei book soft serve solo a raggiungere il livello a cui i book sharp avevano gia' aperto: "
+                     "allineamento, non denaro del pubblico.")
+    elif s_pure_sharp is not None and s_soft is not None and abs(s_soft) >= 0.1 and abs(s_pure_sharp) < 0.04:
         smart.append(f"Solo i book soft si sono mossi ({s_soft:+.2f} gol) mentre gli sharp sono fermi: flusso del pubblico, "
                      f"non smart money. Possibile valore sul lato opposto ({side_name(-s_soft)}).")
     if not convergence and agree is not None and agree >= 80 and s_sharp is not None and abs(s_sharp) >= 0.12:

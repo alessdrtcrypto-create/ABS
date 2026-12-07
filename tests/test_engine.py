@@ -226,3 +226,9 @@ def test_convergence_from_opposite_openings():
 def test_real_steam_still_detected():
     for name in ("miedz_polonia_live", "maccabipt_hapoelpt", "catanzaro_avellino"):
         assert any(s.startswith("STEAM") for s in _ex(name)["flussi_denaro"]["smart_money"]), name
+
+
+def test_soft_catch_up_is_not_public_money():
+    fl = _ex("sevilla_malaga")["flussi_denaro"]
+    assert not any("Solo i book soft" in s for s in fl["smart_money"])
+    assert any("raggiungere il livello" in s for s in fl["smart_money"])
