@@ -197,6 +197,34 @@ def build_candidates(a: dict, g: float, s: float) -> list[dict]:
     for esito, fam, path, tilt in SIDE_MARKETS:
         add(esito, fam, _get(pm, path), tilt, "risultato",
             "convergenza da aperture opposte: segnale sul risultato inaffidabile" if conv else None)
+    # handicap asiatico: migliore quota per linea e lato, con valore atteso rispetto al consenso
+    best_ah: dict = {}
+    for q in (a.get("comparazione_e_value") or {}).get("tutte_le_quote", []):
+        if q["mercato"] != "AH" or not q.get("quota_fair_modello"):
+            continue
+        k = (q["esito"], q["linea"])
+        if k not in best_ah or q["quota"] > best_ah[k]["quota"]:
+            best_ah[k] = q
+    for (side, line), q in best_ah.items():
+        fair = q["quota_fair_modello"]
+        p_eq = 1 / fair  # probabilita' "equivalente" (tiene conto di rimborsi e mezze vincite)
+        tilt = 1.0 if side == "casa" else -1.0
+        signal = s
+        coh = tilt * signal
+        ev = q["ev_pct"]
+        prob_score = _clip(1 - abs(p_eq - 0.6) / 0.2)
+        val = _clip(ev * 0.15, -0.3, 0.6) if ev > 0 else (-0.3 if ev < -4 else 0.0)
+        name = f"{'Casa' if side == 'casa' else 'Ospite'} {line} (handicap asiatico)"
+        why = [f"miglior quota {q['quota']} ({q['bookmaker']}), quota equa {fair}, valore atteso {ev:+.1f}%"]
+        if abs(signal) >= 0.15:
+            why.insert(0, f"{'coerente' if coh > 0 else 'in contrasto'} con il segnale {'casa' if signal > 0 else 'ospite'} ({signal:+.2f})")
+        if conv:
+            why.append("convergenza da aperture opposte: segnale sul risultato inaffidabile")
+        out.append({"mercato": "Handicap asiatico", "esito": name, "prob_pct": round(p_eq * 100, 1), "quota_fair": fair,
+                    "quota_minima": round(fair * 1.02, 2), "miglior_quota": q["quota"], "bookmaker": q["bookmaker"],
+                    "ev_pct": ev, "asse": "risultato", "inclinazione": tilt, "coerenza": round(coh, 3),
+                    "punteggio": round(prob_score + 1.2 * coh + val, 3), "motivi": why})
+
     # mercati suggeriti da ACX non coperti sopra (1° tempo, 2° tempo, squadre)
     for name, x in acx.items():
         if any(c["esito"] == name for c in out):
@@ -214,7 +242,15 @@ def rule_based_pick(a: dict) -> dict:
     cands = build_candidates(a, g, s)
     conv = bool((a.get("flussi_denaro") or {}).get("convergenza_da_aperture_opposte"))
 
+    def playable(c):
+        return c["miglior_quota"] is None or c["miglior_quota"] >= c["quota_minima"]
+
     def eligible(c):
+        if not playable(c):
+            return False  # la quota attuale e' sotto la quota minima: non giocabile
+        if c["mercato"] == "Handicap asiatico":
+            # handicap solo come giocata di valore nella direzione del flusso
+            return abs(s) >= 0.5 and not conv and c["coerenza"] > 0 and (c["ev_pct"] or 0) >= 2
         if c["prob_pct"] < 60 or c["coerenza"] < -0.25:
             return False
         if c["mercato"] == "ACX":
@@ -238,6 +274,11 @@ def rule_based_pick(a: dict) -> dict:
             continue
         if c["asse"] == "risultato" and (conv or abs(s) < 0.3 or c["coerenza"] <= 0):
             continue
+        if c["mercato"] == "Handicap asiatico" and ((c["ev_pct"] or 0) < 0 or any(x["mercato"] == "Handicap asiatico" for x in alts)):
+            continue
+        if not playable(c):
+            c = {**c, "motivi": c["motivi"] + [f"quota attuale {c['miglior_quota']} sotto la minima {c['quota_minima']}: "
+                                               f"giocabile solo se sale"]}
         alts.append(c)
         fams.add(c["esito"])
         if len(alts) == 4:

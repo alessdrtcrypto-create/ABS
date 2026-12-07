@@ -406,5 +406,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] pronostici coincidenti; quote pre-match, screenshot al 9' 0-0; quota = minima indicata"
+ },
+ {
+  "id": "c886358c",
+  "data": "2026-12-07",
+  "partita": "Molynes United - Humble Lions",
+  "campionato": "Jamaica Premier League",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Molynes -1",
+  "bookmaker": "188bet",
+  "quota": 1.71,
+  "stake": 2.0,
+  "prob_modello_pct": 61.5,
+  "quota_chiusura": null,
+  "fiducia": "alta",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] value nella direzione dello steam (EV +4%); quota reale 188bet/Crown; push se vince di 1"
  }
 ]

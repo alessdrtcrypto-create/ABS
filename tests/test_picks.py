@@ -36,3 +36,10 @@ def test_over_signal_picks_over_family():
     pr = _pick("latina_grosseto")  # steam casa + over
     assert pr["segnale_gol"] > 0.3
     assert pr["pronostico_principale"]["inclinazione"] > 0
+
+
+def test_unplayable_main_rejected_and_value_handicap_preferred():
+    pr = _pick("molynes_humblelions")  # steam casa fortissimo, 188bet/Crown in ritardo a -1
+    m = pr["pronostico_principale"]
+    assert m["mercato"] == "Handicap asiatico" and m["ev_pct"] > 2 and m["inclinazione"] > 0
+    assert m["miglior_quota"] >= m["quota_minima"]
