@@ -355,5 +355,39 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "Pre-match; quota = minima indicata (sostituire con quota reale se disponibile)"
+ },
+ {
+  "id": "0b52ef6c",
+  "data": "2026-12-07",
+  "partita": "Rijeka - NK Lokomotiva Zagreb",
+  "campionato": "Croatia 1.HNL",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 2-5",
+  "bookmaker": null,
+  "quota": 1.42,
+  "stake": 1.0,
+  "prob_modello_pct": 72.5,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE] pronostico a regole; quota = minima indicata"
+ },
+ {
+  "id": "486ac1c0",
+  "data": "2026-12-07",
+  "partita": "Rijeka - NK Lokomotiva Zagreb",
+  "campionato": "Croatia 1.HNL",
+  "mercato": "Squadre",
+  "esito_giocato": "Rijeka segna almeno 2 gol",
+  "bookmaker": null,
+  "quota": 1.52,
+  "stake": 1.0,
+  "prob_modello_pct": 67.5,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[MANUALE] scelta di Claude: steam casa + over + ACX 'Ho 2+ FT'; quota = minima indicata"
  }
 ]
