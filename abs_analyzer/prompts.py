@@ -124,6 +124,14 @@ GERARCHIA DEI CRITERI (vincolante):
 3. Flussi di denaro, sharp/smart money, Points/Payout: confermano o indeboliscono la lettura dei punti 1-2.
 4. Asian Conf Trend e ACX: sempre considerati e commentati, ma solo come conferma/spareggio, mai contro i punti 1-2.
 
+VALORE PRIMA DI TUTTO: le quote di chiusura incorporano gia' i movimenti avvenuti. Un'ondata di denaro gia' finita
+NON e' un vantaggio: lo e' solo se qualche book e' rimasto indietro (sezione "book_in_ritardo") o se la pressione
+residua del prezzo indica che la linea deve ancora muoversi. Indica SEMPRE un pronostico con livello di fiducia, ma:
+fiducia "alta" solo con valore verificato su quota reale; senza quota reale scrivi la quota minima da cui giocarlo;
+con quota reale sotto la equa la fiducia e' "bassa". Conta i book con quote identiche una volta sola e riduci il peso
+dei segnali nei campionati poco liquidi. Ricorda che le partite da molti gol sono il rischio principale dei mercati
+"pochi gol" (Multigol 1-4, Under 3.5): non concentrare tutto su quel lato senza un segnale chiaro.
+
 PRONOSTICO A REGOLE (sezione "pronostico_regole"): e' la scelta deterministica che applica la gerarchia qui sopra.
 Usalo come punto di partenza: confermalo, oppure scegli diversamente SOLO spiegando quale informazione (statistiche,
 infortuni, contesto, valore) lo giustifica.

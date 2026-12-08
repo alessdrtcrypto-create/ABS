@@ -28,7 +28,7 @@ def goal_signal(a: dict) -> tuple[float, list[str]]:
     g2 = _clip(d_tot / 0.2)
     over = under = n = 0
     for e in a.get("per_bookmaker", []):
-        if "total (" in (e.get("allineamento_apertura") or ""):
+        if "total (" in (e.get("allineamento_apertura") or "") or e.get("clone_di"):
             continue
         m = e["mercati"].get("OU_FT")
         if not m or "direzione_denaro" not in m:
@@ -41,8 +41,17 @@ def goal_signal(a: dict) -> tuple[float, list[str]]:
     if tot:
         why.append(f"equilibrio total {tot.get('linea_principale')}: squilibrio {tot.get('squilibrio_pp', 0):+.1f} punti verso "
                    f"{'over' if (tot.get('squilibrio_pp') or 0) > 0 else 'under'}")
-    why.append(f"correlazione quota-total: gol attesi {d_tot:+.2f} dall'apertura; book verso over {over}, verso under {under} su {n}")
+    why.append(f"correlazione quota-total: gol attesi {d_tot:+.2f} dall'apertura; book indipendenti verso over {over}, "
+               f"verso under {under} su {n}")
     return round(g, 3), why
+
+
+def residual_pressure(a: dict, axis: str) -> float:
+    """Pressione RESIDUA del prezzo (squilibrio a chiusura) in [-1, 1]: e' l'unica parte del segnale che il mercato
+    non ha ancora incorporato. I movimenti apertura->chiusura sono informazione gia' nel prezzo."""
+    eq = a.get("equilibrio_e_correlazioni") or {}
+    sec = eq.get("total" if axis == "gol" else "handicap") or {}
+    return _clip((sec.get("squilibrio_pp") or 0) / 5)
 
 
 def side_signal(a: dict) -> tuple[float, list[str]]:
@@ -57,7 +66,7 @@ def side_signal(a: dict) -> tuple[float, list[str]]:
     s2 = 0.0 if conv else _clip(d_sup / 0.25)
     home = away = n = 0
     for e in a.get("per_bookmaker", []):
-        if "handicap (" in (e.get("allineamento_apertura") or ""):
+        if "handicap (" in (e.get("allineamento_apertura") or "") or e.get("clone_di"):
             continue
         m = e["mercati"].get("AH_FT")
         if not m or "direzione_denaro" not in m:
@@ -70,7 +79,8 @@ def side_signal(a: dict) -> tuple[float, list[str]]:
     if ah:
         why.append(f"equilibrio handicap {ah.get('linea_principale'):+.2f}: squilibrio {ah.get('squilibrio_pp', 0):+.1f} punti "
                    f"verso {'casa' if (ah.get('squilibrio_pp') or 0) > 0 else 'ospite'}")
-    why.append(f"correlazione quota-spread: supremazia {d_sup:+.2f} gol dall'apertura; book verso casa {home}, verso ospite {away} su {n}"
+    why.append(f"correlazione quota-spread: supremazia {d_sup:+.2f} gol dall'apertura; book indipendenti verso casa {home}, "
+               f"verso ospite {away} su {n}"
                + (" (convergenza da aperture opposte: movimento non considerato)" if conv else ""))
     return round(s, 3), why
 
@@ -144,7 +154,9 @@ def _best_odds(a: dict, mercato: str, esito: str) -> tuple[Optional[float], Opti
 
 def build_candidates(a: dict, g: float, s: float) -> list[dict]:
     pm = a["probabilita_mercati"]
-    trend = {c["esito"]: c for c in ((a.get("trend_abs") or {}).get("confronto_con_modello") or [])}
+    ta = a.get("trend_abs") or {}
+    # lo storico ABS conta solo con un campione di almeno 30 partite
+    trend = {c["esito"]: c for c in (ta.get("confronto_con_modello") or [])} if (ta.get("campione_riferimento") or 0) >= 30 else {}
     acx = {}
     for x in ((a.get("trend_abs") or {}).get("acx_valutati") or []):
         acx[x["esito"].replace(" partita", "")] = x
@@ -188,7 +200,7 @@ def build_candidates(a: dict, g: float, s: float) -> list[dict]:
         if extra_why:
             why.append(extra_why)
         out.append({"mercato": fam, "esito": esito, "prob_pct": round(p * 100, 1), "quota_fair": round(1 / p, 2),
-                    "quota_minima": round(1 / p * 1.03, 2), "miglior_quota": odds, "bookmaker": book,
+                    "quota_minima": round(1 / p * 1.05, 2), "miglior_quota": odds, "bookmaker": book,
                     "ev_pct": ev, "asse": axis, "inclinazione": tilt, "coerenza": round(coh, 3),
                     "punteggio": round(score, 3), "motivi": why})
 
@@ -234,55 +246,96 @@ def build_candidates(a: dict, g: float, s: float) -> list[dict]:
     return out
 
 
+def _value_class(c: dict) -> str:
+    if c["ev_pct"] is None:
+        return "da verificare"
+    if c["ev_pct"] >= 1.5:
+        return "verificato"
+    if c["ev_pct"] >= 0:
+        return "marginale"
+    return "assente"
+
+
 def rule_based_pick(a: dict) -> dict:
+    """Sceglie SEMPRE un pronostico, ma distingue:
+    - giocata di valore verificato (quota reale sopra la quota equa, tipicamente un book in ritardo sul flusso);
+    - pronostico con valore da verificare (quota non visibile: va giocato solo se la quota reale supera la minima);
+    - pronostico senza valore (quota reale sotto la equa: fiducia bassa, solo indicativo).
+    I movimenti gia' avvenuti contano poco: a chiusura sono nel prezzo. Conta la pressione residua."""
     if "probabilita_mercati" not in a:
         return {"errore": "analisi incompleta"}
-    g, why_g = goal_signal(a)
-    s, why_s = side_signal(a)
+    from .config import league_liquidity
+
+    liq, liq_txt = league_liquidity(a.get("campionato"))
+    g_raw, why_g = goal_signal(a)
+    s_raw, why_s = side_signal(a)
+    g, s = round(g_raw * liq, 3), round(s_raw * liq, 3)
     cands = build_candidates(a, g, s)
     conv = bool((a.get("flussi_denaro") or {}).get("convergenza_da_aperture_opposte"))
+    n_ind = (a.get("flussi_denaro") or {}).get("book_indipendenti") or 0
+    res_g, res_s = residual_pressure(a, "gol"), residual_pressure(a, "risultato")
+    for c in cands:
+        c["valore"] = _value_class(c)
 
     def playable(c):
         return c["miglior_quota"] is None or c["miglior_quota"] >= c["quota_minima"]
 
+    # 1) valore verificato nella direzione del flusso (o neutro): book in ritardo
+    lagging = [c for c in cands if c["valore"] == "verificato" and c["coerenza"] >= 0 and c["prob_pct"] >= 35
+               and c["mercato"] != "ACX" and not (conv and c["asse"] == "risultato")]
+    lagging.sort(key=lambda c: -(c["ev_pct"] + 3 * c["coerenza"]))
+
+    # 2) altrimenti il miglior esito coerente, preferendo quote non visibili (da verificare) a quote senza valore
     def eligible(c):
-        if not playable(c):
-            return False  # la quota attuale e' sotto la quota minima: non giocabile
-        if c["mercato"] == "Handicap asiatico":
-            # handicap solo come giocata di valore nella direzione del flusso
-            return abs(s) >= 0.5 and not conv and c["coerenza"] > 0 and (c["ev_pct"] or 0) >= 2
+        if c["mercato"] in ("ACX", "Handicap asiatico") or not playable(c):
+            return False
         if c["prob_pct"] < 60 or c["coerenza"] < -0.25:
             return False
-        if c["mercato"] == "ACX":
-            return False  # ACX solo come conferma/spareggio, mai come pronostico principale
-        if c["ev_pct"] is not None and c["ev_pct"] < -4:
-            return False  # quota di mercato nettamente sotto quella equa
         if c["asse"] == "risultato":
-            # un segno solo con segnale chiaro sul risultato e senza convergenze
-            return abs(s) >= 0.5 and not conv and c["coerenza"] > 0 and (c["ev_pct"] is None or c["ev_pct"] >= -1.5)
+            return abs(s) >= 0.5 and not conv and c["coerenza"] > 0
         return True
 
     ranked = sorted(cands, key=lambda c: -c["punteggio"])
-    main = next((c for c in ranked if eligible(c)), None)
-    alts, fams = [], {main["esito"]} if main else set()
+    pool = [c for c in ranked if eligible(c)]
+    pool.sort(key=lambda c: ({"da verificare": 0, "marginale": 0, "assente": 1}.get(c["valore"], 1), -c["punteggio"]))
+
+    if lagging:
+        main = lagging[0]
+        tipo = "giocata di valore (book in ritardo rispetto al mercato)"
+        strong = main["coerenza"] >= 0.3 and main["ev_pct"] >= 3
+        fid = "alta" if strong and liq >= 0.85 else "media"
+        stake = 2.0 if fid == "alta" else 1.0
+    else:
+        main = pool[0] if pool else (ranked[0] if ranked else None)
+        if main is None:
+            return {"errore": "nessun candidato"}
+        res = res_g if main["asse"] == "gol" else res_s
+        sig = g if main["asse"] == "gol" else s
+        if main["valore"] == "assente":
+            tipo = "pronostico senza valore (la quota attuale e' sotto quella equa)"
+            fid, stake = "bassa", 0.5
+        else:
+            tipo = ("pronostico con valore da verificare: giocalo solo se la quota del tuo bookmaker e' almeno "
+                    f"{main['quota_minima']}")
+            solid = abs(sig) >= 0.4 and res * (1 if sig > 0 else -1) >= 0.3 and liq >= 0.85 and n_ind >= 3
+            fid, stake = ("media", 1.0) if solid else ("bassa", 0.5)
+    main = {**main, "tipo": tipo, "fiducia": fid, "stake_unita": stake}
+
+    alts, seen = [], {main["esito"]}
     for c in ranked:
-        if main and c is main:
+        if c["esito"] in seen or c["prob_pct"] < 50 or c["coerenza"] < -0.25:
             continue
-        if c["prob_pct"] < 50 or c["coerenza"] < -0.25 or c["esito"] in fams:
+        if c["valore"] == "assente" and c["mercato"] != "Handicap asiatico":
             continue
-        if c["ev_pct"] is not None and c["ev_pct"] < -4:
+        if c["mercato"] == "Handicap asiatico" and c["valore"] != "verificato":
             continue
         if c["asse"] == "risultato" and (conv or abs(s) < 0.3 or c["coerenza"] <= 0):
             continue
-        if c["mercato"] == "Handicap asiatico" and ((c["ev_pct"] or 0) < 0 or any(x["mercato"] == "Handicap asiatico" for x in alts)):
-            continue
-        if not playable(c):
-            c = {**c, "motivi": c["motivi"] + [f"quota attuale {c['miglior_quota']} sotto la minima {c['quota_minima']}: "
-                                               f"giocabile solo se sale"]}
         alts.append(c)
-        fams.add(c["esito"])
+        seen.add(c["esito"])
         if len(alts) == 4:
             break
+
     avoid = []
     if g <= -0.35:
         avoid.append("Over 2.5 / Over della total line: va contro equilibrio e movimenti verso l'under")
@@ -292,24 +345,29 @@ def rule_based_pick(a: dict) -> dict:
         avoid.append(f"Esiti a favore della {'ospite' if s > 0 else 'casa'} (handicap e 1X2): vanno contro il flusso sul risultato")
     if abs(s) < 0.3 or conv:
         avoid.append("Puntare su un segno: nessun segnale affidabile sul risultato")
+
+    notes = [f"liquidita' del campionato {liq_txt}: segnali ridotti al {int(liq * 100)}%"]
+    clones = (a.get("flussi_denaro") or {}).get("book_clonati") or []
+    if clones:
+        notes.append("book con quote identiche contati una volta: " + "; ".join(clones))
+    moved = abs(g_raw) >= 0.4 or abs(s_raw) >= 0.4
+    if moved and not lagging and max(abs(res_g), abs(res_s)) < 0.4:
+        notes.append("il movimento del mercato e' gia' nel prezzo di chiusura: il valore c'era all'apertura. "
+                     "Per sfruttare le ondate di denaro manda lo screenshot il prima possibile (meglio 1-3 ore prima)")
+    notes.append("modello con code piu' realistiche (miscela sul ritmo di gioco): partite da molti gol meno sottostimate")
+
     value = [{"esito": f"{q['mercato']} {q['esito']} {q['linea'] or ''}".strip(), "quota": q["quota"], "bookmaker": q["bookmaker"],
               "ev_pct": q["ev_pct"]} for q in (a.get("comparazione_e_value") or {}).get("value_bet_quote_sovrastimate", [])]
-
-    if main:
-        if main["punteggio"] >= 1.6 and abs(g if main["asse"] == "gol" else s) >= 0.4:
-            fid, stake = "alta", 2.0
-        elif main["punteggio"] >= 0.9:
-            fid, stake = "media", 1.0
-        else:
-            fid, stake = "bassa", 0.5
-        main = {**main, "fiducia": fid, "stake_unita": stake}
     return {
-        "metodo": "regole: equilibrio e correlazioni -> flussi -> Asian Conf Trend/ACX (probabilita' dal modello sulle quote)",
-        "segnale_gol": g, "segnale_risultato": s,
+        "metodo": "regole: valore verificato prima di tutto; poi equilibrio e correlazioni -> flussi -> Asian Conf Trend/ACX",
+        "segnale_gol": g, "segnale_risultato": s, "pressione_residua_gol": round(res_g, 2),
+        "pressione_residua_risultato": round(res_s, 2), "liquidita": liq,
         "lettura_segnali": why_g + why_s,
         "pronostico_principale": main,
+        "book_in_ritardo": lagging[:4],
         "alternative": alts,
         "value_bet": value,
         "da_evitare": avoid,
+        "note": notes,
         "candidati": ranked,
     }

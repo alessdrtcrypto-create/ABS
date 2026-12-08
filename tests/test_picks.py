@@ -33,8 +33,8 @@ def test_convergence_blocks_side_picks():
 
 
 def test_over_signal_picks_over_family():
-    pr = _pick("latina_grosseto")  # steam casa + over
-    assert pr["segnale_gol"] > 0.3
+    pr = _pick("latina_grosseto")  # steam casa + over (Serie C: segnale ridotto per la liquidita')
+    assert pr["segnale_gol"] > 0.2 and pr["liquidita"] < 1
     assert pr["pronostico_principale"]["inclinazione"] > 0
 
 
@@ -42,4 +42,25 @@ def test_unplayable_main_rejected_and_value_handicap_preferred():
     pr = _pick("molynes_humblelions")  # steam casa fortissimo, 188bet/Crown in ritardo a -1
     m = pr["pronostico_principale"]
     assert m["mercato"] == "Handicap asiatico" and m["ev_pct"] > 2 and m["inclinazione"] > 0
-    assert m["miglior_quota"] >= m["quota_minima"]
+    assert m["miglior_quota"] >= m["quota_minima"] and m["valore"] == "verificato"
+    assert pr["book_in_ritardo"] and pr["book_in_ritardo"][0]["bookmaker"] in ("188bet", "Crown")
+
+
+def test_every_match_has_pick_with_value_label_and_confidence():
+    for f in EX.glob("*.json"):
+        if f.name.startswith("esempio"):
+            continue
+        m = _pick(f.stem)["pronostico_principale"]
+        assert m["fiducia"] in ("alta", "media", "bassa") and m["valore"] in ("verificato", "marginale", "da verificare", "assente")
+        assert m["stake_unita"] in (0.5, 1.0, 2.0)
+        if m["valore"] != "verificato":
+            assert m["fiducia"] != "alta"  # mai fiducia alta senza valore verificato
+
+
+def test_clones_counted_once_and_minor_league_discount():
+    r = analyze(MatchSnapshot.model_validate_json((EX / "floridsdorf_voitsberg.json").read_text(encoding="utf-8")))
+    assert any("Crown = 188bet" in c for c in r["flussi_denaro"]["book_clonati"])
+    assert r["liquidita_campionato"]["fattore"] < 1
+    pr = r["pronostico_regole"]
+    assert pr["pronostico_principale"]["fiducia"] == "bassa"
+    assert any("gia' nel prezzo" in n for n in pr["note"])

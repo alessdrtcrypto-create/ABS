@@ -88,11 +88,19 @@ def main(argv=None) -> int:
         if m:
             print(f"\nPRONOSTICO: {m['mercato']} - {m['esito']} | {m['prob_pct']}% | equa {m['quota_fair']} | minima {m['quota_minima']} | "
                   f"fiducia {m['fiducia']} | stake {m['stake_unita']:g}u")
+            print(f"  >> {m.get('tipo', '')} [valore: {m.get('valore', '-')}]")
             for x in m["motivi"]:
                 print("  * " + x)
         print("\nAlternative:")
         for c in pr["alternative"]:
             print(f"  - {c['esito']} {c['prob_pct']}% (equa {c['quota_fair']})")
+        if pr.get("book_in_ritardo"):
+            print("Book in ritardo (valore verificato):")
+            for c in pr["book_in_ritardo"]:
+                print(f"  - {c['esito']} a {c['miglior_quota']} su {c['bookmaker']} (EV {c['ev_pct']:+.1f}%)")
+        print("Note:")
+        for x in pr.get("note", []):
+            print("  - " + x)
         print("Da evitare:")
         for x in pr["da_evitare"]:
             print("  - " + x)

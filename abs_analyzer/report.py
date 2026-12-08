@@ -51,7 +51,12 @@ def to_markdown(res: AnalysisResult) -> str:
         out += ["## Pronostico a regole",
                 f"**{mp['mercato']} - {mp['esito']}** · {mp['prob_pct']}% · quota equa {mp['quota_fair']} · minima {mp['quota_minima']} · "
                 f"fiducia {mp['fiducia']} · stake {mp['stake_unita']:g}u"]
+        out += [f"*{mp.get('tipo', '')}* — valore: {mp.get('valore', '-')}"]
         out += [f"- {x}" for x in mp["motivi"]]
+        out += [f"- Nota: {x}" for x in pr.get("note", [])]
+        if pr.get("book_in_ritardo"):
+            out += ["- Book in ritardo: " + "; ".join(f"{c['esito']} a {c['miglior_quota']} ({c['bookmaker']}, EV {c['ev_pct']:+.1f}%)"
+                                                     for c in pr["book_in_ritardo"])]
         if pr["alternative"]:
             out += ["", "Alternative: " + "; ".join(f"{c['esito']} ({c['prob_pct']}%, equa {c['quota_fair']})" for c in pr["alternative"])]
         out += [""] + [f"- Evitare: {x}" for x in pr["da_evitare"]] + [""]

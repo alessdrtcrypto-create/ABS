@@ -10,12 +10,33 @@ from .odds import split_quarter
 
 MAX_GOALS = 10
 
+# Miscela sul "ritmo" della partita: un fattore comune moltiplica entrambi i gol attesi. Mantiene la media ma
+# rende piu' probabili le partite da molti (e da pochissimi) gol, come accade nella realta' (sovradispersione):
+# corregge la sottostima delle code del Poisson puro. Impostare a [(1.0, 1.0)] per il Poisson classico.
+TEMPO_MIX: list[tuple[float, float]] = [(0.75, 0.25), (1.0, 0.5), (1.25, 0.25)]
+
 
 def _pois(k: int, lam: float) -> float:
     return math.exp(-lam) * lam ** k / math.factorial(k)
 
 
 def score_matrix(lh: float, la: float, rho: float = 0.0, max_goals: int = MAX_GOALS) -> list[list[float]]:
+    if len(TEMPO_MIX) == 1 and TEMPO_MIX[0][0] == 1.0:
+        return _score_matrix_single(lh, la, rho, max_goals)
+    acc = None
+    for k, w in TEMPO_MIX:
+        m = _score_matrix_single(lh * k, la * k, rho, max_goals)
+        if acc is None:
+            acc = [[v * w for v in row] for row in m]
+        else:
+            for i, row in enumerate(m):
+                for j, v in enumerate(row):
+                    acc[i][j] += v * w
+    tot = sum(map(sum, acc))
+    return [[v / tot for v in row] for row in acc]
+
+
+def _score_matrix_single(lh: float, la: float, rho: float = 0.0, max_goals: int = MAX_GOALS) -> list[list[float]]:
     lh, la = max(lh, 0.01), max(la, 0.01)
     ph = [_pois(i, lh) for i in range(max_goals + 1)]
     pa = [_pois(j, la) for j in range(max_goals + 1)]

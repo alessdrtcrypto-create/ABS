@@ -15,7 +15,7 @@ import statistics
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .config import CATEGORY_WEIGHT, Settings, classify_bookmaker
+from .config import CATEGORY_WEIGHT, Settings, classify_bookmaker, league_liquidity
 from .corners import corner_model
 from .odds import (
     detect_pair_format,
@@ -119,6 +119,22 @@ def normalize(snapshot: MatchSnapshot) -> list[BookView]:
             op=op, cu=cu, points=q.points, payout_col=q.payout, detected_format=fmt,
         )
     return list(books.values())
+
+
+def _detect_clones(books: list[BookView]) -> dict[str, str]:
+    """Book con quote identiche a un altro (stesso fornitore, es. 188bet e Crown): non sono fonti indipendenti."""
+    def sig(b: BookView):
+        return tuple(sorted((k, r.op.line, r.op.a, r.op.d, r.op.b, r.cu.line, r.cu.a, r.cu.d, r.cu.b)
+                            for k, r in b.rows.items()))
+    seen: dict = {}
+    out: dict[str, str] = {}
+    for b in books:
+        k = sig(b)
+        if k in seen:
+            out[b.name] = seen[k]
+        else:
+            seen[k] = b.name
+    return out
 
 
 def fix_handicap_signs(books: list[BookView]) -> list[str]:
@@ -274,6 +290,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     settings = settings or Settings()
     rho, ht_share = settings.dixon_coles_rho, settings.ht_goal_share
     books = normalize(snapshot)
+    clones = _detect_clones(books)
     live = live_from_snapshot(snapshot)
     warnings: list[str] = fix_handicap_signs(books) if live is None else []
     f_rem = live.remaining_fraction if live else 1.0
@@ -386,8 +403,15 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     ref_cu = _weighted_fit(fits_cu)
     ref_op = _weighted_fit(fits_op)
 
+    for e in per_book:
+        if e["bookmaker"] in clones:
+            e["clone_di"] = clones[e["bookmaker"]]
+
     # aperture fuori mercato che si allineano al consenso: non sono flussi di denaro
-    align = _detect_alignment(book_fits)
+    align = _detect_alignment({k: v for k, v in book_fits.items() if k not in clones})
+    for c, orig in clones.items():
+        if orig in align:
+            align[c] = {**align[orig], "nota": align[orig]["nota"].replace(orig, c, 1)}
     for e in per_book:
         a = align.get(e["bookmaker"])
         if a:
@@ -437,7 +461,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         }
 
     # ---- 4) flussi di denaro: asiatico vs europeo, sharp vs soft
-    flows = _money_flows(books, per_book, align)
+    flows = _money_flows(books, per_book, align, clones)
 
     # ---- 5) correlazione spread <-> total
     corr = _spread_total_correlation(ref_op, ref_cu, markets_cu, live)
@@ -500,6 +524,7 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         "per_bookmaker": per_book,
         "flussi_denaro": flows,
         "equilibrio_e_correlazioni": equil,
+        "liquidita_campionato": dict(zip(("fattore", "livello"), league_liquidity(snapshot.league))),
         "correlazione_spread_total": corr,
         "comparazione_e_value": comparison,
         "trend_abs": trend,
@@ -643,8 +668,10 @@ def _detect_alignment(book_fits: dict[str, tuple]) -> dict[str, dict]:
     return out
 
 
-def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[dict] = None) -> dict:
+def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[dict] = None,
+                 clones: Optional[dict] = None) -> dict:
     align = align or {}
+    clones = clones or {}
     groups = {"sharp": [], "asian": [], "soft": []}
     tot_groups = {"sharp": [], "asian": [], "soft": []}
     euro_1x2 = []
@@ -673,6 +700,8 @@ def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[di
     for b, e in zip(books, per_book):
         ga = e.get("gol_attesi")
         al = align.get(b.name, {})
+        if b.name in clones:
+            ga = None  # stesso fornitore di un altro book: contato una volta sola
         if ga:
             if not al.get("supremazia"):
                 groups[b.category].append(ga["delta_supremazia"] or 0.0)
@@ -691,7 +720,8 @@ def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[di
                 )
             if dp is not None and dp >= 0.5:
                 lines.append(f"{b.name} {key}: payout in aumento ({dp:+.2f} pp): mercato piu' competitivo/liquido, il book accetta volumi")
-            if key == "1X2_FT" and "delta_prob_pp" in m and not al.get("supremazia") and b.name not in euro_aligned:
+            if key == "1X2_FT" and "delta_prob_pp" in m and not al.get("supremazia") and b.name not in euro_aligned \
+                    and b.name not in clones:
                 euro_1x2.append((b.category, m["delta_prob_pp"]))
 
     def mean(vals):
@@ -752,8 +782,9 @@ def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[di
     smart = []
     al_moves = [e["gol_attesi"]["delta_supremazia"] for e in per_book
                 if align.get(e["bookmaker"], {}).get("supremazia") and e.get("gol_attesi")]
-    convergence = bool(al_moves) and s_sharp is not None and statistics.fmean(al_moves) * s_sharp < 0 \
-        and abs(statistics.fmean(al_moves)) >= 0.08
+    bilateral = any(m >= 0.08 for m in al_moves) and any(m <= -0.08 for m in al_moves)
+    convergence = bilateral or (bool(al_moves) and s_sharp is not None and statistics.fmean(al_moves) * s_sharp < 0
+                                and abs(statistics.fmean(al_moves)) >= 0.08)
     if convergence:
         smart.append("CONVERGENZA: i book con apertura anomala e gli altri si sono mossi in direzioni opposte verso un prezzo "
                      "comune. Il movimento residuo e' probabilmente anch'esso un assestamento del mercato, non denaro: "
@@ -806,6 +837,8 @@ def _money_flows(books: list[BookView], per_book: list[dict], align: Optional[di
         + [f"{n}: 1X2 aperto fuori mercato (o gia' al prezzo finale) e poi allineato, escluso dal flusso europeo."
            for n in euro_aligned],
         "convergenza_da_aperture_opposte": convergence,
+        "book_clonati": [f"{k} = {v} (quote identiche: contato una volta)" for k, v in clones.items()],
+        "book_indipendenti": len(sharp_vals),
         "segnali": signals,
         "smart_money": smart or ["Nessuno schema smart money netto rilevato dalle sole quote."],
         "allarmi_payout": payout_alerts,

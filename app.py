@@ -330,10 +330,18 @@ if res is not None:
                 c[2].metric("Quota minima", mp["quota_minima"])
                 c[3].metric("Fiducia", mp["fiducia"])
                 c[4].metric("Stake", f"{mp['stake_unita']:g} u")
-                st.caption(f"Segnale gol {pr['segnale_gol']:+.2f} · segnale risultato {pr['segnale_risultato']:+.2f} — "
-                           + pr["metodo"])
+                st.markdown(f"**{mp.get('tipo', '')}** · valore: **{mp.get('valore', '-')}**")
+                st.caption(f"Segnale gol {pr['segnale_gol']:+.2f} · segnale risultato {pr['segnale_risultato']:+.2f} · "
+                           f"pressione residua gol {pr.get('pressione_residua_gol', 0):+.2f} / risultato "
+                           f"{pr.get('pressione_residua_risultato', 0):+.2f} — " + pr["metodo"])
                 for x in mp["motivi"]:
                     st.write("• " + x)
+                for x in pr.get("note", []):
+                    st.caption("ℹ️ " + x)
+                if pr.get("book_in_ritardo"):
+                    st.markdown("**Book in ritardo (valore verificato):** " + "; ".join(
+                        f"{c['esito']} a {c['miglior_quota']} su {c['bookmaker']} (valore atteso {c['ev_pct']:+.1f}%)"
+                        for c in pr["book_in_ritardo"]))
                 with st.expander("Lettura dei segnali, alternative e mercati da evitare"):
                     for x in pr["lettura_segnali"]:
                         st.write("• " + x)
