@@ -508,5 +508,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; quota = minima indicata"
+ },
+ {
+  "id": "0576f37b",
+  "data": "2026-12-08",
+  "partita": "Ceramica Cleopatra - El Mokawloon",
+  "campionato": "Egyptian Premier League",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.32,
+  "stake": 0.5,
+  "prob_modello_pct": 79.5,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; quote pre-match, screenshot al 2' 0-0; quota = minima indicata"
  }
 ]
