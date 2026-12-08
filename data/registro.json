@@ -525,5 +525,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; quote pre-match, screenshot al 2' 0-0; quota = minima indicata"
+ },
+ {
+  "id": "bf38a7ee",
+  "data": "2026-12-08",
+  "partita": "Blackburn Rovers - Norwich City",
+  "campionato": "England Championship",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.39,
+  "stake": 0.5,
+  "prob_modello_pct": 75.3,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam Norwich gia' nel prezzo; quota = minima indicata"
  }
 ]
