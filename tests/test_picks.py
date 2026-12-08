@@ -64,3 +64,18 @@ def test_clones_counted_once_and_minor_league_discount():
     pr = r["pronostico_regole"]
     assert pr["pronostico_principale"]["fiducia"] == "bassa"
     assert any("gia' nel prezzo" in n for n in pr["note"])
+
+
+def test_two_time_analysis_detects_late_reversal():
+    prev = MatchSnapshot.model_validate_json((EX / "floridsdorf_voitsberg.json").read_text(encoding="utf-8"))
+    late = MatchSnapshot.model_validate_json((EX / "floridsdorf_voitsberg_kickoff.json").read_text(encoding="utf-8"))
+    single = analyze(late)
+    both = analyze(late, previous=prev)
+    assert single["analisi_due_tempi"] is None
+    two = both["analisi_due_tempi"]
+    assert two["movimento_prima_della_finestra"]["gol_totali"] < 0 < two["movimento_finestra_finale"]["gol_totali"]
+    assert any("TOTAL" in x for x in two["inversioni"])
+    pr = both["pronostico_regole"]
+    assert pr["segnale_gol"] > single["pronostico_regole"]["segnale_gol"]
+    assert pr["pronostico_principale"]["inclinazione"] >= 0  # non piu' sul lato "pochi gol"
+    assert pr["pronostico_principale"]["fiducia"] == "bassa"

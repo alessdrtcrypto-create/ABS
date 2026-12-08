@@ -256,7 +256,7 @@ def _value_class(c: dict) -> str:
     return "assente"
 
 
-def rule_based_pick(a: dict) -> dict:
+def rule_based_pick(a: dict, two: Optional[dict] = None) -> dict:
     """Sceglie SEMPRE un pronostico, ma distingue:
     - giocata di valore verificato (quota reale sopra la quota equa, tipicamente un book in ritardo sul flusso);
     - pronostico con valore da verificare (quota non visibile: va giocato solo se la quota reale supera la minima);
@@ -269,6 +269,11 @@ def rule_based_pick(a: dict) -> dict:
     liq, liq_txt = league_liquidity(a.get("campionato"))
     g_raw, why_g = goal_signal(a)
     s_raw, why_s = side_signal(a)
+    if two:
+        from .timing import combine_signals
+
+        g_raw, s_raw = combine_signals(g_raw, s_raw, two)
+        why_s = why_s + ["analisi a due tempi: il movimento dell'ultima finestra pesa il doppio"] + two["lettura_finestra"]
     g, s = round(g_raw * liq, 3), round(s_raw * liq, 3)
     cands = build_candidates(a, g, s)
     conv = bool((a.get("flussi_denaro") or {}).get("convergenza_da_aperture_opposte"))
@@ -319,6 +324,8 @@ def rule_based_pick(a: dict) -> dict:
                     f"{main['quota_minima']}")
             solid = abs(sig) >= 0.4 and res * (1 if sig > 0 else -1) >= 0.3 and liq >= 0.85 and n_ind >= 3
             fid, stake = ("media", 1.0) if solid else ("bassa", 0.5)
+    if two and two["inversioni"] and main.get("valore") != "verificato" and fid != "bassa":
+        fid, stake = "bassa", 0.5  # inversione nell'ultima finestra: mercato instabile
     main = {**main, "tipo": tipo, "fiducia": fid, "stake_unita": stake}
 
     alts, seen = [], {main["esito"]}
@@ -347,11 +354,15 @@ def rule_based_pick(a: dict) -> dict:
         avoid.append("Puntare su un segno: nessun segnale affidabile sul risultato")
 
     notes = [f"liquidita' del campionato {liq_txt}: segnali ridotti al {int(liq * 100)}%"]
+    if two:
+        notes += [f"⚠️ INVERSIONE nell'ultima finestra - {x}" for x in two["inversioni"]] + two["note"]
+    else:
+        notes.append("screenshot singolo: per l'analisi a due tempi manda anche uno screenshot di 1-3 ore prima")
     clones = (a.get("flussi_denaro") or {}).get("book_clonati") or []
     if clones:
         notes.append("book con quote identiche contati una volta: " + "; ".join(clones))
     moved = abs(g_raw) >= 0.4 or abs(s_raw) >= 0.4
-    if moved and not lagging and max(abs(res_g), abs(res_s)) < 0.4:
+    if moved and not lagging and not two and max(abs(res_g), abs(res_s)) < 0.4:
         notes.append("il movimento del mercato e' gia' nel prezzo di chiusura: il valore c'era all'apertura. "
                      "Per sfruttare le ondate di denaro manda lo screenshot il prima possibile (meglio 1-3 ore prima)")
     notes.append("modello con code piu' realistiche (miscela sul ritmo di gioco): partite da molti gol meno sottostimate")
@@ -360,6 +371,7 @@ def rule_based_pick(a: dict) -> dict:
               "ev_pct": q["ev_pct"]} for q in (a.get("comparazione_e_value") or {}).get("value_bet_quote_sovrastimate", [])]
     return {
         "metodo": "regole: valore verificato prima di tutto; poi equilibrio e correlazioni -> flussi -> Asian Conf Trend/ACX",
+        "analisi_due_tempi": bool(two), "inversioni": (two or {}).get("inversioni", []),
         "segnale_gol": g, "segnale_risultato": s, "pressione_residua_gol": round(res_g, 2),
         "pressione_residua_risultato": round(res_s, 2), "liquidita": liq,
         "lettura_segnali": why_g + why_s,

@@ -52,6 +52,8 @@ def run_full(
     do_research: bool = True,
     user_notes: str = "",
     snapshot: Optional[MatchSnapshot] = None,
+    previous_images: Optional[list[tuple[bytes, str]]] = None,
+    previous: Optional[MatchSnapshot] = None,
     progress: Optional[Callable[[str], None]] = None,
 ) -> AnalysisResult:
     from . import llm  # import ritardato: il motore quantitativo funziona anche senza SDK configurato
@@ -67,7 +69,10 @@ def run_full(
         say("Ricerca web: quote, statistiche, forma, infortuni, corner...")
         research, stats, sources = llm.research_match(client, snapshot, settings, progress=say)
     say("Analisi quantitativa (Poisson, flussi, value)...")
-    quant = analyze(snapshot, settings, stats)
+    if previous is None and previous_images:
+        say("Lettura dello screenshot precedente (analisi a due tempi)...")
+        previous = llm.extract_snapshot(client, previous_images, settings, hint=user_notes)
+    quant = analyze(snapshot, settings, stats, previous=previous)
     if "errore" in quant:
         return AnalysisResult(snapshot, quant, research, stats, sources)
     say("Elaborazione del pronostico...")

@@ -132,6 +132,11 @@ con quota reale sotto la equa la fiducia e' "bassa". Conta i book con quote iden
 dei segnali nei campionati poco liquidi. Ricorda che le partite da molti gol sono il rischio principale dei mercati
 "pochi gol" (Multigol 1-4, Under 3.5): non concentrare tutto su quel lato senza un segnale chiaro.
 
+ANALISI A DUE TEMPI (sezione "analisi_due_tempi", presente se l'utente ha caricato uno screenshot precedente): il
+movimento dell'ultima finestra prima del match e' il piu' informato. Un'INVERSIONE rispetto al movimento precedente
+prevale: non seguire l'ondata iniziale se l'ultima finestra va nella direzione opposta. Con un solo screenshot a
+ridosso del match analizza normalmente apertura -> chiusura.
+
 PRONOSTICO A REGOLE (sezione "pronostico_regole"): e' la scelta deterministica che applica la gerarchia qui sopra.
 Usalo come punto di partenza: confermalo, oppure scegli diversamente SOLO spiegando quale informazione (statistiche,
 infortuni, contesto, valore) lo giustifica.

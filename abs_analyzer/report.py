@@ -60,6 +60,12 @@ def to_markdown(res: AnalysisResult) -> str:
         if pr["alternative"]:
             out += ["", "Alternative: " + "; ".join(f"{c['esito']} ({c['prob_pct']}%, equa {c['quota_fair']})" for c in pr["alternative"])]
         out += [""] + [f"- Evitare: {x}" for x in pr["da_evitare"]] + [""]
+    two = q.get("analisi_due_tempi")
+    if two:
+        out += ["## Analisi a due tempi",
+                f"Movimento prima della finestra finale: {two['movimento_prima_della_finestra']} · "
+                f"nella finestra finale: {two['movimento_finestra_finale']}"]
+        out += [f"- ⚠️ {x}" for x in two["inversioni"]] + [f"- {x}" for x in two["note"]] + [""]
     eq = q.get("equilibrio_e_correlazioni")
     if eq:
         out += ["## Equilibrio delle quote e correlazioni"] + [f"- {x}" for x in eq["sintesi"] + eq["correlazioni"]] + [""]

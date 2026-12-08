@@ -286,7 +286,9 @@ def _intensity(x: float, strong: float) -> str:
 
 # =============================================================== analisi principale
 
-def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats: Optional[dict] = None) -> dict:
+def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats: Optional[dict] = None,
+            previous: Optional[MatchSnapshot] = None) -> dict:
+    """Analisi completa. `previous`: screenshot precedente della stessa partita (facoltativo) per l'analisi a due tempi."""
     settings = settings or Settings()
     rho, ht_share = settings.dixon_coles_rho, settings.ht_goal_share
     books = normalize(snapshot)
@@ -535,7 +537,17 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     }
     from .picks import rule_based_pick  # import locale: picks legge l'analisi completa
 
-    result["pronostico_regole"] = rule_based_pick(result)
+    two = None
+    if previous is not None:
+        from .timing import compare, late_window_snapshot
+
+        late_snap = late_window_snapshot(previous, snapshot)
+        if late_snap is not None:
+            late_a = analyze(late_snap, settings, None)
+            if "errore" not in late_a:
+                two = compare(result, late_a)
+    result["analisi_due_tempi"] = two
+    result["pronostico_regole"] = rule_based_pick(result, two)
     return result
 
 

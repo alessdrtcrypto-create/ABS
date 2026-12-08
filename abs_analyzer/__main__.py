@@ -22,11 +22,13 @@ def main(argv=None) -> int:
     a.add_argument("--no-ricerca", action="store_true", help="Salta la ricerca web")
     a.add_argument("--note", default="", help="Note/indicazioni per l'analisi")
     a.add_argument("--out", help="File Markdown di output")
+    a.add_argument("--prima", nargs="+", help="Screenshot precedente/i della stessa partita (analisi a due tempi)")
 
     q = sub.add_parser("quant", help="Solo motore quantitativo da un JSON di dati (nessuna chiamata AI)")
     q.add_argument("json_file")
     pk = sub.add_parser("pronostico", help="Pronostico a regole leggibile da un JSON di dati (nessuna chiamata AI)")
     pk.add_argument("json_file")
+    pk.add_argument("--prima", help="JSON dello screenshot precedente della stessa partita (analisi a due tempi)")
 
     r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
     rs = r.add_subparsers(dest="azione", required=True)
@@ -79,8 +81,15 @@ def main(argv=None) -> int:
 
     if args.cmd == "pronostico":
         snap = MatchSnapshot.model_validate_json(Path(args.json_file).read_text(encoding="utf-8"))
-        a = analyze(snap, settings)
+        prev = MatchSnapshot.model_validate_json(Path(args.prima).read_text(encoding="utf-8")) if args.prima else None
+        a = analyze(snap, settings, previous=prev)
         pr = a["pronostico_regole"]
+        two = a.get("analisi_due_tempi")
+        if two:
+            print("ANALISI A DUE TEMPI: prima", two["movimento_prima_della_finestra"], "| ultima finestra",
+                  two["movimento_finestra_finale"])
+            for x in two["inversioni"] + two["note"]:
+                print("  ! " + x)
         m = pr["pronostico_principale"]
         print(f"{a['partita']}  (segnale gol {pr['segnale_gol']:+.2f}, risultato {pr['segnale_risultato']:+.2f})")
         for x in pr["lettura_segnali"]:
@@ -116,7 +125,9 @@ def main(argv=None) -> int:
     from .llm import load_image
 
     images = [load_image(p) for p in args.immagini]
+    prev_imgs = [load_image(p) for p in args.prima] if args.prima else None
     res: AnalysisResult = run_full(images, settings, do_research=not args.no_ricerca, user_notes=args.note,
+                                   previous_images=prev_imgs,
                                    progress=lambda m: print(f"> {m}", file=sys.stderr))
     md = to_markdown(res)
     path = save_history(res, settings.history_dir)

@@ -23,6 +23,7 @@ TREND_COLS = list(ConfTrend.model_fields.keys())
 ss = st.session_state
 ss.setdefault("snapshot", None)
 ss.setdefault("result", None)
+ss.setdefault("prev_snapshot", None)
 
 
 # ============================================================ sidebar
@@ -165,6 +166,11 @@ with col_up:
                              type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
     if files:
         st.image([f.getvalue() for f in files], width=320)
+    prev_files = st.file_uploader("Facoltativo: screenshot PRECEDENTE della stessa partita (es. 1-3 ore prima) "
+                                  "per l'analisi a due tempi", type=["png", "jpg", "jpeg", "webp"],
+                                  accept_multiple_files=True, key="prev_upl")
+    if prev_files:
+        st.image([f.getvalue() for f in prev_files], width=220)
 with col_note:
     notes = st.text_area("Note per l'analisi (facoltative)",
                          placeholder="Es. 'la linea handicap e' riferita all'ospite', 'interessa soprattutto il mercato gol', "
@@ -181,6 +187,7 @@ def _images():
 
 if demo_btn:
     ss.snapshot = MatchSnapshot.model_validate_json(EXAMPLE.read_text(encoding="utf-8"))
+    ss.prev_snapshot = None
     ss.result = None
 
 if read_btn or full_btn:
@@ -189,6 +196,12 @@ if read_btn or full_btn:
     try:
         with st.spinner("Lettura dei dati dall'immagine..."):
             ss.snapshot = llm.extract_snapshot(llm.make_client(_client_key()), _images(), settings, hint=notes)
+        ss.prev_snapshot = None
+        if prev_files:
+            with st.spinner("Lettura dello screenshot precedente..."):
+                ss.prev_snapshot = llm.extract_snapshot(llm.make_client(_client_key()),
+                                                        [(f.getvalue(), f.type or "image/png") for f in prev_files],
+                                                        settings, hint=notes)
         ss.result = None
     except Exception as e:  # noqa: BLE001
         st.error(f"Errore nella lettura dell'immagine: {e}")
@@ -205,7 +218,7 @@ def run_analysis(snap: MatchSnapshot):
             research, stats, sources = llm.research_match(client, snap, settings)
             st.write(f"Fonti consultate: {len(sources)}")
         st.write("📐 Motore quantitativo: Poisson/Dixon-Coles, correlazioni, flussi sharp/smart, value bet...")
-        quant = analyze(snap, settings, stats)
+        quant = analyze(snap, settings, stats, previous=ss.get("prev_snapshot"))
         if "errore" in quant:
             status.update(label="Dati insufficienti", state="error")
             st.error(quant["errore"])
@@ -295,7 +308,7 @@ if ss.snapshot is not None:
         except Exception as e:  # noqa: BLE001
             st.error(f"Errore durante l'analisi: {e}")
     if edited is not None and quick:
-        ss.result = AnalysisResult(edited, analyze(edited, settings))
+        ss.result = AnalysisResult(edited, analyze(edited, settings, previous=ss.get("prev_snapshot")))
 
 
 # ============================================================ risultati
@@ -389,6 +402,18 @@ if res is not None:
             st.markdown("**Handicap asiatico (quota vs spread)** — " + res.report.lettura_handicap_asiatico)
             st.markdown("**Total line (quota vs linea)** — " + res.report.lettura_total_line)
             st.markdown("**Spread vs total** — " + res.report.correlazione_spread_total)
+        two = q.get("analisi_due_tempi")
+        if two:
+            st.markdown("**⏱ Analisi a due tempi (screenshot precedente → screenshot finale)**")
+            c2 = st.columns(2)
+            c2[0].metric("Gol attesi: prima / ultima finestra",
+                         f"{two['movimento_prima_della_finestra']['gol_totali']:+.2f} / {two['movimento_finestra_finale']['gol_totali']:+.2f}")
+            c2[1].metric("Supremazia casa: prima / ultima finestra",
+                         f"{two['movimento_prima_della_finestra']['supremazia']:+.2f} / {two['movimento_finestra_finale']['supremazia']:+.2f}")
+            for x in two["inversioni"]:
+                st.error("⚠️ " + x)
+            for x in two["note"]:
+                st.info(x)
         eq = q.get("equilibrio_e_correlazioni")
         if eq:
             st.markdown("**⚖️ Equilibrio delle quote e correlazioni (criterio principale)**")
