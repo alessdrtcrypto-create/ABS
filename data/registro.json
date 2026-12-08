@@ -457,5 +457,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[MANUALE] mercato fermo; storico ABS 80% su 348 partite; quota = minima indicata"
+ },
+ {
+  "id": "05c0affd",
+  "data": "2026-12-08",
+  "partita": "Floridsdorfer AC - ASK Voitsberg",
+  "campionato": "Austria 2. Liga",
+  "mercato": "Under/Over FT",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.46,
+  "stake": 1.0,
+  "prob_modello_pct": 70.8,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] steam unanime under (3->2.5) e ospite; quota = minima indicata"
  }
 ]
