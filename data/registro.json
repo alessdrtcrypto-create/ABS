@@ -437,9 +437,9 @@
   "prob_modello_pct": 73.1,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE] quota = minima indicata"
+  "note": "[REGOLE] quota = minima indicata | Risultato: 3-0 (1T 0-0; fonte Radio Marca Malaga)"
  },
  {
   "id": "58a175ff",
@@ -454,9 +454,9 @@
   "prob_modello_pct": 79.6,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[MANUALE] mercato fermo; storico ABS 80% su 348 partite; quota = minima indicata"
+  "note": "[MANUALE] mercato fermo; storico ABS 80% su 348 partite; quota = minima indicata | Risultato: 3-0 (1T 0-0; fonte Radio Marca Malaga)"
  },
  {
   "id": "05c0affd",
