@@ -423,5 +423,39 @@
   "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] value nella direzione dello steam (EV +4%); quota reale 188bet/Crown; push se vince di 1 | Risultato: 6-1 (comunicato dall'utente)"
+ },
+ {
+  "id": "3469e82c",
+  "data": "2026-12-08",
+  "partita": "Atletico Malagueno - UD Torre del Mar",
+  "campionato": "Spanish Tercera Division",
+  "mercato": "Under/Over FT",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.41,
+  "stake": 1.0,
+  "prob_modello_pct": 73.1,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE] quota = minima indicata"
+ },
+ {
+  "id": "58a175ff",
+  "data": "2026-12-08",
+  "partita": "Atletico Malagueno - UD Torre del Mar",
+  "campionato": "Spanish Tercera Division",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.3,
+  "stake": 1.0,
+  "prob_modello_pct": 79.6,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[MANUALE] mercato fermo; storico ABS 80% su 348 partite; quota = minima indicata"
  }
 ]
