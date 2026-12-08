@@ -64,7 +64,7 @@ _TOP = ("premier league", "la liga", "laliga", "spanish la liga", "serie a", "it
         "champions league", "europa league", "eredivisie", "primeira liga", "england premier")
 _MID = ("championship", "serie b", "segunda", "2. bundesliga", "ligue 2", "super lig", "superliga", "brasileir",
         "brazil serie a", "primera a", "primera division", "league one", "jupiler", "pro league", "ekstraklasa",
-        "allsvenskan", "eliteserien", "mls", "liga mx", "j1", "k league", "israel premier", "croatia 1", "hnl",
+        "allsvenskan", "eliteserien", "mls", "afc", "caf", "concacaf", "liga mx", "j1", "k league", "israel premier", "croatia 1", "hnl",
         "scottish premiership", "austria bundesliga", "swiss super")
 
 
@@ -74,7 +74,7 @@ def league_liquidity(league: str | None) -> tuple[float, str]:
                 "algerian", "jamaica", "cfu", "regional", "bizkaia", "reserves", "youth")
     if any(k in n for k in minor_kw):
         return 0.6, "bassa (campionato minore: i movimenti possono nascere da poche puntate o notizie locali)"
-    if any(k in n for k in _TOP) and not any(k in n for k in ("serie b", "2.", "segunda")):
+    if any(k in n for k in _TOP) and not any(k in n for k in ("serie b", "2.", "segunda", "afc", "caf", "concacaf", " 2")):
         return 1.0, "alta"
     if any(k in n for k in _MID):
         return 0.85, "media"

@@ -474,5 +474,22 @@
   "risultato": "persa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] steam unanime under (3->2.5) e ospite; quota = minima indicata | Risultato: 5-2 (HT 2-2), confermato dallo screenshot dell'utente"
+ },
+ {
+  "id": "05c8d55e",
+  "data": "2026-12-08",
+  "partita": "Al Hussein Irbid - Al-Seeb",
+  "campionato": "AFC Champions League 2",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Al Hussein -0.5",
+  "bookmaker": "Bet365",
+  "quota": 1.8,
+  "stake": 1.0,
+  "prob_modello_pct": 56.9,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore verificato: Bet365 in ritardo (-0.5) sullo steam casa; quota reale"
  }
 ]
