@@ -559,5 +559,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e casa 5/5 ma prezzo AH gia' rientrato verso ospite; quota = minima indicata"
+ },
+ {
+  "id": "d48b4086",
+  "data": "2026-12-09",
+  "partita": "Lincoln City - Stoke City",
+  "campionato": "England Championship",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.38,
+  "stake": 0.5,
+  "prob_modello_pct": 76.3,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; denaro Stoke e under solo di prezzo, gia' nel prezzo; quota = minima indicata"
  }
 ]
