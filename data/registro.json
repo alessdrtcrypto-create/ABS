@@ -542,5 +542,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam Norwich gia' nel prezzo; quota = minima indicata"
+ },
+ {
+  "id": "dbfed220",
+  "data": "2026-12-09",
+  "partita": "Derby County - Bristol City",
+  "campionato": "England Championship",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.38,
+  "stake": 0.5,
+  "prob_modello_pct": 76.3,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e casa 5/5 ma prezzo AH gia' rientrato verso ospite; quota = minima indicata"
  }
 ]
