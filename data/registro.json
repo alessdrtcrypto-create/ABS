@@ -488,7 +488,7 @@
   "prob_modello_pct": 56.9,
   "quota_chiusura": null,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore verificato: Bet365 in ritardo (-0.5) sullo steam casa; quota reale"
  },
@@ -505,7 +505,7 @@
   "prob_modello_pct": 69.7,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; quota = minima indicata"
  },
@@ -522,7 +522,7 @@
   "prob_modello_pct": 79.5,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; quote pre-match, screenshot al 2' 0-0; quota = minima indicata"
  },
@@ -539,7 +539,7 @@
   "prob_modello_pct": 75.3,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam Norwich gia' nel prezzo; quota = minima indicata"
  },
