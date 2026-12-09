@@ -490,7 +490,7 @@
   "fiducia": "media",
   "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore verificato: Bet365 in ritardo (-0.5) sullo steam casa; quota reale"
+  "note": "[REGOLE=MANUALE] valore verificato: Bet365 in ritardo (-0.5) sullo steam casa; quota reale | Risultato: 2-0"
  },
  {
   "id": "e4b00eb0",
@@ -507,7 +507,7 @@
   "fiducia": "bassa",
   "risultato": "persa",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; quota = minima indicata | Risultato: 2-2"
  },
  {
   "id": "0576f37b",
@@ -524,7 +524,7 @@
   "fiducia": "bassa",
   "risultato": "persa",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; quote pre-match, screenshot al 2' 0-0; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; quote pre-match, screenshot al 2' 0-0; quota = minima indicata | Risultato: 0-0"
  },
  {
   "id": "bf38a7ee",
@@ -541,7 +541,7 @@
   "fiducia": "bassa",
   "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam Norwich gia' nel prezzo; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam Norwich gia' nel prezzo; quota = minima indicata | Risultato: 2-2"
  },
  {
   "id": "dbfed220",
@@ -558,7 +558,7 @@
   "fiducia": "bassa",
   "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e casa 5/5 ma prezzo AH gia' rientrato verso ospite; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e casa 5/5 ma prezzo AH gia' rientrato verso ospite; quota = minima indicata | Risultato: 3-0"
  },
  {
   "id": "d48b4086",
@@ -575,6 +575,6 @@
   "fiducia": "bassa",
   "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; denaro Stoke e under solo di prezzo, gia' nel prezzo; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; denaro Stoke e under solo di prezzo, gia' nel prezzo; quota = minima indicata | Risultato: 2-0 (fonte unica)"
  }
 ]
