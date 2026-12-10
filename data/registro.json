@@ -633,16 +633,16 @@
   "data": "2026-12-10",
   "partita": "Leicester City - Sheffield Wednesday",
   "campionato": "England League 1",
-  "mercato": "Under/Over",
-  "esito_giocato": "Over 2.5",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 2-5",
   "bookmaker": null,
-  "quota": 1.6,
+  "quota": 1.5,
   "stake": 0.5,
-  "prob_modello_pct": 65.4,
+  "prob_modello_pct": 70.2,
   "quota_chiusura": null,
   "fiducia": "bassa",
   "risultato": "in attesa",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam Leicester e over 5/5 gia' nel prezzo; Bet365/18bet aperture fuori mercato escluse; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] analisi a due tempi: sostituisce Over 2.5 (1.60); ultima finestra conferma Leicester, total ferma; valore da verificare; quota = minima indicata"
  }
 ]
