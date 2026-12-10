@@ -644,5 +644,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] analisi a due tempi: sostituisce Over 2.5 (1.60); ultima finestra conferma Leicester, total ferma; valore da verificare; quota = minima indicata"
+ },
+ {
+  "id": "5ea58f53",
+  "data": "2026-12-10",
+  "partita": "Mjallby AIF - Pafos FC",
+  "campionato": "UEFA Conference League",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.44,
+  "stake": 0.5,
+  "prob_modello_pct": 72.9,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; denaro under 5/5 solo di prezzo; handicap = convergenza (18bet fuori mercato); quote pre-match, screenshot all'8' 0-0; quota = minima indicata"
  }
 ]
