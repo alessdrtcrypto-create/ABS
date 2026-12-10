@@ -576,5 +576,22 @@
   "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; denaro Stoke e under solo di prezzo, gia' nel prezzo; quota = minima indicata | Risultato: 2-0 (fonte unica)"
+ },
+ {
+  "id": "d0816c9b",
+  "data": "2026-12-10",
+  "partita": "Al-Draih - Al-Feiha",
+  "campionato": "Saudi Professional League",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.36,
+  "stake": 0.5,
+  "prob_modello_pct": 77.4,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e Feiha 5/5 gia' nel prezzo; quota = minima indicata"
  }
 ]
