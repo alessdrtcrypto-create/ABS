@@ -593,5 +593,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e Feiha 5/5 gia' nel prezzo; quota = minima indicata"
+ },
+ {
+  "id": "ccc4d6e9",
+  "data": "2026-12-10",
+  "partita": "Zawisza Bydgoszcz - GKS Tychy",
+  "campionato": "Poland Division 2",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.36,
+  "stake": 0.5,
+  "prob_modello_pct": 77.0,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5, handicap = convergenza (18bet fuori mercato); quota = minima indicata"
  }
 ]
