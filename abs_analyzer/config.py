@@ -70,7 +70,7 @@ _MID = ("championship", "serie b", "segunda", "2. bundesliga", "ligue 2", "super
 
 def league_liquidity(league: str | None) -> tuple[float, str]:
     n = (league or "").lower()
-    minor_kw = ("u19", "u20", "u21", "u23", "women", "(w)", "tercera", "serie c", "erste", "2. liga", "division 2", "ii liga", "ligue 2 alg",
+    minor_kw = ("u19", "u20", "u21", "u23", "women", "(w)", "tercera", "serie c", "erste", "2. liga", "division 2", "ligue 3", "france national", "ii liga", "ligue 2 alg",
                 "algerian", "jamaica", "cfu", "regional", "bizkaia", "reserves", "youth")
     if any(k in n for k in minor_kw):
         return 0.6, "bassa (campionato minore: i movimenti possono nascere da poche puntate o notizie locali)"

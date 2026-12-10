@@ -610,5 +610,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5, handicap = convergenza (18bet fuori mercato); quota = minima indicata"
+ },
+ {
+  "id": "1089d356",
+  "data": "2026-12-10",
+  "partita": "Orleans US 45 - Caen",
+  "campionato": "France Ligue 3",
+  "mercato": "Under/Over",
+  "esito_giocato": "Over 1.5",
+  "bookmaker": null,
+  "quota": 1.35,
+  "stake": 0.5,
+  "prob_modello_pct": 77.8,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam Caen 5/5 (-0.39 gol) gia' nel prezzo, total in salita; quota = minima indicata"
  }
 ]
