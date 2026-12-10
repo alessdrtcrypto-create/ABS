@@ -68,6 +68,10 @@ def validate(snap: MatchSnapshot) -> dict:
                   ("MG 1-4", [t.mg14_yes, t.mg14_no], [t.mg14_yes_pct, t.mg14_no_pct], True),
                   ("GG/NG", [t.gg, t.ng], [t.gg_pct, t.ng_pct], False)]  # GG+NG puo' essere < TOT
         for name, cnt, pct, must_sum in groups:
+            if name == "GG/NG" and all(c is not None for c in cnt) and sum(cnt) > t.tot:
+                warnings.append(f"Trend {t.bookmaker} GG/NG: somma conteggi {sum(cnt)} > TOT {t.tot} (anomalia nota di ABS: "
+                     "GG/NG esclusi dall'analisi)")
+                continue
             if all(c is not None for c in cnt):
                 s = sum(cnt)
                 if (must_sum and s != t.tot) or s > t.tot:

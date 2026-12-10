@@ -627,5 +627,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; steam Caen 5/5 (-0.39 gol) gia' nel prezzo, total in salita; quota = minima indicata"
+ },
+ {
+  "id": "588c4af5",
+  "data": "2026-12-10",
+  "partita": "Leicester City - Sheffield Wednesday",
+  "campionato": "England League 1",
+  "mercato": "Under/Over",
+  "esito_giocato": "Over 2.5",
+  "bookmaker": null,
+  "quota": 1.6,
+  "stake": 0.5,
+  "prob_modello_pct": 65.4,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam Leicester e over 5/5 gia' nel prezzo; Bet365/18bet aperture fuori mercato escluse; quota = minima indicata"
  }
 ]
