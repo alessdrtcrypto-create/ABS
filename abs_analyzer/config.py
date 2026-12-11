@@ -28,6 +28,9 @@ class Settings:
     dixon_coles_rho: float = field(default_factory=lambda: _env_float("ABS_DC_RHO", -0.05))
     history_dir: str = field(default_factory=lambda: os.environ.get("ABS_HISTORY_DIR", "data/history"))
     registry_path: str = field(default_factory=lambda: os.environ.get("ABS_REGISTRY", "data/registro.json"))
+    # Mercati da non proporre mai nel pronostico (preferenza dell'utente). Separati da virgola; "" = nessuno.
+    excluded_markets: tuple = field(default_factory=lambda: tuple(
+        m.strip().lower() for m in os.environ.get("ABS_EXCLUDE_MARKETS", "multigol").split(",") if m.strip()))
 
 
 # Classificazione bookmaker: sharp (mercato professionale), asian (book asiatici), soft (europei/retail)

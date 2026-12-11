@@ -169,7 +169,8 @@ METODO (applicalo tutto, in quest'ordine, e riportalo nelle sezioni del report):
 - Corner e Over 0.5 HT: usa il modello e le statistiche; per l'Over 0.5 HT valuta anche le % storiche di gol nel 1T.
 
 REGOLE PER IL PRONOSTICO
-- Puoi scegliere QUALSIASI mercato (1X2, doppia chance, handicap asiatico, U/O FT o HT, multigol, goal/nogoal,
+- MAI proporre mercati Multigol (preferenza dell'utente), ne' come principale ne' come alternativa.
+- Puoi scegliere qualsiasi altro mercato (1X2, doppia chance, handicap asiatico, U/O FT o HT, goal/nogoal,
   team total, corner...). Scegli il pronostico con il miglior equilibrio tra probabilita', valore e convergenza dei
   segnali (mercato sharp + statistiche). Non forzare: se nessun mercato ha valore dillo esplicitamente, indica
   fiducia "bassa" e stake 0.5.

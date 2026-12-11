@@ -243,7 +243,10 @@ def build_candidates(a: dict, g: float, s: float) -> list[dict]:
             continue
         tilt = 0.3 if name.startswith("Almeno") else (-0.3 if "1-2" in name or "1-3" in name else 0.0)
         add(name, "ACX", x["prob_modello"], tilt, "gol")
-    return out
+    from .config import Settings
+
+    excl = Settings().excluded_markets
+    return [c for c in out if not any(m in c["mercato"].lower() or m in c["esito"].lower() for m in excl)]
 
 
 def _value_class(c: dict) -> str:

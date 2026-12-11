@@ -79,3 +79,18 @@ def test_two_time_analysis_detects_late_reversal():
     assert pr["segnale_gol"] > single["pronostico_regole"]["segnale_gol"]
     assert pr["pronostico_principale"]["inclinazione"] >= 0  # non piu' sul lato "pochi gol"
     assert pr["pronostico_principale"]["fiducia"] == "bassa"
+
+
+def test_multigol_escluso_su_richiesta(monkeypatch):
+    import json
+    from abs_analyzer.engine import analyze
+    from abs_analyzer.schemas import MatchSnapshot
+
+    snap = MatchSnapshot.model_validate(json.load(open("examples/boulogne_rodez.json")))
+    monkeypatch.setenv("ABS_EXCLUDE_MARKETS", "multigol")
+    r = analyze(snap)["pronostico_regole"]
+    tutti = [r["pronostico_principale"]] + r["alternative"] + r.get("candidati", [])
+    assert all("multigol" not in (c["mercato"] + c["esito"]).lower() for c in tutti)
+    monkeypatch.setenv("ABS_EXCLUDE_MARKETS", "")
+    r = analyze(snap)["pronostico_regole"]
+    assert any("multigol" in c["esito"].lower() for c in r.get("candidati", []))
