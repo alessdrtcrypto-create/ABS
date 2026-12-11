@@ -590,9 +590,9 @@
   "prob_modello_pct": 77.4,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e Feiha 5/5 gia' nel prezzo; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 e Feiha 5/5 gia' nel prezzo; quota = minima indicata | Risultato: 1-1"
  },
  {
   "id": "ccc4d6e9",
@@ -607,9 +607,9 @@
   "prob_modello_pct": 77.0,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5, handicap = convergenza (18bet fuori mercato); quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5, handicap = convergenza (18bet fuori mercato); quota = minima indicata | Risultato: 0-2"
  },
  {
   "id": "1089d356",
@@ -624,9 +624,9 @@
   "prob_modello_pct": 77.8,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam Caen 5/5 (-0.39 gol) gia' nel prezzo, total in salita; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam Caen 5/5 (-0.39 gol) gia' nel prezzo, total in salita; quota = minima indicata | Risultato: 4-2 (fonte unica)"
  },
  {
   "id": "588c4af5",
@@ -641,9 +641,9 @@
   "prob_modello_pct": 70.2,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] analisi a due tempi: sostituisce Over 2.5 (1.60); ultima finestra conferma Leicester, total ferma; valore da verificare; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] analisi a due tempi: sostituisce Over 2.5 (1.60); ultima finestra conferma Leicester, total ferma; valore da verificare; quota = minima indicata | Risultato: 2-0"
  },
  {
   "id": "5ea58f53",
@@ -658,8 +658,8 @@
   "prob_modello_pct": 72.9,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; denaro under 5/5 solo di prezzo; handicap = convergenza (18bet fuori mercato); quote pre-match, screenshot all'8' 0-0; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; denaro under 5/5 solo di prezzo; handicap = convergenza (18bet fuori mercato); quote pre-match, screenshot all'8' 0-0; quota = minima indicata | Risultato: 0-1"
  }
 ]
