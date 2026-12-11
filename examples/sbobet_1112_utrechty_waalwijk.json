@@ -1,0 +1,68 @@
+{
+ "home_team": "FC Utrecht (Youth)",
+ "away_team": "RKC Waalwijk",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": 0.75,
+   "open_a": 1.94,
+   "open_draw": null,
+   "open_b": 1.94,
+   "cur_line": 0.75,
+   "cur_a": 1.94,
+   "cur_draw": null,
+   "cur_b": 1.94,
+   "points": 0,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.5,
+   "open_a": 2.02,
+   "open_draw": null,
+   "open_b": 1.84,
+   "cur_line": 3.5,
+   "cur_a": 1.94,
+   "cur_draw": null,
+   "cur_b": 1.92,
+   "points": -16,
+   "payout": 0.2,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 3.73,
+   "open_draw": 3.92,
+   "open_b": 1.67,
+   "cur_line": null,
+   "cur_a": 3.55,
+   "cur_draw": 3.79,
+   "cur_b": 1.74,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

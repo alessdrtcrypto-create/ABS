@@ -695,5 +695,39 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] sostituisce Multigol 1-4 (Multigol escluso su richiesta); linee ferme, denaro under 5/5 solo di prezzo; valore da verificare; quota = minima indicata"
+ },
+ {
+  "id": "b03ca6cc",
+  "data": "2026-12-11",
+  "partita": "Heracles Almelo - Volendam",
+  "campionato": "Holland Eerste Divisie",
+  "mercato": "Under/Over",
+  "esito_giocato": "Over 2.5",
+  "bookmaker": null,
+  "quota": 1.33,
+  "stake": 0.5,
+  "prob_modello_pct": 78.8,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] solo Sbobet; total 3.75->4.25 e AH -1.75->-2 (steam over+casa); valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata"
+ },
+ {
+  "id": "bb2f9dc0",
+  "data": "2026-12-11",
+  "partita": "AZ Alkmaar (Youth) - NAC Breda",
+  "campionato": "Holland Eerste Divisie",
+  "mercato": "Under/Over",
+  "esito_giocato": "Over 2.5",
+  "bookmaker": null,
+  "quota": 1.47,
+  "stake": 0.5,
+  "prob_modello_pct": 71.3,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] solo Sbobet; denaro NAC (AZ 1.82->2.05) e over (1.96->1.87); trend over 85% su 13; valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata"
  }
 ]

@@ -1,0 +1,93 @@
+{
+ "home_team": "AZ Alkmaar (Youth)",
+ "away_team": "NAC Breda",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": 1.25,
+   "open_a": 1.82,
+   "open_draw": null,
+   "open_b": 2.06,
+   "cur_line": 1.25,
+   "cur_a": 2.05,
+   "cur_draw": null,
+   "cur_b": 1.83,
+   "points": 46,
+   "payout": 0.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.5,
+   "open_a": 1.96,
+   "open_draw": null,
+   "open_b": 1.9,
+   "cur_line": 3.5,
+   "cur_a": 1.87,
+   "cur_draw": null,
+   "cur_b": 1.99,
+   "points": -18,
+   "payout": -0.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 4.81,
+   "open_draw": 4.34,
+   "open_b": 1.46,
+   "cur_line": null,
+   "cur_a": 5.8,
+   "cur_draw": 4.72,
+   "cur_b": 1.35,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 13,
+   "euro_1": 1,
+   "euro_x": 2,
+   "euro_2": 10,
+   "euro_1_pct": 8,
+   "euro_x_pct": 15,
+   "euro_2_pct": 77,
+   "over25": 11,
+   "under25": 2,
+   "over25_pct": 85,
+   "under25_pct": 15,
+   "gg": 10,
+   "ng": 3,
+   "gg_pct": 77,
+   "ng_pct": 23,
+   "mg14_yes": 7,
+   "mg14_no": 6,
+   "mg14_yes_pct": 54,
+   "mg14_no_pct": 46,
+   "acx": "1+ Gls 2T Aw 2+ FT"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

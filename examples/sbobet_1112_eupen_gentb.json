@@ -1,0 +1,93 @@
+{
+ "home_team": "KAS Eupen",
+ "away_team": "Gent B",
+ "league": "Belgian Second Division",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -1.25,
+   "open_a": 1.97,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": -1.25,
+   "cur_a": 1.84,
+   "cur_draw": null,
+   "cur_b": 2.0,
+   "points": -28,
+   "payout": 0.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.25,
+   "open_a": 1.95,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": 3.25,
+   "cur_a": 2.02,
+   "cur_draw": null,
+   "cur_b": 1.8,
+   "points": 12,
+   "payout": 0.3,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.4,
+   "open_draw": 4.21,
+   "open_b": 5.2,
+   "cur_line": null,
+   "cur_a": 1.35,
+   "cur_draw": 4.53,
+   "cur_b": 6.1,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 26,
+   "euro_1": 19,
+   "euro_x": 5,
+   "euro_2": 2,
+   "euro_1_pct": 73,
+   "euro_x_pct": 19,
+   "euro_2_pct": 8,
+   "over25": 14,
+   "under25": 12,
+   "over25_pct": 54,
+   "under25_pct": 46,
+   "gg": 10,
+   "ng": 15,
+   "gg_pct": 38,
+   "ng_pct": 58,
+   "mg14_yes": 18,
+   "mg14_no": 8,
+   "mg14_yes_pct": 69,
+   "mg14_no_pct": 31,
+   "acx": "1X"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

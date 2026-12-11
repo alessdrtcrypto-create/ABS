@@ -1,0 +1,93 @@
+{
+ "home_team": "Roda JC",
+ "away_team": "Den Bosch",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.5,
+   "open_a": 1.93,
+   "open_draw": null,
+   "open_b": 1.95,
+   "cur_line": -0.5,
+   "cur_a": 1.97,
+   "cur_draw": null,
+   "cur_b": 1.91,
+   "points": 8,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.25,
+   "open_a": 1.91,
+   "open_draw": null,
+   "open_b": 1.95,
+   "cur_line": 3.25,
+   "cur_a": 1.86,
+   "cur_draw": null,
+   "cur_b": 2.0,
+   "points": -10,
+   "payout": -0.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.93,
+   "open_draw": 3.54,
+   "open_b": 3.12,
+   "cur_line": null,
+   "cur_a": 1.97,
+   "cur_draw": 3.56,
+   "cur_b": 3.01,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 28,
+   "euro_1": 9,
+   "euro_x": 7,
+   "euro_2": 12,
+   "euro_1_pct": 32,
+   "euro_x_pct": 25,
+   "euro_2_pct": 42,
+   "over25": 21,
+   "under25": 7,
+   "over25_pct": 75,
+   "under25_pct": 25,
+   "gg": 18,
+   "ng": 9,
+   "gg_pct": 64,
+   "ng_pct": 32,
+   "mg14_yes": 20,
+   "mg14_no": 8,
+   "mg14_yes_pct": 71,
+   "mg14_no_pct": 28,
+   "acx": "1+ Gls HT Aw 1+ FT MG 1-2 HT"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

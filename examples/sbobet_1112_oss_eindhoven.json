@@ -1,0 +1,93 @@
+{
+ "home_team": "FC Oss",
+ "away_team": "FC Eindhoven",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.25,
+   "open_a": 1.98,
+   "open_draw": null,
+   "open_b": 1.9,
+   "cur_line": -0.25,
+   "cur_a": 2.01,
+   "cur_draw": null,
+   "cur_b": 1.87,
+   "points": 6,
+   "payout": -0.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3,
+   "open_a": 2.01,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": 3,
+   "cur_a": 2.01,
+   "cur_draw": null,
+   "cur_b": 1.85,
+   "points": 0,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 2.14,
+   "open_draw": 3.38,
+   "open_b": 2.78,
+   "cur_line": null,
+   "cur_a": 2.21,
+   "cur_draw": 3.33,
+   "cur_b": 2.7,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 97,
+   "euro_1": 40,
+   "euro_x": 25,
+   "euro_2": 32,
+   "euro_1_pct": 41,
+   "euro_x_pct": 26,
+   "euro_2_pct": 33,
+   "over25": 66,
+   "under25": 31,
+   "over25_pct": 68,
+   "under25_pct": 32,
+   "gg": 62,
+   "ng": 31,
+   "gg_pct": 64,
+   "ng_pct": 32,
+   "mg14_yes": 75,
+   "mg14_no": 22,
+   "mg14_yes_pct": 77,
+   "mg14_no_pct": 23,
+   "acx": "1+ Gls 2T Ho 1+ FT MG 1-3 2T"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

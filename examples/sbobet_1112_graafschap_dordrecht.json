@@ -1,0 +1,93 @@
+{
+ "home_team": "De Graafschap",
+ "away_team": "Dordrecht",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -1,
+   "open_a": 1.88,
+   "open_draw": null,
+   "open_b": 2.0,
+   "cur_line": -1,
+   "cur_a": 1.82,
+   "cur_draw": null,
+   "cur_b": 2.06,
+   "points": -12,
+   "payout": -0.3,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.25,
+   "open_a": 2.01,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": 3.25,
+   "cur_a": 2.01,
+   "cur_draw": null,
+   "cur_b": 1.85,
+   "points": 0,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.48,
+   "open_draw": 4.13,
+   "open_b": 4.88,
+   "cur_line": null,
+   "cur_a": 1.45,
+   "cur_draw": 4.21,
+   "cur_b": 5.0,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 50,
+   "euro_1": 36,
+   "euro_x": 9,
+   "euro_2": 5,
+   "euro_1_pct": 72,
+   "euro_x_pct": 18,
+   "euro_2_pct": 10,
+   "over25": 34,
+   "under25": 16,
+   "over25_pct": 68,
+   "under25_pct": 32,
+   "gg": 30,
+   "ng": 16,
+   "gg_pct": 60,
+   "ng_pct": 32,
+   "mg14_yes": 38,
+   "mg14_no": 12,
+   "mg14_yes_pct": 76,
+   "mg14_no_pct": 24,
+   "acx": "1X 1+ Gls 2T Ho 2+ FT"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}

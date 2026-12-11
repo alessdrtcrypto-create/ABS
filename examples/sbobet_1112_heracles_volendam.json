@@ -1,0 +1,68 @@
+{
+ "home_team": "Heracles Almelo",
+ "away_team": "Volendam",
+ "league": "Holland Eerste Divisie",
+ "kickoff": "11-12 (in corso: 4', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 4,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 0,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -1.75,
+   "open_a": 1.88,
+   "open_draw": null,
+   "open_b": 2.0,
+   "cur_line": -2,
+   "cur_a": 1.88,
+   "cur_draw": null,
+   "cur_b": 2.0,
+   "points": 0,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3.75,
+   "open_a": 1.83,
+   "open_draw": null,
+   "open_b": 2.03,
+   "cur_line": 4.25,
+   "cur_a": 2.02,
+   "cur_draw": null,
+   "cur_b": 1.84,
+   "points": 38,
+   "payout": 0.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.25,
+   "open_draw": 5.6,
+   "open_b": 6.8,
+   "cur_line": null,
+   "cur_a": 1.2,
+   "cur_draw": 6.2,
+   "cur_b": 7.7,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot al 4' sul 0-0."
+ ]
+}
