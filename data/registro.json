@@ -661,5 +661,39 @@
   "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] valore da verificare; denaro under 5/5 solo di prezzo; handicap = convergenza (18bet fuori mercato); quote pre-match, screenshot all'8' 0-0; quota = minima indicata | Risultato: 0-1"
+ },
+ {
+  "id": "3c5f0870",
+  "data": "2026-12-11",
+  "partita": "Nancy - Clermont",
+  "campionato": "France Ligue 2",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.41,
+  "stake": 0.5,
+  "prob_modello_pct": 74.5,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 (-0.26) e Nancy 5/5, ma prezzi in rientro su entrambe le linee; quota = minima indicata"
+ },
+ {
+  "id": "75d3f1dc",
+  "data": "2026-12-11",
+  "partita": "Boulogne - Rodez Aveyron",
+  "campionato": "France Ligue 2",
+  "mercato": "Multigol",
+  "esito_giocato": "Multigol 1-4",
+  "bookmaker": null,
+  "quota": 1.35,
+  "stake": 0.5,
+  "prob_modello_pct": 77.7,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] valore da verificare; linee ferme, denaro under 5/5 solo di prezzo; storico ABS 78% su 180; quota = minima indicata"
  }
 ]
