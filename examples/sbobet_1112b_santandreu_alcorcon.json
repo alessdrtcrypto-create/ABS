@@ -1,0 +1,93 @@
+{
+ "home_team": "Sant Andreu",
+ "away_team": "AD Alcorcon",
+ "league": "Spain Primera Division RFEF",
+ "kickoff": "11-12 (in corso: 14', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 14,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 1,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": 0,
+   "open_a": 1.95,
+   "open_draw": null,
+   "open_b": 1.87,
+   "cur_line": 0.25,
+   "cur_a": 1.88,
+   "cur_draw": null,
+   "cur_b": 1.96,
+   "points": -16,
+   "payout": 0.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 2.25,
+   "open_a": 1.93,
+   "open_draw": null,
+   "open_b": 1.87,
+   "cur_line": 2.5,
+   "cur_a": 1.87,
+   "cur_draw": null,
+   "cur_b": 1.95,
+   "points": -14,
+   "payout": 0.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 2.54,
+   "open_draw": 2.94,
+   "open_b": 2.45,
+   "cur_line": null,
+   "cur_a": 2.89,
+   "cur_draw": 3.16,
+   "cur_b": 2.18,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 12,
+   "euro_1": 1,
+   "euro_x": 7,
+   "euro_2": 4,
+   "euro_1_pct": 8,
+   "euro_x_pct": 58,
+   "euro_2_pct": 33,
+   "over25": 3,
+   "under25": 9,
+   "over25_pct": 25,
+   "under25_pct": 75,
+   "gg": 5,
+   "ng": 7,
+   "gg_pct": 42,
+   "ng_pct": 58,
+   "mg14_yes": 9,
+   "mg14_no": 3,
+   "mg14_yes_pct": 75,
+   "mg14_no_pct": 25,
+   "acx": "1- Gls HT"
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot a gara iniziata sul 0-0."
+ ]
+}

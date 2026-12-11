@@ -1,0 +1,93 @@
+{
+ "home_team": "Elche",
+ "away_team": "Sevilla",
+ "league": "Spanish La Liga",
+ "kickoff": "11-12 (in corso: 29', 0-0)",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": 29,
+ "score_home": 0,
+ "score_away": 0,
+ "corners_home": 0,
+ "corners_away": 1,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": 0.25,
+   "open_a": 1.94,
+   "open_draw": null,
+   "open_b": 1.96,
+   "cur_line": 0.5,
+   "cur_a": 1.93,
+   "cur_draw": null,
+   "cur_b": 2.01,
+   "points": -6,
+   "payout": 1.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 2.5,
+   "open_a": 2.08,
+   "open_draw": null,
+   "open_b": 1.8,
+   "cur_line": 2.5,
+   "cur_a": 1.97,
+   "cur_draw": null,
+   "cur_b": 1.95,
+   "points": -26,
+   "payout": 1.6,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 3.06,
+   "open_draw": 3.18,
+   "open_b": 2.17,
+   "cur_line": null,
+   "cur_a": 3.76,
+   "cur_draw": 3.46,
+   "cur_b": 2.01,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 23,
+   "euro_1": 7,
+   "euro_x": 5,
+   "euro_2": 11,
+   "euro_1_pct": 30,
+   "euro_x_pct": 22,
+   "euro_2_pct": 48,
+   "over25": 14,
+   "under25": 9,
+   "over25_pct": 61,
+   "under25_pct": 39,
+   "gg": 13,
+   "ng": 9,
+   "gg_pct": 57,
+   "ng_pct": 39,
+   "mg14_yes": 18,
+   "mg14_no": 5,
+   "mg14_yes_pct": 78,
+   "mg14_no_pct": 22,
+   "acx": null
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; screenshot a gara iniziata sul 0-0."
+ ]
+}
