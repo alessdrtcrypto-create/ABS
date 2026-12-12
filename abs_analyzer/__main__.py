@@ -36,6 +36,11 @@ def main(argv=None) -> int:
     sc.add_argument("--giorno", type=int, default=0, help="0 = oggi, 1 = domani, ...")
     sc.add_argument("--top", type=int, default=15)
     sc.add_argument("--quota-min", type=float, default=1.70, help="Soglia per le quote reali da segnalare")
+    cf = sub.add_parser("confronto", help="Scarica la pagina di confronto book di una partita e fa il pronostico a regole")
+    cf.add_argument("partita", help="Parte del nome di una squadra (cercata nella tabella Next Game)")
+    cf.add_argument("--giorno", type=int, default=0)
+    cf.add_argument("--salva", help="Salva il JSON dei dati in questo file")
+    cf.add_argument("--prima", help="JSON di un confronto precedente della stessa partita (analisi a due tempi)")
     r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
     rs = r.add_subparsers(dest="azione", required=True)
     ra = rs.add_parser("aggiungi")
@@ -98,6 +103,20 @@ def main(argv=None) -> int:
             for c in r["quote_reali_ok"][:2]:
                 print(f"    quota reale >= {args.quota_min}: {c['esito']} @{c['quota']} ({c['prob_pct']}%, equa {c['quota_fair']})")
         return 0
+
+    if args.cmd == "confronto":
+        from .scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
+        ids = match_ids(fetch_table("sbobet", args.giorno))
+        hit = [k for k in ids if args.partita.lower() in k.lower()]
+        if not hit:
+            print("Partita non trovata nella tabella Next Game")
+            return 1
+        data = parse_comparison(fetch_comparison(ids[hit[0]]))
+        out = Path(args.salva) if args.salva else Path(settings.history_dir if hasattr(settings, "history_dir") else ".") / "confronto_tmp.json"
+        out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{hit[0]}: {len(data['quotes'])} quote da {len({q['bookmaker'] for q in data['quotes']})} book, salvato in {out}")
+        argv2 = ["pronostico", str(out)] + (["--prima", args.prima] if args.prima else [])
+        return main(argv2)
 
     if args.cmd == "pronostico":
         snap = MatchSnapshot.model_validate_json(Path(args.json_file).read_text(encoding="utf-8"))

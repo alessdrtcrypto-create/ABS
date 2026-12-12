@@ -139,3 +139,108 @@ def upcoming(rows: dict[int, dict], now: datetime | None = None) -> list[dict]:
         if ko > now:
             out.append(r)
     return sorted(out, key=lambda r: r["datetime"])
+
+
+# ------------------------------------------------------------------ Pagina di confronto (oddsComp)
+def comparison_url(match_id: str) -> str:
+    return f"{DATA_HOST}/tables/v4/oddsComp/{match_id}.js"
+
+
+def fetch_comparison(match_id: str, timeout: int = 30) -> str:
+    import time
+    import urllib.request
+    url = f"{comparison_url(match_id)}?date={int(time.time() * 1000)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.asianbetsoccer.com/oddsComp.html"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", errors="ignore")
+
+
+def match_ids(js_table: str) -> dict[str, str]:
+    """{"Casa - Ospite": id della pagina di confronto} dalla tabella Next Game."""
+    out = {}
+    for a in _calls(js_table, "getDatanext1"):
+        d = dict(zip(NEXT1_ARGS, a))
+        if d.get("curl"):
+            out[f"{d['home']} - {d['away']}"] = d["curl"]
+    return out
+
+
+def _block(js: str, el: str) -> str:
+    m = re.search(r'\$\("#%s"\)\.html\("(.*?)"\);' % el, js, re.S)
+    return m.group(1) if m else ""
+
+
+def _cells(row_html: str) -> list[tuple[str, str]]:
+    out = []
+    for attr, c in re.findall(r"<td([^>]*)>(.*?)</td>", row_html, re.S):
+        cl = re.search(r"class='([^']*)'", attr)
+        out.append((cl.group(1) if cl else "", re.sub(r"<[^>]+>", "", c).strip()))
+    return out
+
+
+def _book_name(label: str) -> tuple[str, bool]:
+    if label.lower().startswith("avg"):
+        return "Avg", True
+    return label, False
+
+
+def parse_comparison(js: str, stats: str = "A") -> dict:
+    """Converte la pagina di confronto quote di una partita nel dizionario di MatchSnapshot (page_type comparatore)."""
+    h1 = _block(js, "tablematch1")
+    names = re.findall(r"class='name'[^>]*>([^<]*)<", h1)
+    league = re.search(r"<td colspan='9'>([^<]+)</td>", h1)
+    ko = re.search(r"id='timeval' value=([0-9TZ:\-]+)", h1)
+    books, eu = [], {}
+    for m in re.finditer(r"class='bnfsd'>([^<]+)</td>(.*?)</tr><tr class='bnfs'>(.*?)</tr>", h1, re.S):
+        bk, _ = _book_name(m.group(1).strip())
+        cur = [v for _, v in _cells(m.group(2)) if re.fullmatch(r"\d+\.\d+", v)]
+        op = [v for _, v in _cells(m.group(3)) if re.fullmatch(r"\d+\.\d+", v)]
+        books.append(m.group(1).strip())
+        if len(cur) == 3 and len(op) == 3:
+            eu[bk] = ([float(x) for x in cur], [float(x) for x in op])
+    rows = [r for r in re.findall(r"<tr[^>]*>(.*?)</tr>", _block(js, "tablematch2"), re.S)]
+    pairs = []
+    for i, r in enumerate(rows):
+        c = _cells(r)
+        if c and c[0][1] == "H" and i + 1 < len(rows):
+            pairs.append((c, _cells(rows[i + 1])))
+    quotes, trends = [], []
+    for label, (hc, ac) in zip(books, pairs):
+        bk, avg = _book_name(label)
+        hv = [v for _, v in hc]
+        av = [v for _, v in ac]
+        try:
+            s1c, s1o, o1c, o1o, tc, to = _f(hv[1]), _f(hv[2]), _f(hv[4]), _f(hv[5]), _f(hv[6]), _f(hv[7])
+            oc, oo, pto, ptuo = _f(hv[10]), _f(hv[11]), _f(hv[12]), _f(hv[13])
+            o2c, o2o, uc, uo, payo, payuo = _f(av[4]), _f(av[5]), _f(av[8]), _f(av[9]), _f(av[10]), _f(av[11])
+        except IndexError:
+            continue
+        if None not in (s1c, o1c, o2c):
+            quotes.append(dict(bookmaker=bk, market="AH", period="FT", open_line=s1o, open_a=o1o, open_draw=None, open_b=o2o,
+                               cur_line=s1c, cur_a=o1c, cur_draw=None, cur_b=o2c, points=pto, payout=payo, raw_text=None))
+        if None not in (tc, oc, uc):
+            quotes.append(dict(bookmaker=bk, market="OU", period="FT", open_line=to, open_a=oo, open_draw=None, open_b=uo,
+                               cur_line=tc, cur_a=oc, cur_draw=None, cur_b=uc, points=ptuo, payout=payuo, raw_text=None))
+        if bk in eu:
+            (c1, cx, c2), (p1, px, p2) = eu[bk]
+            quotes.append(dict(bookmaker=bk, market="1X2", period="FT", open_line=None, open_a=p1, open_draw=px, open_b=p2,
+                               cur_line=None, cur_a=c1, cur_draw=cx, cur_b=c2, points=None, payout=None, raw_text=None))
+        tot_cell = next((v for cl, v in hc if "t25" in cl or cl.startswith("t")), None)
+        tot = int(_f(tot_cell) or 0)
+        if tot > 0:
+            def grp(cls):
+                return [int(_f(v) or 0) for cl, v in hc if cl.split()[-2:] == [f"{stats}FT", cls]]
+            e, ou, gg, mg = grp("A1"), grp("B3"), grp("C1"), grp("mg14")
+            acx = hv[-1] if hv and not re.fullmatch(r"[\d.%-]*", hv[-1]) else None
+            if len(e) == 3 and len(ou) == 2 and len(gg) == 2 and len(mg) == 2:
+                trends.append(dict(bookmaker=bk, is_average=avg, tot=tot, euro_1=e[0], euro_x=e[1], euro_2=e[2],
+                                   euro_1_pct=_pct(e[0], tot), euro_x_pct=_pct(e[1], tot), euro_2_pct=_pct(e[2], tot),
+                                   over25=ou[0], under25=ou[1], over25_pct=_pct(ou[0], tot), under25_pct=_pct(ou[1], tot),
+                                   gg=gg[0], ng=gg[1], gg_pct=_pct(gg[0], tot), ng_pct=_pct(gg[1], tot),
+                                   mg14_yes=mg[0], mg14_no=mg[1], mg14_yes_pct=_pct(mg[0], tot), mg14_no_pct=_pct(mg[1], tot),
+                                   acx=acx or None))
+    return dict(home_team=names[0] if names else "?", away_team=names[1] if len(names) > 1 else "?",
+                league=league.group(1) if league else None, kickoff=ko.group(1) if ko else None, page_type="comparatore",
+                odds_format="decimal", live_minute=None, score_home=None, score_away=None, corners_home=None,
+                corners_away=None, quotes_are_live=False, quotes=quotes, trends=trends,
+                extraction_notes=["Pagina di confronto AsianBetSoccer letta in automatico; quote pre-partita. Crown = 188bet (clone)."])

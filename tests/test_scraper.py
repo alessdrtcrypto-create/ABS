@@ -23,3 +23,21 @@ def test_scan_esclude_partite_iniziate():
     assert scan(JS, now=datetime(2026, 12, 12, 15, tzinfo=timezone.utc)) == []
     r = scan(JS, now=datetime(2026, 12, 12, 13, tzinfo=timezone.utc))
     assert len(r) == 1 and r[0]["pronostico"]
+
+
+def test_parse_confronto():
+    from abs_analyzer.scraper import parse_comparison
+    js = ('$("#tablematch1").html("<tr><td colspan=\'9\'>Italy Serie A</td></tr><tr><td>H</td><td class=\'name\' colspan=\'2\'>Cagliari</td>'
+          '<td rowspan=\'2\' colspan=\'2\' id=\'timeval\' value=2026-12-12T14:00:00Z></td></tr><tr><td>A</td><td class=\'name\' colspan=\'2\'>Venezia</td></tr>'
+          '<tr class=\'bnfs\'><td colspan=\'3\' rowspan=\'2\' class=\'bnfsd\'>Sbobet</td><td class=\'dark\'>1</td><td>2.84</td><td class=\'dark\'>X</td><td>3.13</td><td class=\'dark\'>2</td><td>2.63</td></tr>'
+          '<tr class=\'bnfs\'><td>2.42</td><td>3.15</td><td>2.69</td></tr>");'
+          '$("#tablematch2").html("<tr><td>H</td><td class=\'SN\'>0</td><td>0</td><td></td><td>2.12</td><td>1.85</td><td>2.25</td><td>2.5</td><td>O</td><td></td><td>1.88</td><td>2.02</td><td>49</td><td>-32</td>'
+          '<td class=\'t25\'>10</td><td class=\'AFT A1\'>4</td><td class=\'AFT A1\'>3</td><td class=\'AFT A1\'>3</td><td class=\'AFT B3\'>4</td><td class=\'AFT B3\'>6</td>'
+          '<td class=\'AFT C1\'>5</td><td class=\'AFT C1\'>5</td><td class=\'AFT mg14\'>8</td><td class=\'AFT mg14\'>2</td><td>MG 1-3</td></tr>'
+          '<tr><td>A</td><td>0</td><td>0</td><td></td><td>1.83</td><td>2.05</td><td>U</td><td></td><td>2.04</td><td>1.86</td><td>1.0%</td><td>1.1%</td></tr>");')
+    d = parse_comparison(js)
+    snap = MatchSnapshot.model_validate(d)
+    assert snap.home_team == "Cagliari" and snap.page_type == "comparatore"
+    ou = next(q for q in snap.quotes if q.market == "OU")
+    assert (ou.open_line, ou.cur_line, ou.cur_a, ou.cur_b) == (2.5, 2.25, 1.88, 2.04)
+    assert snap.trends[0].tot == 10 and snap.trends[0].over25 == 4 and snap.trends[0].acx == "MG 1-3"
