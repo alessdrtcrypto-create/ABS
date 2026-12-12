@@ -39,6 +39,7 @@ def main(argv=None) -> int:
     cf = sub.add_parser("confronto", help="Scarica la pagina di confronto book di una partita e fa il pronostico a regole")
     cf.add_argument("partita", help="Parte del nome di una squadra (cercata nella tabella Next Game)")
     cf.add_argument("--giorno", type=int, default=0)
+    cf.add_argument("--id", help="Codice della pagina di confronto (serve quando la partita e' gia' iniziata e non e' piu' nella lista)")
     cf.add_argument("--salva", help="Salva il JSON dei dati in questo file")
     cf.add_argument("--prima", help="JSON di un confronto precedente della stessa partita (analisi a due tempi)")
     r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
@@ -106,15 +107,20 @@ def main(argv=None) -> int:
 
     if args.cmd == "confronto":
         from .scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
-        ids = match_ids(fetch_table("sbobet", args.giorno))
-        hit = [k for k in ids if args.partita.lower() in k.lower()]
-        if not hit:
-            print("Partita non trovata nella tabella Next Game")
-            return 1
-        data = parse_comparison(fetch_comparison(ids[hit[0]]))
+        if args.id:
+            mid, label = args.id, args.partita
+        else:
+            ids = match_ids(fetch_table("sbobet", args.giorno))
+            hit = [k for k in ids if args.partita.lower() in k.lower()]
+            if not hit:
+                print("Partita non trovata nella tabella Next Game (se e' gia' iniziata usa --id)")
+                return 1
+            mid, label = ids[hit[0]], hit[0]
+        data = parse_comparison(fetch_comparison(mid))
+        data["extraction_notes"].append(f"id confronto: {mid}")
         out = Path(args.salva) if args.salva else Path(settings.history_dir if hasattr(settings, "history_dir") else ".") / "confronto_tmp.json"
         out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"{hit[0]}: {len(data['quotes'])} quote da {len({q['bookmaker'] for q in data['quotes']})} book, salvato in {out}")
+        print(f"{label}: {len(data['quotes'])} quote da {len({q['bookmaker'] for q in data['quotes']})} book, salvato in {out}")
         argv2 = ["pronostico", str(out)] + (["--prima", args.prima] if args.prima else [])
         return main(argv2)
 

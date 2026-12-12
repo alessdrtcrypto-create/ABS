@@ -58,6 +58,10 @@ for r in cands:
                     book_in_ritardo=[(c["esito"], c["miglior_quota"], c["bookmaker"], c["ev_pct"]) for c in pr.get("book_in_ritardo", [])]))
     (ROOT / "data/auto").mkdir(parents=True, exist_ok=True)
     slug = "".join(ch for ch in key.lower().replace(" - ", "_").replace(" ", "") if ch.isalnum() or ch == "_")[:40]
+    ids_f = ROOT / "data/auto/ids.json"
+    idmap = json.loads(ids_f.read_text()) if ids_f.exists() else {}
+    idmap[slug] = cid
+    ids_f.write_text(json.dumps(idmap, indent=1))
     (ROOT / f"data/auto/{slug}_{now.strftime('%H%M')}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
 rank = {"alta": 0, "media": 1, "bassa": 2}
 out.sort(key=lambda x: (rank.get(x["fiducia"], 3), -abs(x["sg"]) - abs(x["sr"])))
