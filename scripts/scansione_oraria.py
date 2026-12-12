@@ -1,0 +1,67 @@
+"""Scansione periodica: legge la tabella Next Game (Sbobet), prende le partite migliori che iniziano tra 20 minuti
+e 4 ore, le verifica sulla pagina Odds comparison and stats (tutti i book) e segnala solo quelle nuove.
+Stato delle partite gia' segnalate in data/auto/segnalate.json."""
+import json, sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from abs_analyzer.config import Settings
+from abs_analyzer.engine import analyze
+from abs_analyzer.scanner import scan
+from abs_analyzer.schemas import MatchSnapshot
+from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
+
+now = datetime.now(timezone.utc)
+state_f = ROOT / "data/auto/segnalate.json"
+state = json.loads(state_f.read_text()) if state_f.exists() else {}
+js = fetch_table("sbobet", 0)
+ids = match_ids(js)
+cands = []
+for r in scan(js, now=now):
+    if "errore" in r:
+        continue
+    ko = datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00"))
+    if not (now + timedelta(minutes=20) <= ko <= now + timedelta(hours=4)):
+        continue
+    cands.append(r)
+cands = cands[:12]
+out = []
+for r in cands:
+    cid = ids.get(r["partita"])
+    if not cid:
+        continue
+    try:
+        data = parse_comparison(fetch_comparison(cid))
+        a = analyze(MatchSnapshot.model_validate(data), Settings())
+    except Exception as e:
+        print("errore confronto", r["partita"], e)
+        continue
+    pr = a["pronostico_regole"]
+    m = pr.get("pronostico_principale")
+    if not m:
+        continue
+    sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x)
+    key = r["partita"]
+    ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
+    out.append(dict(partita=key, campionato=r["campionato"], ora_ita=ko_it, esito=m["esito"], prob=m["prob_pct"],
+                    minima=m.get("quota_minima"), fiducia=m["fiducia"], stake=m["stake_unita"], segnali=sig,
+                    sg=pr["segnale_gol"], sr=pr["segnale_risultato"], nuova=key not in state,
+                    alternative=[(c["esito"], c["prob_pct"], c["quota_fair"]) for c in pr["alternative"][:2]],
+                    book_in_ritardo=[(c["esito"], c["miglior_quota"], c["bookmaker"], c["ev_pct"]) for c in pr.get("book_in_ritardo", [])]))
+    (ROOT / "data/auto").mkdir(parents=True, exist_ok=True)
+    slug = "".join(ch for ch in key.lower().replace(" - ", "_").replace(" ", "") if ch.isalnum() or ch == "_")[:40]
+    (ROOT / f"data/auto/{slug}_{now.strftime('%H%M')}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+rank = {"alta": 0, "media": 1, "bassa": 2}
+out.sort(key=lambda x: (rank.get(x["fiducia"], 3), -abs(x["sg"]) - abs(x["sr"])))
+print(f"Scansione {now:%H:%M} UTC: {len(cands)} partite verificate su tutti i book")
+for x in out:
+    tag = "NUOVA" if x["nuova"] else "gia' segnalata"
+    print(f"[{tag}] {x['ora_ita']} {x['campionato']} | {x['partita']} -> {x['esito']} {x['prob']}% min {x['minima']} fiducia {x['fiducia']} {x['stake']}u")
+    print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")
+    if x["alternative"]: print("    alternative:", x["alternative"])
+    if x["book_in_ritardo"]: print("    book in ritardo:", x["book_in_ritardo"])
+for x in out:
+    if x["fiducia"] in ("media", "alta"):
+        state.setdefault(x["partita"], now.isoformat())
+state_f.write_text(json.dumps(state, ensure_ascii=False, indent=1))
