@@ -244,3 +244,43 @@ def parse_comparison(js: str, stats: str = "A") -> dict:
                 odds_format="decimal", live_minute=None, score_home=None, score_away=None, corners_home=None,
                 corners_away=None, quotes_are_live=False, quotes=quotes, trends=trends,
                 extraction_notes=["Pagina di confronto AsianBetSoccer letta in automatico; quote pre-partita. Crown = 188bet (clone)."])
+
+
+# ------------------------------------------------------------------ Tabella Live (partite appena iniziate)
+LIVE1_ARGS = ["lcl", "pn", "lc", "fv", "acx", "curl", "league", "redh", "yelh", "home", "minute", "ggh_ft", "ggh_ht",
+              "gga_ht", "curr1", "currX", "curr2", "open1", "openX", "open2", "reda", "yela", "away", "gga_ft",
+              "cornh", "corna", "status"]
+
+
+def fetch_live(book: str = "sbobet", stats: str = "A", timeout: int = 30) -> str:
+    """Scarica la tabella Live: contiene il codice della pagina di confronto anche dopo il calcio d'inizio."""
+    import time
+    import urllib.request
+    url = f"{DATA_HOST}/tables/v4/{stats}/livegame/{BOOKS[book]}.js?date={int(time.time() * 1000)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.asianbetsoccer.com/livegame.html"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", errors="ignore")
+
+
+def live_matches(js_live: str) -> list[dict]:
+    """Partite in corso: [{partita, campionato, id, minuto}] (minuto None se non numerico, es. HT)."""
+    out = []
+    for a in _calls(js_live, "getDatalive1"):
+        d = dict(zip(LIVE1_ARGS, a))
+        if not d.get("curl"):
+            continue
+        mm = re.match(r"\s*(\d+)", str(d.get("minute", "")))
+        out.append({"partita": f"{d['home']} - {d['away']}", "campionato": d.get("league", ""), "id": d["curl"],
+                    "minuto": int(mm.group(1)) if mm else None})
+    return out
+
+
+def next_matches(js_table: str) -> list[dict]:
+    """Tutte le partite della tabella Next Game: [{partita, campionato, id, kickoff}]."""
+    out = []
+    for a in _calls(js_table, "getDatanext1"):
+        d = dict(zip(NEXT1_ARGS, a))
+        if d.get("curl"):
+            out.append({"partita": f"{d['home']} - {d['away']}", "campionato": d.get("league", ""), "id": d["curl"],
+                        "kickoff": str(d.get("datetime", ""))})
+    return out

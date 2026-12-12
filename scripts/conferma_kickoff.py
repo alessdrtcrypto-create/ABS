@@ -1,0 +1,68 @@
+"""Conferma al calcio d'inizio (senza stato): gira alle :00, :15, :30, :45.
+Trova le partite che iniziano in questo quarto d'ora (tabella Next Game + tabella Live per quelle appena partite),
+rilegge la pagina Odds comparison and stats (tutti i book, quote di apertura e di chiusura) e ripete il pronostico a regole.
+Stampa solo le partite con pronostico a fiducia media o alta (le altre sono contate in fondo).
+Uso: python scripts/conferma_kickoff.py [minuti_prima=10] [minuti_dopo=5]"""
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from abs_analyzer.config import Settings
+from abs_analyzer.engine import analyze
+from abs_analyzer.schemas import MatchSnapshot
+from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live_matches, next_matches, parse_comparison
+
+now = datetime.now(timezone.utc)
+PRIMA = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+DOPO = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+lo, hi = now - timedelta(minutes=PRIMA), now + timedelta(minutes=DOPO)
+
+cands: dict[str, dict] = {}
+days = {0} | ({1} if hi.date() != now.date() else set())
+for d in sorted(days):
+    try:
+        for m in next_matches(fetch_table("sbobet", d)):
+            try:
+                ko = datetime.fromisoformat(m["kickoff"].replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if lo <= ko <= hi:
+                cands.setdefault(m["id"], {**m, "fonte": "next"})
+    except Exception as e:
+        print("tabella Next Game non disponibile:", e)
+try:
+    for m in live_matches(fetch_live("sbobet")):
+        if m["minuto"] is not None and m["minuto"] <= PRIMA:
+            cands.setdefault(m["id"], {**m, "fonte": f"live {m['minuto']}'"})
+except Exception as e:
+    print("tabella Live non disponibile:", e)
+
+rank = {"alta": 0, "media": 1, "bassa": 2}
+out, scarse, errori = [], 0, 0
+for cid, m in cands.items():
+    try:
+        a = analyze(MatchSnapshot.model_validate(parse_comparison(fetch_comparison(cid))), Settings())
+    except Exception as e:
+        errori += 1
+        continue
+    pr = a["pronostico_regole"]
+    p = pr.get("pronostico_principale")
+    if not p or p.get("fiducia") not in ("media", "alta"):
+        scarse += 1
+        continue
+    sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x or "steam" in x.lower())
+    out.append(dict(m, esito=p["esito"], prob=p["prob_pct"], fair=p["quota_fair"], minima=p.get("quota_minima"),
+                    quota=p.get("miglior_quota"), fiducia=p["fiducia"], stake=p["stake_unita"], sg=pr["segnale_gol"],
+                    sr=pr["segnale_risultato"], segnali=sig,
+                    ritardo=[(c["esito"], c["miglior_quota"], c["bookmaker"], c["ev_pct"]) for c in pr.get("book_in_ritardo", [])][:2]))
+out.sort(key=lambda x: (rank[x["fiducia"]], -abs(x["sg"]) - abs(x["sr"])))
+ita = (now + timedelta(hours=1)).strftime("%H:%M")
+print(f"Conferma al via {ita} (ora italiana): {len(cands)} partite in partenza controllate su tutti i book, "
+      f"{len(out)} confermate (fiducia media/alta), {scarse} senza conferma, {errori} errori")
+for x in out:
+    print(f"[CONFERMATA] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} {x['prob']}% fair {x['fair']} "
+          f"min {x['minima']} miglior quota {x['quota']} | fiducia {x['fiducia']} {x['stake']}u")
+    print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")
+    if x["ritardo"]:
+        print("    book in ritardo:", x["ritardo"])
