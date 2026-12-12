@@ -675,9 +675,9 @@
   "prob_modello_pct": 74.5,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 (-0.26) e Nancy 5/5, ma prezzi in rientro su entrambe le linee; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] valore da verificare; steam under 5/5 (-0.26) e Nancy 5/5, ma prezzi in rientro su entrambe le linee; quota = minima indicata | Risultato: 1-1"
  },
  {
   "id": "75d3f1dc",
@@ -692,9 +692,9 @@
   "prob_modello_pct": 71.9,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] sostituisce Multigol 1-4 (Multigol escluso su richiesta); linee ferme, denaro under 5/5 solo di prezzo; valore da verificare; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] sostituisce Multigol 1-4 (Multigol escluso su richiesta); linee ferme, denaro under 5/5 solo di prezzo; valore da verificare; quota = minima indicata | Risultato: 3-2"
  },
  {
   "id": "b03ca6cc",
@@ -709,9 +709,9 @@
   "prob_modello_pct": 78.8,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] solo Sbobet; total 3.75->4.25 e AH -1.75->-2 (steam over+casa); valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] solo Sbobet; total 3.75->4.25 e AH -1.75->-2 (steam over+casa); valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata | Risultato: 4-0"
  },
  {
   "id": "bb2f9dc0",
@@ -726,9 +726,9 @@
   "prob_modello_pct": 71.3,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] solo Sbobet; denaro NAC (AZ 1.82->2.05) e over (1.96->1.87); trend over 85% su 13; valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] solo Sbobet; denaro NAC (AZ 1.82->2.05) e over (1.96->1.87); trend over 85% su 13; valore da verificare; quote pre-match, screenshot al 4' 0-0; quota = minima indicata | Risultato: 1-2 (fonti senza data esplicita)"
  },
  {
   "id": "29bf723c",
@@ -743,9 +743,9 @@
   "prob_modello_pct": 74.3,
   "quota_chiusura": null,
   "fiducia": "bassa",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] solo Sbobet; over 1.99->2.08 su linea 2.5 ferma, pressione under non esaurita; trend 556 concordi; valore da verificare; quote pre-match, screenshot al 14' 0-0; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] solo Sbobet; over 1.99->2.08 su linea 2.5 ferma, pressione under non esaurita; trend 556 concordi; valore da verificare; quote pre-match, screenshot al 14' 0-0; quota = minima indicata | Risultato: 1-1"
  },
  {
   "id": "13e91c75",
