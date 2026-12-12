@@ -763,5 +763,22 @@
   "risultato": "vinta",
   "simulata": true,
   "note": "[REGOLE=MANUALE] analisi a due tempi: stake ridotto da 1u a 0.5u (fiducia da media a bassa) perche' l'ultima finestra e' ferma e il prezzo Gamba rientra; doppio steam iniziale 6/6 (under + Verdy); valore da verificare; quota = minima indicata | Risultato: 1-0"
+ },
+ {
+  "id": "16864372",
+  "data": "2026-12-12",
+  "partita": "Persika Karanganyar - Persiba Bantul",
+  "campionato": "Indonesia Liga 4",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 2.5 (live dal 42' sullo 0-0)",
+  "bookmaker": null,
+  "quota": 1.38,
+  "stake": 0.5,
+  "prob_modello_pct": 76.6,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[MANUALE][LIVE] gol attesi pre-match 1.94-1.01 riportati al 42' (restano 1.09-0.57); denaro under pre-match (3->2.75 su Bet365/18bet); quota = minima indicata"
  }
 ]
