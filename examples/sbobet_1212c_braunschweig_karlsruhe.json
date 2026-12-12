@@ -1,0 +1,68 @@
+{
+ "home_team": "Eintracht Braunschweig",
+ "away_team": "Karlsruher SC",
+ "league": "German Bundesliga 2",
+ "kickoff": "12-12 13:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.5,
+   "open_a": 2.03,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": -0.5,
+   "cur_a": 2.03,
+   "cur_draw": null,
+   "cur_b": 1.87,
+   "points": -2,
+   "payout": 0.6,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3,
+   "open_a": 2.01,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": 3,
+   "cur_a": 2.07,
+   "cur_draw": null,
+   "cur_b": 1.81,
+   "points": 10,
+   "payout": 0.2,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 2.03,
+   "open_draw": 3.33,
+   "open_b": 3.05,
+   "cur_line": null,
+   "cur_a": 2.02,
+   "cur_draw": 3.55,
+   "cur_b": 3.29,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}

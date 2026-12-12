@@ -1,0 +1,68 @@
+{
+ "home_team": "De Red FC",
+ "away_team": "Deltras Sidoarjo",
+ "league": "Indonesia Liga 2",
+ "kickoff": "12-12 13:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.25,
+   "open_a": 1.79,
+   "open_draw": null,
+   "open_b": 1.89,
+   "cur_line": -0.25,
+   "cur_a": 1.89,
+   "cur_draw": null,
+   "cur_b": 1.87,
+   "points": 12,
+   "payout": 2.4,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 2.75,
+   "open_a": 1.76,
+   "open_draw": null,
+   "open_b": 1.92,
+   "cur_line": 2.75,
+   "cur_a": 1.84,
+   "cur_draw": null,
+   "cur_b": 1.92,
+   "points": 8,
+   "payout": 2.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.98,
+   "open_draw": 3.18,
+   "open_b": 2.83,
+   "cur_line": null,
+   "cur_a": 2.07,
+   "cur_draw": 3.2,
+   "cur_b": 2.8,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}

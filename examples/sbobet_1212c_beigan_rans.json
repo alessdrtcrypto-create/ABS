@@ -1,0 +1,93 @@
+{
+ "home_team": "Beigan Baru Tornado",
+ "away_team": "Rans Nusantara FC",
+ "league": "Indonesia Liga 2",
+ "kickoff": "12-12 13:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -1.25,
+   "open_a": 1.88,
+   "open_draw": null,
+   "open_b": 1.8,
+   "cur_line": -1.25,
+   "cur_a": 1.96,
+   "cur_draw": null,
+   "cur_b": 1.8,
+   "points": 8,
+   "payout": 2.2,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 3,
+   "open_a": 1.8,
+   "open_draw": null,
+   "open_b": 1.88,
+   "cur_line": 3,
+   "cur_a": 2.02,
+   "cur_draw": null,
+   "cur_b": 1.74,
+   "points": 36,
+   "payout": 1.8,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.36,
+   "open_draw": 4.01,
+   "open_b": 5.2,
+   "cur_line": null,
+   "cur_a": 1.38,
+   "cur_draw": 4.0,
+   "cur_b": 5.5,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 4,
+   "euro_1": 4,
+   "euro_x": 0,
+   "euro_2": 0,
+   "euro_1_pct": 100,
+   "euro_x_pct": 0,
+   "euro_2_pct": 0,
+   "over25": 2,
+   "under25": 2,
+   "over25_pct": 50,
+   "under25_pct": 50,
+   "gg": 2,
+   "ng": 2,
+   "gg_pct": 50,
+   "ng_pct": 50,
+   "mg14_yes": 3,
+   "mg14_no": 1,
+   "mg14_yes_pct": 75,
+   "mg14_no_pct": 25,
+   "acx": null
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}

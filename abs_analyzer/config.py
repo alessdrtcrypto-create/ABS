@@ -65,7 +65,7 @@ def classify_bookmaker(name: str) -> str:
 # notizie locali, quindi pesa meno. Valori indicativi (1 = mercato molto liquido).
 _TOP = ("england premier league", "english premier league", "la liga", "laliga", "spanish la liga", "serie a", "italy serie a", "bundesliga", "ligue 1",
         "champions league", "europa league", "eredivisie", "primeira liga", "england premier")
-_MID = ("championship", "serie b", "segunda", "2. bundesliga", "ligue 2", "super lig", "superliga", "brasileir",
+_MID = ("championship", "serie b", "segunda", "2. bundesliga", "bundesliga 2", "ligue 2", "super lig", "superliga", "brasileir",
         "brazil serie a", "primera a", "primera division", "league one", "jupiler", "pro league", "ekstraklasa",
         "allsvenskan", "eliteserien", "mls", "afc", "caf", "concacaf", "liga mx", "j1", "k league", "israel premier", "croatia 1", "hnl",
         "scottish premiership", "austria bundesliga", "swiss super")
