@@ -30,6 +30,12 @@ def main(argv=None) -> int:
     pk.add_argument("json_file")
     pk.add_argument("--prima", help="JSON dello screenshot precedente della stessa partita (analisi a due tempi)")
 
+    sc = sub.add_parser("scansiona", help="Scansione automatica della tabella Next Game di AsianBetSoccer")
+    sc.add_argument("--file", help="File .js della tabella gia' scaricato (altrimenti lo scarica)")
+    sc.add_argument("--book", default="sbobet", help="sbobet, 188bet, bet365, crown, 12bet, 18bet, avgodds")
+    sc.add_argument("--giorno", type=int, default=0, help="0 = oggi, 1 = domani, ...")
+    sc.add_argument("--top", type=int, default=15)
+    sc.add_argument("--quota-min", type=float, default=1.70, help="Soglia per le quote reali da segnalare")
     r = sub.add_parser("registro", help="Registro giocate: aggiungi, chiudi, riepilogo")
     rs = r.add_subparsers(dest="azione", required=True)
     ra = rs.add_parser("aggiungi")
@@ -77,6 +83,20 @@ def main(argv=None) -> int:
             s = summary(bets)
             s.pop("andamento")
             print(json.dumps(s, ensure_ascii=False, indent=1))
+        return 0
+
+    if args.cmd == "scansiona":
+        from .scanner import scan
+        from .scraper import fetch_table
+        js = Path(args.file).read_text(encoding="utf-8", errors="ignore") if args.file else fetch_table(args.book, args.giorno)
+        res = [r for r in scan(js, args.book, min_odds=args.quota_min, settings=settings) if "errore" not in r]
+        print(f"{len(res)} partite non ancora iniziate analizzate. Migliori {args.top}:")
+        for i, r in enumerate(res[:args.top], 1):
+            print(f"{i:2}. [{r['kickoff_utc'][11:16]} UTC] {r['campionato']} | {r['partita']}")
+            print(f"    {r['pronostico']} {r['prob_pct']}% (equa {r['quota_fair']}, minima {r['quota_minima']}) fiducia {r['fiducia']}"
+                  f" | segnale gol {r['segnale_gol']:+.2f}, risultato {r['segnale_risultato']:+.2f} | punteggio {r['punteggio']}")
+            for c in r["quote_reali_ok"][:2]:
+                print(f"    quota reale >= {args.quota_min}: {c['esito']} @{c['quota']} ({c['prob_pct']}%, equa {c['quota_fair']})")
         return 0
 
     if args.cmd == "pronostico":

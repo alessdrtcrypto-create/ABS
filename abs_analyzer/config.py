@@ -65,7 +65,7 @@ def classify_bookmaker(name: str) -> str:
 # notizie locali, quindi pesa meno. Valori indicativi (1 = mercato molto liquido).
 _TOP = ("england premier league", "english premier league", "la liga", "laliga", "spanish la liga", "serie a", "italy serie a", "bundesliga", "ligue 1",
         "champions league", "europa league", "eredivisie", "primeira liga", "england premier")
-_MID = ("championship", "serie b", "segunda", "2. bundesliga", "bundesliga 2", "ligue 2", "super lig", "superliga", "brasileir",
+_MID = ("championship", "serie b", "segunda", "2. bundesliga", "bundesliga 2", "liga portugal", "league 1", "ligue 2", "super lig", "superliga", "brasileir",
         "brazil serie a", "primera a", "primera division", "league one", "jupiler", "pro league", "ekstraklasa",
         "allsvenskan", "eliteserien", "mls", "afc", "caf", "concacaf", "liga mx", "j1", "k league", "israel premier", "croatia 1", "hnl",
         "scottish premiership", "austria bundesliga", "swiss super")
@@ -74,11 +74,11 @@ _MID = ("championship", "serie b", "segunda", "2. bundesliga", "bundesliga 2", "
 def league_liquidity(league: str | None) -> tuple[float, str]:
     n = (league or "").lower()
     minor_kw = ("u19", "u20", "u21", "u23", "women", "(w)", "tercera", "serie c", "erste", "2. liga", "division 2", "ligue 3", "france national", "ii liga", "ligue 2 alg",
-                "algerian", "jamaica", "cfu", "regional", "bizkaia", "reserves", "youth")
+                "algerian", "jamaica", "rfef", "northern ireland", "cfu", "regional", "bizkaia", "reserves", "youth")
     if any(k in n for k in minor_kw):
         return 0.6, "bassa (campionato minore: i movimenti possono nascere da poche puntate o notizie locali)"
     if any(k in n for k in _TOP) and not any(k in n for k in ("serie b", "2.", "segunda", "afc", "caf", "concacaf", " 2")):
         return 1.0, "alta"
-    if any(k in n for k in _MID):
+    if any(k in n for k in _MID) and "scottish championship" not in n:
         return 0.85, "media"
     return 0.7, "medio-bassa"
