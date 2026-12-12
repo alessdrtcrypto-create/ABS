@@ -746,5 +746,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[REGOLE=MANUALE] solo Sbobet; over 1.99->2.08 su linea 2.5 ferma, pressione under non esaurita; trend 556 concordi; valore da verificare; quote pre-match, screenshot al 14' 0-0; quota = minima indicata"
+ },
+ {
+  "id": "13e91c75",
+  "data": "2026-12-12",
+  "partita": "Gamba Osaka - Tokyo Verdy",
+  "campionato": "Japan J1 League",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.33,
+  "stake": 1.0,
+  "prob_modello_pct": 79.2,
+  "quota_chiusura": null,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] doppio steam 6/6: total 2.5->2.25 con over in aumento, AH -0.75->-0.5 (Verdy); pressione under non esaurita; valore da verificare; quota = minima indicata"
  }
 ]
