@@ -1,0 +1,93 @@
+{
+ "home_team": "AFC Metalul Buzau",
+ "away_team": "Scolar Resita",
+ "league": "Romania Liga 2",
+ "kickoff": "12-12 11:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.5,
+   "open_a": 1.96,
+   "open_draw": null,
+   "open_b": 1.78,
+   "cur_line": -0.5,
+   "cur_a": 2.06,
+   "cur_draw": null,
+   "cur_b": 1.78,
+   "points": 10,
+   "payout": 2.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 2.25,
+   "open_a": 1.89,
+   "open_draw": null,
+   "open_b": 1.85,
+   "cur_line": 2.25,
+   "cur_a": 1.97,
+   "cur_draw": null,
+   "cur_b": 1.85,
+   "points": 8,
+   "payout": 2.1,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.96,
+   "open_draw": 2.88,
+   "open_b": 3.19,
+   "cur_line": null,
+   "cur_a": 2.06,
+   "cur_draw": 3.01,
+   "cur_b": 3.29,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 1,
+   "euro_1": 1,
+   "euro_x": 0,
+   "euro_2": 0,
+   "euro_1_pct": 100,
+   "euro_x_pct": 0,
+   "euro_2_pct": 0,
+   "over25": 1,
+   "under25": 0,
+   "over25_pct": 100,
+   "under25_pct": 0,
+   "gg": 0,
+   "ng": 0,
+   "gg_pct": 0,
+   "ng_pct": 0,
+   "mg14_yes": 1,
+   "mg14_no": 0,
+   "mg14_yes_pct": 100,
+   "mg14_no_pct": 0,
+   "acx": null
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}

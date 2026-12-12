@@ -780,5 +780,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[MANUALE][LIVE] gol attesi pre-match 1.94-1.01 riportati al 42' (restano 1.09-0.57); denaro under pre-match (3->2.75 su Bet365/18bet); quota = minima indicata"
+ },
+ {
+  "id": "6d8736e6",
+  "data": "2026-12-12",
+  "partita": "AFC Metalul Buzau - Scolar Resita",
+  "campionato": "Romania Liga 2",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3.5",
+  "bookmaker": null,
+  "quota": 1.35,
+  "stake": 0.5,
+  "prob_modello_pct": 77.8,
+  "quota_chiusura": null,
+  "fiducia": "bassa",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[REGOLE=MANUALE] solo Sbobet; over 1.89->1.97 su 2.25 ferma, pressione under residua; valore da verificare; quota = minima indicata"
  }
 ]

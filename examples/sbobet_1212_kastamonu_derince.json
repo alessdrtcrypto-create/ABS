@@ -1,0 +1,52 @@
+{
+ "home_team": "Kastamonuspor",
+ "away_team": "Belediye Derincespor",
+ "league": "Turkey Lig2",
+ "kickoff": "12-12 11:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": 3,
+   "open_a": 1.9,
+   "open_draw": null,
+   "open_b": 1.9,
+   "cur_line": 3,
+   "cur_a": 1.9,
+   "cur_draw": null,
+   "cur_b": 1.9,
+   "points": 0,
+   "payout": 0.0,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 4,
+   "open_a": 1.8,
+   "open_draw": null,
+   "open_b": 2.0,
+   "cur_line": 4.25,
+   "cur_a": 2.0,
+   "cur_draw": null,
+   "cur_b": 1.8,
+   "points": 40,
+   "payout": 0.0,
+   "raw_text": null
+  }
+ ],
+ "trends": [],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}

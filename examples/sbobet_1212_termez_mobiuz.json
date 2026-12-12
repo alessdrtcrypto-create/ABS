@@ -1,0 +1,93 @@
+{
+ "home_team": "Termez Surkhon",
+ "away_team": "Olympic MobiUZ",
+ "league": "Uzbekistan Super League",
+ "kickoff": "12-12 11:00",
+ "page_type": "book_singolo",
+ "odds_format": "decimal",
+ "live_minute": null,
+ "score_home": null,
+ "score_away": null,
+ "corners_home": null,
+ "corners_away": null,
+ "quotes_are_live": false,
+ "quotes": [
+  {
+   "bookmaker": "Sbobet",
+   "market": "AH",
+   "period": "FT",
+   "open_line": -0.5,
+   "open_a": 1.9,
+   "open_draw": null,
+   "open_b": 1.92,
+   "cur_line": -0.5,
+   "cur_a": 1.96,
+   "cur_draw": null,
+   "cur_b": 1.88,
+   "points": 10,
+   "payout": 0.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "OU",
+   "period": "FT",
+   "open_line": 2.5,
+   "open_a": 1.9,
+   "open_draw": null,
+   "open_b": 1.9,
+   "cur_line": 2.5,
+   "cur_a": 1.92,
+   "cur_draw": null,
+   "cur_b": 1.9,
+   "points": 2,
+   "payout": 0.5,
+   "raw_text": null
+  },
+  {
+   "bookmaker": "Sbobet",
+   "market": "1X2",
+   "period": "FT",
+   "open_line": null,
+   "open_a": 1.9,
+   "open_draw": 3.12,
+   "open_b": 3.41,
+   "cur_line": null,
+   "cur_a": 1.96,
+   "cur_draw": 3.17,
+   "cur_b": 3.39,
+   "points": null,
+   "payout": null,
+   "raw_text": null
+  }
+ ],
+ "trends": [
+  {
+   "bookmaker": "Sbobet",
+   "is_average": false,
+   "tot": 4,
+   "euro_1": 3,
+   "euro_x": 1,
+   "euro_2": 0,
+   "euro_1_pct": 75,
+   "euro_x_pct": 25,
+   "euro_2_pct": 0,
+   "over25": 2,
+   "under25": 2,
+   "over25_pct": 50,
+   "under25_pct": 50,
+   "gg": 3,
+   "ng": 1,
+   "gg_pct": 75,
+   "ng_pct": 25,
+   "mg14_yes": 3,
+   "mg14_no": 1,
+   "mg14_yes_pct": 75,
+   "mg14_no_pct": 25,
+   "acx": null
+  }
+ ],
+ "extraction_notes": [
+  "Pagina singolo book Sbobet; quote pre-partita; pre-partita."
+ ]
+}
