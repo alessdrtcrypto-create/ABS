@@ -16,16 +16,22 @@ now = datetime.now(timezone.utc)
 WINDOW_MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 state_f = ROOT / "data/auto/segnalate.json"
 state = json.loads(state_f.read_text()) if state_f.exists() else {}
-js = fetch_table("sbobet", 0)
-ids = match_ids(js)
-cands = []
-for r in scan(js, now=now):
-    if "errore" in r:
-        continue
-    ko = datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00"))
-    if not (now < ko <= now + timedelta(minutes=WINDOW_MIN)):
-        continue
-    cands.append(r)
+tables = [fetch_table("sbobet", 0)]
+if (now + timedelta(minutes=WINDOW_MIN)).date() != now.date():  # la finestra supera la mezzanotte (UTC)
+    try:
+        tables.append(fetch_table("sbobet", 1))
+    except Exception as e:
+        print("tabella del giorno dopo non disponibile:", e)
+ids, cands = {}, []
+for js in tables:
+    ids.update(match_ids(js))
+    for r in scan(js, now=now):
+        if "errore" in r:
+            continue
+        ko = datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00"))
+        if now < ko <= now + timedelta(minutes=WINDOW_MIN):
+            cands.append(r)
+cands.sort(key=lambda r: -r.get("punteggio", 0))
 cands = cands[:int(sys.argv[2]) if len(sys.argv) > 2 else 25]
 out = []
 for r in cands:
