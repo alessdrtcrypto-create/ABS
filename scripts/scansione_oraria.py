@@ -1,5 +1,5 @@
-"""Scansione periodica: legge la tabella Next Game (Sbobet), prende le partite migliori che iniziano tra 20 minuti
-e 4 ore, le verifica sulla pagina Odds comparison and stats (tutti i book) e segnala solo quelle nuove.
+"""Scansione periodica (ogni ora alle :50): legge la tabella Next Game (Sbobet), prende TUTTE le partite che iniziano
+entro i prossimi 60 minuti (fino alle :50 dell'ora successiva), le verifica sulla pagina Odds comparison and stats (tutti i book) e segnala solo quelle nuove.
 Stato delle partite gia' segnalate in data/auto/segnalate.json."""
 import json, sys
 from datetime import datetime, timedelta, timezone
@@ -13,6 +13,7 @@ from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
 
 now = datetime.now(timezone.utc)
+WINDOW_MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 state_f = ROOT / "data/auto/segnalate.json"
 state = json.loads(state_f.read_text()) if state_f.exists() else {}
 js = fetch_table("sbobet", 0)
@@ -22,10 +23,10 @@ for r in scan(js, now=now):
     if "errore" in r:
         continue
     ko = datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00"))
-    if not (now + timedelta(minutes=20) <= ko <= now + timedelta(hours=4)):
+    if not (now < ko <= now + timedelta(minutes=WINDOW_MIN)):
         continue
     cands.append(r)
-cands = cands[:12]
+cands = cands[:int(sys.argv[2]) if len(sys.argv) > 2 else 25]
 out = []
 for r in cands:
     cid = ids.get(r["partita"])
