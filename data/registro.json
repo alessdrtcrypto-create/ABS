@@ -756,12 +756,12 @@
   "esito_giocato": "Under 3.5",
   "bookmaker": null,
   "quota": 1.33,
-  "stake": 1.0,
-  "prob_modello_pct": 79.2,
+  "stake": 0.5,
+  "prob_modello_pct": 78.9,
   "quota_chiusura": null,
-  "fiducia": "media",
+  "fiducia": "bassa",
   "risultato": "in attesa",
   "simulata": true,
-  "note": "[REGOLE=MANUALE] doppio steam 6/6: total 2.5->2.25 con over in aumento, AH -0.75->-0.5 (Verdy); pressione under non esaurita; valore da verificare; quota = minima indicata"
+  "note": "[REGOLE=MANUALE] analisi a due tempi: stake ridotto da 1u a 0.5u (fiducia da media a bassa) perche' l'ultima finestra e' ferma e il prezzo Gamba rientra; doppio steam iniziale 6/6 (under + Verdy); valore da verificare; quota = minima indicata"
  }
 ]
