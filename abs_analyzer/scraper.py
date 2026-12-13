@@ -16,14 +16,35 @@ from datetime import datetime, timezone
 
 DATA_HOST = "https://botbot3.space"
 BOOKS = {
-    "188bet": "7820b01e84744f28cdbe433d7efd67667e87fbae",
-    "bet365": "09a376cc9eb1ee9ad991db33fa0e675389783ae0",
-    "sbobet": "03c16a8f4674c8bd742f75943fae240843586d7b",
-    "crown": "ef85a7d0d1430687f43cee7a81776fd70f5b85e8",
-    "12bet": "aa7b3bdb87e3cef477c113d5332dd673fde738bb",
-    "18bet": "aa5958aaee635b4857f386a9bd8f4b1c3ba16946",
-    "avgodds": "c606fa899acae8dbf210cc07446fe5174cd94fc4",
+    "188bet": "5910238007a2615a09fbe595ce0496e6955a53ac",
+    "bet365": "86f9caa237d01733aa21fcc56cbe72bc3e80e15f",
+    "sbobet": "ba88b5a236cc5b533026b4dc0cf9183af304dbf2",
+    "crown": "05f5092cb16f3297f95a2eb4589adf772c2d6541",
+    "12bet": "bacd877e544d683aaeeb560e99c68020b47a0a1e",
+    "18bet": "9e8796fb4378316489390fed6da5f6e33084e5c4",
+    "avgodds": "9369a4eed5ae67b353e901cdebdea75e30927a00",
 }
+_BOOK_MENU = {"188bet": "188bet", "bet365": "bet365", "sbobet": "sbobet", "crown": "crown", "12bet": "12bet",
+              "18bet": "18bet", "avgodds": "avgodds"}
+_hash_cache: dict[str, str] = {}
+
+
+def book_hash(book: str) -> str:
+    """Codice attuale del book. Il sito cambia periodicamente questi codici: li rilegge dal menu dei book
+    della pagina nextgame.html (una volta per processo); se non ci riesce usa quelli memorizzati in BOOKS."""
+    if not _hash_cache:
+        try:
+            import urllib.request
+            req = urllib.request.Request("https://www.asianbetsoccer.com/nextgame.html", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                html = r.read().decode("utf-8", errors="ignore")
+            for h, name in re.findall(r"<option[^>]*value=['\"]([0-9a-f]{40})['\"][^>]*>\s*([^<\s]+)", html):
+                _hash_cache[name.strip().lower()] = h
+        except Exception:
+            pass
+    return _hash_cache.get(_BOOK_MENU.get(book, book), BOOKS[book])
+
+
 BOOK_LABEL = {"188bet": "188bet", "bet365": "Bet365", "sbobet": "Sbobet", "crown": "Crown", "12bet": "12bet",
               "18bet": "18bet", "avgodds": "Avg"}
 
@@ -41,7 +62,7 @@ DATA2NONE_ARGS = ("lcl, pn, lc, fv, acx, curl, s1d, s1c, s1o, o1v, o1cd, o1c, o1
 
 
 def table_url(book: str = "sbobet", day: int = 0, stats: str = "A") -> str:
-    return f"{DATA_HOST}/tables/v4/{stats}/tablenext/day{day}/{BOOKS[book]}.js"
+    return f"{DATA_HOST}/tables/v4/{stats}/tablenext/day{day}/{book_hash(book)}.js"
 
 
 def fetch_table(book: str = "sbobet", day: int = 0, stats: str = "A", timeout: int = 30) -> str:
@@ -256,7 +277,7 @@ def fetch_live(book: str = "sbobet", stats: str = "A", timeout: int = 30) -> str
     """Scarica la tabella Live: contiene il codice della pagina di confronto anche dopo il calcio d'inizio."""
     import time
     import urllib.request
-    url = f"{DATA_HOST}/tables/v4/{stats}/livegame/{BOOKS[book]}.js?date={int(time.time() * 1000)}"
+    url = f"{DATA_HOST}/tables/v4/{stats}/livegame/{book_hash(book)}.js?date={int(time.time() * 1000)}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.asianbetsoccer.com/livegame.html"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", errors="ignore")
