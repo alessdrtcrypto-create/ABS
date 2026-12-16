@@ -16,6 +16,7 @@ from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live
 now = datetime.now(timezone.utc)
 PRIMA = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 DOPO = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+QUOTA_MIN = float(sys.argv[3]) if len(sys.argv) > 3 else 1.40  # soglia quota: sotto non si conferma
 lo, hi = now - timedelta(minutes=PRIMA), now + timedelta(minutes=DOPO)
 
 cands: dict[str, dict] = {}
@@ -39,7 +40,7 @@ except Exception as e:
     print("tabella Live non disponibile:", e)
 
 rank = {"alta": 0, "media": 1, "bassa": 2}
-out, scarse, errori = [], 0, 0
+out, scarse, errori, bassa_quota = [], 0, 0, []
 for cid, m in cands.items():
     try:
         a = analyze(MatchSnapshot.model_validate(parse_comparison(fetch_comparison(cid))), Settings())
@@ -51,6 +52,10 @@ for cid, m in cands.items():
     if not p or p.get("fiducia") not in ("media", "alta"):
         scarse += 1
         continue
+    q_eff = p.get("miglior_quota") or p.get("quota_minima") or 0
+    if q_eff < QUOTA_MIN:
+        bassa_quota.append(f"{m['partita']} {p['esito']} @{q_eff}")
+        continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x or "steam" in x.lower())
     out.append(dict(m, esito=p["esito"], prob=p["prob_pct"], fair=p["quota_fair"], minima=p.get("quota_minima"),
                     quota=p.get("miglior_quota"), fiducia=p["fiducia"], stake=p["stake_unita"], sg=pr["segnale_gol"],
@@ -59,7 +64,10 @@ for cid, m in cands.items():
 out.sort(key=lambda x: (rank[x["fiducia"]], -abs(x["sg"]) - abs(x["sr"])))
 ita = (now + timedelta(hours=1)).strftime("%H:%M")
 print(f"Conferma al via {ita} (ora italiana): {len(cands)} partite in partenza controllate su tutti i book, "
-      f"{len(out)} confermate (fiducia media/alta), {scarse} senza conferma, {errori} errori")
+      f"{len(out)} confermate (fiducia media/alta, quota >= {QUOTA_MIN}), {scarse} senza conferma, "
+      f"{len(bassa_quota)} scartate per quota bassa, {errori} errori")
+if bassa_quota:
+    print("    scartate per quota sotto", QUOTA_MIN, ":", "; ".join(bassa_quota))
 for x in out:
     print(f"[CONFERMATA] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} {x['prob']}% fair {x['fair']} "
           f"min {x['minima']} miglior quota {x['quota']} | fiducia {x['fiducia']} {x['stake']}u")

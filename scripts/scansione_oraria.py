@@ -14,6 +14,7 @@ from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse
 
 now = datetime.now(timezone.utc)
 WINDOW_MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 60
+QUOTA_MIN = float(sys.argv[3]) if len(sys.argv) > 3 else 1.40  # soglia quota: sotto non si segnala
 state_f = ROOT / "data/auto/segnalate.json"
 state = json.loads(state_f.read_text()) if state_f.exists() else {}
 tables = [fetch_table("sbobet", 0)]
@@ -47,6 +48,10 @@ for r in cands:
     pr = a["pronostico_regole"]
     m = pr.get("pronostico_principale")
     if not m:
+        continue
+    q_eff = m.get("miglior_quota") or m.get("quota_minima") or 0
+    if q_eff < QUOTA_MIN:
+        print(f"scartata per quota bassa: {r['partita']} {m['esito']} @{q_eff}")
         continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x)
     key = r["partita"]
