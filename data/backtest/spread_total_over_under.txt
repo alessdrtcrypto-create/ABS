@@ -1,0 +1,77 @@
+Periodo 2026-08-01 - 2026-09-30
+TEST 1 - Over/Under sulla linea principale, per fascia di spread e di total
+  TUTTE                              n=14208  equa: Over  +0.0% Under  -0.1% | miglior quota: Over  -2.6% (t -3.4)  Under  -2.9% (t -3.8)
+
+  fav equilibrata (<0.25)            n=4187   equa: Over  -0.0% Under  +0.1% | miglior quota: Over  -2.7% (t -1.9)  Under  -2.7% (t -2.0)
+  fav forte (>=1.25)                 n=2035   equa: Over  -0.6% Under  +0.6% | miglior quota: Over  -3.1% (t -1.6)  Under  -2.3% (t -1.1)
+  fav leggero (0.25-0.75)            n=5254   equa: Over  +0.5% Under  -0.5% | miglior quota: Over  -2.2% (t -1.8)  Under  -3.4% (t -2.7)
+  fav netto (0.75-1.25)              n=2732   equa: Over  -0.3% Under  -0.1% | miglior quota: Over  -2.8% (t -1.7)  Under  -2.8% (t -1.6)
+
+  gol alta (>=3)                     n=4610   equa: Over  -2.0% Under  +1.9% | miglior quota: Over  -4.4% (t -3.3)  Under  -0.9% (t -0.7)
+  gol bassa (<=2.25)                 n=4027   equa: Over  +3.6% Under  -3.6% | miglior quota: Over  +0.9% (t +0.7)  Under  -6.2% (t -4.5)
+  gol media (2.5-2.75)               n=5571   equa: Over  -0.9% Under  +0.8% | miglior quota: Over  -3.6% (t -2.9)  Under  -2.2% (t -1.8)
+
+  S/T 0.15-0.35                      n=4968   equa: Over  -0.0% Under  -0.1% | miglior quota: Over  -2.6% (t -2.1)  Under  -2.9% (t -2.3)
+  S/T <0.15                          n=5922   equa: Over  -0.2% Under  +0.1% | miglior quota: Over  -2.8% (t -2.4)  Under  -2.7% (t -2.3)
+  S/T >=0.35                         n=3318   equa: Over  +0.4% Under  -0.5% | miglior quota: Over  -2.2% (t -1.4)  Under  -3.3% (t -2.1)
+
+  equili x alta                      n=748    equa: Over  -6.9% Under  +6.6% | miglior quota: Over  -9.1% (t -2.8)  Under  +3.7% (t +1.2)
+  equili x bassa                     n=1762   equa: Over  +2.5% Under  -2.5% | miglior quota: Over  -0.0% (t -0.0)  Under  -5.1% (t -2.5)
+  equili x media                     n=1677   equa: Over  +0.3% Under  -0.1% | miglior quota: Over  -2.5% (t -1.1)  Under  -3.1% (t -1.3)
+  forte  x alta                      n=1635   equa: Over  -0.5% Under  +0.7% | miglior quota: Over  -3.0% (t -1.4)  Under  -2.3% (t -1.0)
+  forte  x bassa                     n=29     equa: Over  -9.3% Under  +8.9% | miglior quota: Over -11.0% (t -0.8)  Under  +6.3% (t +0.4)
+  forte  x media                     n=371    equa: Over  -0.4% Under  -0.3% | miglior quota: Over  -3.1% (t -0.7)  Under  -3.2% (t -0.7)
+  legger x alta                      n=1162   equa: Over  -2.9% Under  +2.8% | miglior quota: Over  -5.3% (t -2.1)  Under  +0.1% (t +0.0)
+  legger x bassa                     n=1796   equa: Over  +3.9% Under  -3.9% | miglior quota: Over  +1.2% (t +0.6)  Under  -6.6% (t -3.2)
+  legger x media                     n=2296   equa: Over  -0.5% Under  +0.4% | miglior quota: Over  -3.2% (t -1.7)  Under  -2.6% (t -1.3)
+  netto  x alta                      n=1065   equa: Over  +0.3% Under  -0.6% | miglior quota: Over  -2.0% (t -0.8)  Under  -3.1% (t -1.2)
+  netto  x bassa                     n=440    equa: Over  +7.3% Under  -7.3% | miglior quota: Over  +4.4% (t +1.1)  Under  -9.8% (t -2.3)
+  netto  x media                     n=1227   equa: Over  -3.5% Under  +3.0% | miglior quota: Over  -6.2% (t -2.3)  Under  -0.0% (t -0.0)
+
+TEST 2 - modello ABS (spread + total -> gol attesi) contro la miglior quota Over/Under di chiusura
+  modello EV >= 2% su Bet365         n=244    ROI   +5.7%  t  +1.0
+  modello EV >= 2%: Over             n=193    ROI   +2.4%  t  +0.4
+  modello EV >= 2%: Under            n=135    ROI  +11.1%  t  +1.4
+  modello EV >= 2%: tutte            n=328    ROI   +6.0%  t  +1.2
+  modello EV >= 5%: Over             n=58     ROI   +9.0%  t  +0.7
+  modello EV >= 5%: Under            n=28     ROI  +10.5%  t  +0.6
+  modello EV >= 5%: tutte            n=86     ROI   +9.5%  t  +0.9
+
+Periodo 2026-10-01 - 2026-12-31
+TEST 1 - Over/Under sulla linea principale, per fascia di spread e di total
+  TUTTE                              n=14501  equa: Over  -0.3% Under  +0.1% | miglior quota: Over  -3.0% (t -4.0)  Under  -2.7% (t -3.6)
+
+  fav equilibrata (<0.25)            n=3861   equa: Over  +0.4% Under  -0.4% | miglior quota: Over  -2.2% (t -1.5)  Under  -3.2% (t -2.2)
+  fav forte (>=1.25)                 n=2371   equa: Over  +1.1% Under  -1.6% | miglior quota: Over  -1.7% (t -0.9)  Under  -4.5% (t -2.4)
+  fav leggero (0.25-0.75)            n=5197   equa: Over  -1.6% Under  +1.5% | miglior quota: Over  -4.3% (t -3.5)  Under  -1.3% (t -1.1)
+  fav netto (0.75-1.25)              n=3072   equa: Over  -0.1% Under  -0.1% | miglior quota: Over  -2.7% (t -1.7)  Under  -2.9% (t -1.8)
+
+  gol alta (>=3)                     n=5260   equa: Over  -0.7% Under  +0.2% | miglior quota: Over  -3.2% (t -2.6)  Under  -2.4% (t -2.0)
+  gol bassa (<=2.25)                 n=3064   equa: Over  +1.1% Under  -1.0% | miglior quota: Over  -1.6% (t -1.0)  Under  -3.8% (t -2.4)
+  gol media (2.5-2.75)               n=6177   equa: Over  -0.7% Under  +0.7% | miglior quota: Over  -3.6% (t -3.0)  Under  -2.4% (t -2.0)
+
+  S/T 0.15-0.35                      n=5086   equa: Over  -0.8% Under  +0.8% | miglior quota: Over  -3.5% (t -2.8)  Under  -2.1% (t -1.7)
+  S/T <0.15                          n=5604   equa: Over  -0.8% Under  +0.7% | miglior quota: Over  -3.4% (t -2.9)  Under  -2.1% (t -1.7)
+  S/T >=0.35                         n=3811   equa: Over  +1.1% Under  -1.6% | miglior quota: Over  -1.6% (t -1.2)  Under  -4.4% (t -3.0)
+
+  equili x alta                      n=761    equa: Over  -0.3% Under  +0.1% | miglior quota: Over  -2.7% (t -0.8)  Under  -2.6% (t -0.8)
+  equili x bassa                     n=1322   equa: Over  +1.0% Under  -0.7% | miglior quota: Over  -1.6% (t -0.7)  Under  -3.5% (t -1.5)
+  equili x media                     n=1778   equa: Over  +0.3% Under  -0.3% | miglior quota: Over  -2.5% (t -1.1)  Under  -3.3% (t -1.5)
+  forte  x alta                      n=1942   equa: Over  +1.1% Under  -1.7% | miglior quota: Over  -1.6% (t -0.8)  Under  -4.5% (t -2.2)
+  forte  x bassa                     n=31     equa: Over  -0.2% Under  +1.8% | miglior quota: Over  -3.2% (t -0.2)  Under  -1.4% (t -0.1)
+  forte  x media                     n=398    equa: Over  +1.1% Under  -1.4% | miglior quota: Over  -2.2% (t -0.5)  Under  -4.7% (t -1.0)
+  legger x alta                      n=1304   equa: Over  -4.1% Under  +3.7% | miglior quota: Over  -6.5% (t -2.7)  Under  +1.1% (t +0.5)
+  legger x bassa                     n=1364   equa: Over  -0.7% Under  +0.6% | miglior quota: Over  -3.3% (t -1.5)  Under  -2.3% (t -1.0)
+  legger x media                     n=2529   equa: Over  -0.8% Under  +0.9% | miglior quota: Over  -3.7% (t -2.0)  Under  -2.1% (t -1.1)
+  netto  x alta                      n=1253   equa: Over  +0.0% Under  -0.2% | miglior quota: Over  -2.4% (t -1.0)  Under  -2.8% (t -1.1)
+  netto  x bassa                     n=347    equa: Over  +8.8% Under  -9.2% | miglior quota: Over  +5.8% (t +1.3)  Under -11.5% (t -2.4)
+  netto  x media                     n=1472   equa: Over  -2.3% Under  +2.1% | miglior quota: Over  -5.0% (t -2.1)  Under  -1.0% (t -0.4)
+
+TEST 2 - modello ABS (spread + total -> gol attesi) contro la miglior quota Over/Under di chiusura
+  modello EV >= 2% su Bet365         n=105    ROI  +10.3%  t  +1.2
+  modello EV >= 2%: Over             n=106    ROI  +10.8%  t  +1.3
+  modello EV >= 2%: Under            n=92     ROI   -3.7%  t  -0.4
+  modello EV >= 2%: tutte            n=198    ROI   +4.1%  t  +0.6
+  modello EV >= 5%: Over             n=32     ROI  -20.6%  t  -1.4
+  modello EV >= 5%: Under            n=24     ROI  -41.0%  t  -2.4
+  modello EV >= 5%: tutte            n=56     ROI  -29.3%  t  -2.6
