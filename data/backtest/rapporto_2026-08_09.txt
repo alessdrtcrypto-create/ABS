@@ -1,0 +1,95 @@
+BACKTEST su 14208 partite dal 2026-08-01 al 2026-09-30 (quote di chiusura, come la conferma al via)
+
+1) CALIBRAZIONE: probabilita' del modello contro frequenza reale (tutti i candidati)
+  1X2: 50-60%: stima 54.6 reale 55.5 (n=3350) | 60-70%: stima 64.4 reale 68.5 (n=1923) | 70-80%: stima 74.4 reale 78.3 (n=967) | 80-90%: stima 83.8 reale 84.6 (n=469) | 90-100%: stima 93.5 reale 94.7 (n=152)
+  Doppia chance: 50-60%: stima 55.4 reale 55.4 (n=5026) | 60-70%: stima 65.0 reale 65.4 (n=6286) | 70-80%: stima 74.7 reale 75.6 (n=5461) | 80-90%: stima 84.3 reale 85.6 (n=3531) | 90-100%: stima 93.7 reale 94.6 (n=1297)
+  Goal/NoGoal: 50-60%: stima 54.5 reale 53.5 (n=10190) | 60-70%: stima 63.4 reale 62.1 (n=3628) | 70-80%: stima 73.0 reale 68.2 (n=446) | 80-90%: stima 82.0 reale 94.4 (n=36)
+  Handicap asiatico: 50-60%: stima 53.0 reale 52.9 (n=21455) | 60-70%: stima 62.7 reale 63.8 (n=562)
+  Over/Under: 50-60%: stima 55.1 reale 54.7 (n=11375) | 60-70%: stima 65.0 reale 65.9 (n=11558) | 70-80%: stima 74.9 reale 74.8 (n=11717) | 80-90%: stima 83.7 reale 83.5 (n=6162) | 90-100%: stima 92.5 reale 92.1 (n=662)
+
+   Modello contro mercato sulla linea principale (errore di Brier, piu' basso = migliore):
+   Over linea principale: modello 0.2139  mercato 0.2140  (n=14208)
+   Casa linea principale: modello 0.2063  mercato 0.2064  (n=14208)
+
+2) REGOLE ATTUALI: pronostico principale (quota reale se visibile, altrimenti quota minima indicata)
+  tutti i pronostici principali                n= 14208  vinte  71.7%  quota 1.508  profitto   +901.15u  ROI  +6.34%  t=+11.18
+  CONFERME (fiducia media/alta)                n=  2583  vinte  59.5%  quota 1.871  profitto   +267.09u  ROI +10.34%  t=+6.09
+  CONFERME con quota >= 1.40                   n=  2232  vinte  56.9%  quota 1.957  profitto   +264.90u  ROI +11.87%  t=+6.23
+  fiducia alta                                 n=   160  vinte  51.9%  quota  2.03  profitto     +9.94u  ROI  +6.21%  t=+0.81
+  fiducia bassa                                n= 11625  vinte  74.4%  quota 1.427  profitto   +634.06u  ROI  +5.45%  t=+9.39
+  fiducia media                                n=  2423  vinte  60.0%  quota 1.861  profitto   +257.15u  ROI +10.61%  t=+6.11
+    conferme - 1X2                             n=   377  vinte  54.6%  quota 2.435  profitto    +63.61u  ROI +16.87%  t=+2.92
+    conferme - Doppia chance                   n=    31  vinte  51.6%  quota 2.265  profitto     +3.07u  ROI  +9.90%  t=+0.51
+    conferme - Goal/NoGoal                     n=     4  vinte 100.0%  quota 1.643  profitto     +2.57u  ROI +64.25%  t=+43.60
+    conferme - Gol per tempo                   n=     5  vinte  80.0%  quota 1.348  profitto     +0.38u  ROI  +7.60%  t=+0.32
+    conferme - Handicap asiatico               n=  1416  vinte  55.2%  quota 1.907  profitto   +165.64u  ROI +11.70%  t=+5.14
+    conferme - Over/Under                      n=   750  vinte  70.0%  quota 1.509  profitto    +31.82u  ROI  +4.24%  t=+1.66
+    conferme - liquidita' 0.6                  n=   407  vinte  57.2%  quota 2.148  profitto    +64.96u  ROI +15.96%  t=+3.59
+    conferme - liquidita' 0.7                  n=  1235  vinte  55.3%  quota 1.971  profitto   +159.44u  ROI +12.91%  t=+4.92
+    conferme - liquidita' 0.85                 n=   718  vinte  65.5%  quota 1.619  profitto    +27.34u  ROI  +3.81%  t=+1.33
+    conferme - liquidita' 1.0                  n=   223  vinte  67.7%  quota 1.629  profitto    +15.36u  ROI  +6.89%  t=+1.39
+    conferme - valore da verificare            n=   647  vinte  72.8%  quota  1.44  profitto    +28.41u  ROI  +4.39%  t=+1.72
+    conferme - valore verificato               n=  1936  vinte  55.1%  quota 2.016  profitto   +238.68u  ROI +12.33%  t=+5.87
+   esiti piu' frequenti tra le conferme: Under 3.5 (259), Over 1.5 (245), 1 (208), 2 (169), Over 2.5 (169), Ospite +0.25 (handicap asiatico) (107)
+
+3) VALORE REALE: candidati con quota reale di chiusura (miglior book), per fascia di EV dichiarato
+  TUTTI EV <0%                                 n=101419  vinte  48.7%  quota 2.252  profitto  -6652.89u  ROI  -6.56%  t=-20.16
+  TUTTI EV 0+%                                 n=  4263  vinte  47.5%  quota 2.146  profitto     +3.29u  ROI  +0.08%  t=+0.05
+  TUTTI EV 2+%                                 n=  1931  vinte  48.7%  quota 2.285  profitto    +64.61u  ROI  +3.35%  t=+1.39
+  TUTTI EV 5+%                                 n=  1043  vinte  49.6%  quota 2.465  profitto    +92.47u  ROI  +8.87%  t=+2.58
+  TUTTI EV 10+%                                n=   625  vinte  47.2%  quota 4.335  profitto    +69.62u  ROI +11.14%  t=+2.01
+  1X2 EV <0%                                   n= 26040  vinte  37.7%  quota 3.426  profitto  -2364.59u  ROI  -9.08%  t=-10.34
+  1X2 EV 0+%                                   n=  1208  vinte  43.9%  quota 2.668  profitto    -12.96u  ROI  -1.07%  t=-0.29
+  1X2 EV 2+%                                   n=   584  vinte  41.3%  quota 3.085  profitto     +5.65u  ROI  +0.97%  t=+0.17
+  1X2 EV 5+%                                   n=   303  vinte  40.9%  quota 3.743  profitto    +32.29u  ROI +10.66%  t=+1.24
+  1X2 EV 10+%                                  n=   228  vinte  29.4%  quota 7.348  profitto     -6.24u  ROI  -2.74%  t=-0.22
+  BOOK IN RITARDO                              n=  2379  vinte  55.9%  quota 1.998  profitto   +296.19u  ROI +12.45%  t=+6.58
+  BOOK IN RITARDO (solo il primo)              n=  1936  vinte  55.1%  quota 2.016  profitto   +238.68u  ROI +12.33%  t=+5.87
+  Doppia chance EV <0%                         n= 28091  vinte  62.2%  quota 1.691  profitto  -2490.71u  ROI  -8.87%  t=-18.45
+  Doppia chance EV 0+%                         n=   152  vinte  60.5%  quota  1.88  profitto     -4.60u  ROI  -3.03%  t=-0.41
+  Doppia chance EV 2+%                         n=    69  vinte  50.7%  quota 2.162  profitto    -11.43u  ROI -16.57%  t=-1.56
+  Doppia chance EV 5+%                         n=    53  vinte  52.8%  quota 2.384  profitto     +7.42u  ROI +14.00%  t=+0.81
+  Doppia chance EV 10+%                        n=    38  vinte  39.5%  quota  8.82  profitto     +1.27u  ROI  +3.34%  t=+0.14
+  Handicap asiatico EV <0%                     n= 38796  vinte  46.1%  quota 1.942  profitto  -1556.20u  ROI  -4.01%  t=-8.94
+  Handicap asiatico EV 0+%                     n=  2605  vinte  48.1%  quota 1.943  profitto    +31.11u  ROI  +1.19%  t=+0.69
+  Handicap asiatico EV 2+%                     n=  1172  vinte  51.4%  quota 1.926  profitto    +56.52u  ROI  +4.82%  t=+1.89
+  Handicap asiatico EV 5+%                     n=   645  vinte  54.1%  quota 1.907  profitto    +64.48u  ROI +10.00%  t=+2.95
+  Handicap asiatico EV 10+%                    n=   348  vinte  59.8%  quota 1.945  profitto    +75.93u  ROI +21.82%  t=+4.63
+  Over/Under EV <0%                            n=  8492  vinte  50.4%  quota 1.931  profitto   -241.39u  ROI  -2.84%  t=-2.71
+  Over/Under EV 0+%                            n=   298  vinte  50.0%  quota 1.944  profitto    -10.26u  ROI  -3.44%  t=-0.61
+  Over/Under EV 2+%                            n=   106  vinte  58.5%  quota  1.93  profitto    +13.87u  ROI +13.08%  t=+1.41
+  Over/Under EV 5+%                            n=    42  vinte  38.1%  quota 1.915  profitto    -11.72u  ROI -27.90%  t=-1.97
+  Over/Under EV 10+%                           n=    11  vinte  45.5%  quota 2.002  profitto     -1.34u  ROI -12.18%  t=-0.42
+
+4) MOVIMENTI: il segnale predice il risultato meglio della quota di chiusura?
+   (scarto = frequenza reale - probabilita' di mercato senza margine; scarto > 0 = il segnale aveva ragione)
+   Over sulla linea principale per fascia di segnale gol:
+          <-0.5: n=   697 scarto -2.12 punti (±1.79)  | giocando Under alla quota max: ROI +2.23% t=+0.66
+      -0.5/-0.2: n=  3123 scarto -0.73 punti (±0.85)  | giocando Under alla quota max: ROI -1.31% t=-0.80
+       -0.2/0.2: n=  5307 scarto +0.33 punti (±0.65)  | giocando Over alla quota max: ROI -2.45% t=-1.94
+        0.2/0.5: n=  2919 scarto +0.55 punti (±0.89)  | giocando Over alla quota max: ROI -1.38% t=-0.81
+           >0.5: n=  1356 scarto +0.17 punti (±1.30)  | giocando Over alla quota max: ROI -1.72% t=-0.70
+   Casa sulla linea principale per fascia di segnale risultato:
+          <-0.5: n=  1282 scarto -2.06 punti (±1.31)  | giocando Ospite alla quota max: ROI +2.33% t=+0.95
+      -0.5/-0.2: n=  2989 scarto -1.02 punti (±0.86)  | giocando Ospite alla quota max: ROI -0.22% t=-0.14
+       -0.2/0.2: n=  5018 scarto +1.17 punti (±0.66)  | giocando Casa alla quota max: ROI -0.38% t=-0.29
+        0.2/0.5: n=  2527 scarto +2.30 punti (±0.93)  | giocando Casa alla quota max: ROI +2.23% t=+1.23
+           >0.5: n=  1427 scarto -0.27 punti (±1.25)  | giocando Casa alla quota max: ROI -2.04% t=-0.86
+
+5) CONFERME PER CAMPIONATO (almeno 25 conferme), ordinate per ROI
+  International Club Friendly                  n=    83  vinte  57.8%  quota 1.949  profitto    +17.04u  ROI +20.52%  t=+2.11
+  Italy Serie C                                n=    37  vinte  54.1%  quota 1.903  profitto     +5.73u  ROI +15.50%  t=+1.13
+  J3 League                                    n=    25  vinte  52.0%  quota 1.937  profitto     +1.93u  ROI  +7.74%  t=+0.46
+  Chinese Football Association Jia League      n=    27  vinte  51.9%  quota 1.894  profitto     +1.81u  ROI  +6.70%  t=+0.40
+  USA MLS Next Pro League                      n=    25  vinte  56.0%  quota  1.82  profitto     +1.41u  ROI  +5.64%  t=+0.34
+  England Championship                         n=    28  vinte  71.4%  quota 1.458  profitto     +0.47u  ROI  +1.68%  t=+0.14
+  Brazil Serie B                               n=    31  vinte  67.7%  quota 1.477  profitto     -0.86u  ROI  -2.77%  t=-0.23
+  Brazil Serie A                               n=    30  vinte  56.7%  quota 1.565  profitto     -3.55u  ROI -11.83%  t=-0.85
+  USA MLS Next Pro League                      n=    25  vinte  56.0%  quota  1.82  profitto     +1.41u  ROI  +5.64%  t=+0.34
+  England Championship                         n=    28  vinte  71.4%  quota 1.458  profitto     +0.47u  ROI  +1.68%  t=+0.14
+  Brazil Serie B                               n=    31  vinte  67.7%  quota 1.477  profitto     -0.86u  ROI  -2.77%  t=-0.23
+  Brazil Serie A                               n=    30  vinte  56.7%  quota 1.565  profitto     -3.55u  ROI -11.83%  t=-0.85
+  Sweden Division 1                            n=    36  vinte  44.4%  quota 1.932  profitto     -4.52u  ROI -12.56%  t=-0.82
+  England League 1                             n=    28  vinte  53.6%  quota 1.593  profitto     -4.50u  ROI -16.07%  t=-1.04
+  Categoria Primera A                          n=    27  vinte  55.6%  quota 1.537  profitto     -4.74u  ROI -17.54%  t=-1.21
+  Japan J1 League                              n=    25  vinte  56.0%  quota 1.508  profitto     -4.49u  ROI -17.96%  t=-1.20

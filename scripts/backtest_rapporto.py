@@ -207,7 +207,8 @@ def main() -> None:
 
     # 4) i movimenti contengono informazione oltre la chiusura?
     print("\n4) MOVIMENTI: il segnale predice il risultato meglio della quota di chiusura?")
-    print("   (scarto = frequenza reale - probabilita' di mercato senza margine; scarto > 0 = il segnale aveva ragione)")
+    print("   (scarto = frequenza reale dell'esito Over/Casa - probabilita' di mercato senza margine: con segnale negativo")
+    print("    il segnale ha ragione se lo scarto e' negativo, con segnale positivo se e' positivo)")
     for mk, key, lato in (("OU", "g", "Over"), ("AH", "s", "Casa")):
         b = defaultdict(list)
         for r in rows:
