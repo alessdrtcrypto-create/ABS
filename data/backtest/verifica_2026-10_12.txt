@@ -1,0 +1,25 @@
+Periodo 2026-10-01 - 2026-12-16: 14435 partite
+
+  ATTUALI: conferme (fiducia media/alta)       n=  1803  vinte  61.0%  quota 1.819  profitto   +111.16u  ROI  +6.17%  t=+3.03
+  ATTUALI: conferme con quota >= 1.40          n=  1503  vinte  57.7%  quota 1.917  profitto   +102.30u  ROI  +6.81%  t=+2.89
+  PROPOSTE: idem con stake secondo EV          n=   953  vinte  52.5%  quota 2.059  profitto    +64.47u  ROI  +5.10%  t=+1.50
+  PROPOSTE: primo book in ritardo (no Sbobet/12bet), 1u n=   953  vinte  52.5%  quota 2.059  profitto    +44.78u  ROI  +4.70%  t=+1.48
+    attuali - da verificare (quota minima, non reale) n=   726  vinte  73.3%  quota 1.472  profitto    +51.18u  ROI  +7.05%  t=+2.90
+    attuali - verificato                       n=  1077  vinte  52.7%  quota 2.053  profitto    +59.98u  ROI  +5.57%  t=+1.87
+    proposte - 1X2                             n=   450  vinte  52.0%  quota 2.114  profitto    +15.01u  ROI  +3.34%  t=+0.67
+    proposte - Doppia chance                   n=    63  vinte  41.3%  quota  2.74  profitto     -9.27u  ROI -14.71%  t=-1.12
+    proposte - EV 10+%                         n=   176  vinte  49.4%  quota 2.433  profitto    +11.59u  ROI  +6.59%  t=+0.81
+    proposte - EV 2-5%                         n=   506  vinte  53.8%  quota 1.951  profitto    +16.99u  ROI  +3.36%  t=+0.80
+    proposte - EV 5-10%                        n=   271  vinte  52.0%  quota 2.018  profitto    +16.20u  ROI  +5.98%  t=+1.00
+    proposte - Handicap asiatico               n=   406  vinte  54.4%  quota 1.905  profitto    +36.96u  ROI  +9.10%  t=+2.11
+    proposte - Over/Under                      n=    34  vinte  55.9%  quota 1.902  profitto     +2.08u  ROI  +6.12%  t=+0.38
+    proposte - liquidita' 0.6                  n=   178  vinte  53.9%  quota 2.029  profitto     +9.42u  ROI  +5.29%  t=+0.74
+    proposte - liquidita' 0.7                  n=   610  vinte  53.4%  quota 2.061  profitto    +37.05u  ROI  +6.07%  t=+1.53
+    proposte - liquidita' 0.85                 n=   135  vinte  48.1%  quota 2.068  profitto     +0.74u  ROI  +0.55%  t=+0.06
+    proposte - liquidita' 1.0                  n=    30  vinte  43.3%  quota 2.146  profitto     -2.42u  ROI  -8.08%  t=-0.45
+    tutti i book in ritardo - 12bet            n=    65  vinte  53.8%  quota  2.04  profitto     +4.96u  ROI  +7.64%  t=+0.63
+    tutti i book in ritardo - 188bet           n=    46  vinte  47.8%  quota 1.848  profitto     -1.63u  ROI  -3.54%  t=-0.28
+    tutti i book in ritardo - 18bet            n=   162  vinte  47.5%  quota 2.043  profitto     -9.07u  ROI  -5.60%  t=-0.72
+    tutti i book in ritardo - Bet365           n=   957  vinte  56.2%  quota 2.002  profitto    +75.64u  ROI  +7.90%  t=+2.57
+    tutti i book in ritardo - Crown            n=     1  vinte   0.0%  quota  3.19  profitto     -1.00u  ROI -100.00%  t=+0.00
+    tutti i book in ritardo - Sbobet           n=    96  vinte  52.1%  quota 1.941  profitto     +6.69u  ROI  +6.97%  t=+0.71
