@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
-from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, movimenti, quota_sbobet
+from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, lettura_spread_total, movimenti, quota_sbobet, under_bloccato
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live_matches, next_matches, parse_comparison
 
@@ -52,8 +52,11 @@ for cid, m in cands.items():
     pr = a["pronostico_regole"]
     mov = movimenti(data)
     mtxt = mov["testo"] if mov else "movimenti n.d."
+    lt = lettura_spread_total(data)
+    if lt and lt["testo"]:
+        mtxt += " | " + lt["testo"]
     for c in bet365_in_ritardo(pr):
-        if contro_movimento(c["esito"], mov):
+        if contro_movimento(c["esito"], mov) or under_bloccato(c["esito"], lt):
             bloccate.append(f"{m['partita']} {c['esito']} @{c['quota']} ({mtxt})")
             continue
         b365.append(dict(m, **c, mov=mtxt, sbobet=quota_sbobet(data, c["esito"]) or "Sbobet n.d."))
@@ -65,7 +68,7 @@ for cid, m in cands.items():
     if q_eff < QUOTA_MIN:
         bassa_quota.append(f"{m['partita']} {p['esito']} @{q_eff}")
         continue
-    if contro_movimento(p["esito"], mov):
+    if contro_movimento(p["esito"], mov) or under_bloccato(p["esito"], lt):
         bloccate.append(f"{m['partita']} {p['esito']} ({mtxt})")
         continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x or "steam" in x.lower())
@@ -77,11 +80,11 @@ out.sort(key=lambda x: (rank[x["fiducia"]], -abs(x["sg"]) - abs(x["sr"])))
 ita = (now + timedelta(hours=1)).strftime("%H:%M")
 print(f"Conferma al via {ita} (ora italiana): {len(cands)} partite in partenza controllate su tutti i book, "
       f"{len(b365)} giocate BET365 IN RITARDO (verificate), {len(out)} conferme informative (fiducia media/alta, quota >= {QUOTA_MIN}), {scarse} senza conferma, "
-      f"{len(bassa_quota)} scartate per quota bassa, {len(bloccate)} bloccate contro il movimento, {errori} errori")
+      f"{len(bassa_quota)} scartate per quota bassa, {len(bloccate)} bloccate, {errori} errori")
 if bassa_quota:
     print("    scartate per quota sotto", QUOTA_MIN, ":", "; ".join(bassa_quota))
 if bloccate:
-    print("    bloccate perche' contro il movimento concorde di spread e 1X2:", "; ".join(bloccate))
+    print("    bloccate (contro il movimento concorde di spread e 1X2, o Under con favorito netto e linea gol bassa):", "; ".join(bloccate))
 b365.sort(key=lambda x: -x["ev"])
 for x in b365:
     print(f"[BET365 IN RITARDO] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} @{x['quota']} su Bet365 "

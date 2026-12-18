@@ -167,3 +167,43 @@ def contro_movimento(esito: str, mov: dict | None) -> bool:
     periodo), quindi queste giocate non vengono segnalate."""
     sd = lato_esito(esito)
     return bool(mov and sd and mov["stato"] == "concordi" and sd * mov["spread"] < 0)
+
+
+# ------------------------------------------------------------------ spread contro total line (Over/Under)
+def lettura_spread_total(data: dict) -> dict | None:
+    """Confronta spread (supremazia del favorito in gol) e linea gol principale alle quote attuali.
+    Backtest ago-dic 2026 (scripts/backtest_spread_total.py): con favorito netto (0.75-1.25 gol) e linea gol
+    <= 2.25 l'Over ha reso +4.4% e +5.8% alla miglior quota (tendenza, non verificata con certezza) e l'Under
+    -9.8% e -11.5% (da evitare)."""
+    import statistics
+    sup, ou = [], []
+    for q in data.get("quotes", []):
+        bk = str(q.get("bookmaker", "")).lower()
+        if q.get("period", "FT") != "FT" or bk.startswith("avg") or bk in _CLONI or q.get("cur_line") is None:
+            continue
+        if q.get("market") == "AH":
+            p = _fair2(q.get("cur_a"), q.get("cur_b"))
+            if p is not None:
+                sup.append(-q["cur_line"] + 4.5 * (p - 0.5))
+        elif q.get("market") == "OU" and q.get("cur_a") and q.get("cur_b"):
+            ou.append(q)
+    if not sup or not ou:
+        return None
+    sb = [q for q in ou if str(q.get("bookmaker", "")).lower() == "sbobet"]
+    if sb:
+        T = sb[0]["cur_line"]
+    else:
+        cnt: dict = {}
+        for q in ou:
+            cnt[q["cur_line"]] = cnt.get(q["cur_line"], 0) + 1
+        T = max(cnt, key=cnt.get)
+    S = statistics.median(sup)
+    tendenza = "over" if 0.75 <= abs(S) < 1.25 and T <= 2.25 else None
+    testo = (f"tendenza Over (favorito netto {'casa' if S > 0 else 'ospite'} {abs(S):.2f} gol, linea gol bassa {T})"
+             if tendenza else None)
+    return {"supremazia": round(S, 3), "linea_gol": T, "tendenza": tendenza, "testo": testo}
+
+
+def under_bloccato(esito: str, lt: dict | None) -> bool:
+    """True se l'esito è un Under in una partita con tendenza Over (favorito netto e linea gol bassa)."""
+    return bool(lt and lt.get("tendenza") == "over" and esito.startswith("Under "))

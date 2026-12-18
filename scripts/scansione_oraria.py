@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
-from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, movimenti, quota_sbobet, scan
+from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, lettura_spread_total, movimenti, quota_sbobet, under_bloccato, scan
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
 
@@ -49,8 +49,11 @@ for r in cands:
     ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
     mov = movimenti(data)
     mtxt = mov["testo"] if mov else "movimenti n.d."
+    lt = lettura_spread_total(data)
+    if lt and lt["testo"]:
+        mtxt += " | " + lt["testo"]
     for c in bet365_in_ritardo(pr):
-        if contro_movimento(c["esito"], mov):
+        if contro_movimento(c["esito"], mov) or under_bloccato(c["esito"], lt):
             bloccate.append(f"{r['partita']} {c['esito']} @{c['quota']} ({mtxt})")
             continue
         b365.append(dict(c, mov=mtxt, partita=r["partita"], campionato=r["campionato"], ora_ita=ko_it,
@@ -62,7 +65,7 @@ for r in cands:
     if q_eff < QUOTA_MIN:
         print(f"scartata per quota bassa: {r['partita']} {m['esito']} @{q_eff}")
         continue
-    if contro_movimento(m["esito"], mov):
+    if contro_movimento(m["esito"], mov) or under_bloccato(m["esito"], lt):
         bloccate.append(f"{r['partita']} {m['esito']} ({mtxt})")
         continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x)
@@ -89,7 +92,7 @@ for x in b365:
           f"| {x['sbobet']} | quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
     print(f"    movimenti: {x['mov']}")
 if bloccate:
-    print("Bloccate perche' contro il movimento concorde di spread e 1X2:", "; ".join(bloccate))
+    print("Bloccate (contro il movimento concorde di spread e 1X2, o Under con favorito netto e linea gol bassa):", "; ".join(bloccate))
 print("Conferme informative (valore da verificare: giocale solo se trovi almeno la quota minima):")
 gia = {(x["partita"], x["esito"]) for x in b365}
 for x in [y for y in out if (y["partita"], y["esito"]) not in gia]:

@@ -95,3 +95,19 @@ def test_movimenti_e_contro_movimento():
     mf = movimenti(fermo)
     assert mf["stato"] == "fermi" and not contro_movimento("2", mf)
     assert movimenti({"quotes": []}) is None
+
+
+def test_lettura_spread_total():
+    from abs_analyzer.scanner import lettura_spread_total, under_bloccato
+
+    def q(bk, mk, cl, ca, cb):
+        return {"bookmaker": bk, "market": mk, "period": "FT", "cur_line": cl, "cur_a": ca, "cur_b": cb}
+    data = {"quotes": [q("Sbobet", "AH", -1.0, 1.95, 1.95), q("Sbobet", "OU", 2.25, 1.90, 2.00),
+                       q("12bet", "OU", 2.5, 2.2, 1.7)]}
+    lt = lettura_spread_total(data)
+    assert lt["tendenza"] == "over" and lt["linea_gol"] == 2.25 and "Over" in lt["testo"]
+    assert under_bloccato("Under 2.25", lt) and not under_bloccato("Over 2.25", lt)
+    data2 = {"quotes": [q("Sbobet", "AH", -0.25, 1.95, 1.95), q("Sbobet", "OU", 2.25, 1.90, 2.00)]}
+    lt2 = lettura_spread_total(data2)
+    assert lt2["tendenza"] is None and not under_bloccato("Under 2.25", lt2)
+    assert lettura_spread_total({"quotes": []}) is None
