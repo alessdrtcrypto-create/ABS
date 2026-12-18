@@ -70,3 +70,28 @@ def bet365_in_ritardo(pr: dict) -> list[dict]:
             out.append({"esito": c["esito"], "quota": c["miglior_quota"], "fair": c["quota_fair"],
                         "ev": c["ev_pct"], "prob": c["prob_pct"], "stake": 1.0})
     return out
+
+
+def quota_sbobet(data: dict, esito: str) -> str | None:
+    """Quota di Sbobet per l'esito (dati della pagina di confronto), come riferimento nelle notifiche.
+    Se Sbobet quota una linea diversa da quella dell'esito, riporta la sua linea principale."""
+    import re
+    sb = {q["market"]: q for q in data.get("quotes", []) if str(q.get("bookmaker", "")).lower() == "sbobet"
+          and q.get("period", "FT") == "FT"}
+    m = re.match(r"(Over|Under) ([\d.]+)", esito)
+    if m and "OU" in sb and sb["OU"].get("cur_a"):
+        q, x = sb["OU"], float(m.group(2))
+        if q["cur_line"] is not None and abs(q["cur_line"] - x) < 1e-9:
+            return f"Sbobet @{q['cur_a'] if m.group(1) == 'Over' else q['cur_b']}"
+        return f"Sbobet linea {q['cur_line']}: Over @{q['cur_a']} / Under @{q['cur_b']}"
+    m = re.match(r"(Casa|Ospite) ([+-]?[\d.]+)", esito)
+    if m and "AH" in sb and sb["AH"].get("cur_a"):
+        q, x = sb["AH"], float(m.group(2))
+        home_line = x if m.group(1) == "Casa" else -x
+        if q["cur_line"] is not None and abs(q["cur_line"] - home_line) < 1e-9:
+            return f"Sbobet @{q['cur_a'] if m.group(1) == 'Casa' else q['cur_b']}"
+        return f"Sbobet linea casa {q['cur_line']:+.2f}: Casa @{q['cur_a']} / Ospite @{q['cur_b']}"
+    if esito in ("1", "X", "2") and "1X2" in sb and sb["1X2"].get("cur_a"):
+        q = sb["1X2"]
+        return f"Sbobet @{ {'1': q['cur_a'], 'X': q['cur_draw'], '2': q['cur_b']}[esito] }"
+    return None

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
-from abs_analyzer.scanner import bet365_in_ritardo
+from abs_analyzer.scanner import bet365_in_ritardo, quota_sbobet
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live_matches, next_matches, parse_comparison
 
@@ -44,13 +44,14 @@ rank = {"alta": 0, "media": 1, "bassa": 2}
 out, scarse, errori, bassa_quota, b365 = [], 0, 0, [], []
 for cid, m in cands.items():
     try:
-        a = analyze(MatchSnapshot.model_validate(parse_comparison(fetch_comparison(cid))), Settings())
+        data = parse_comparison(fetch_comparison(cid))
+        a = analyze(MatchSnapshot.model_validate(data), Settings())
     except Exception as e:
         errori += 1
         continue
     pr = a["pronostico_regole"]
     for c in bet365_in_ritardo(pr):
-        b365.append(dict(m, **c))
+        b365.append(dict(m, **c, sbobet=quota_sbobet(data, c["esito"]) or "Sbobet n.d."))
     p = pr.get("pronostico_principale")
     if not p or p.get("fiducia") not in ("media", "alta"):
         scarse += 1
@@ -60,7 +61,7 @@ for cid, m in cands.items():
         bassa_quota.append(f"{m['partita']} {p['esito']} @{q_eff}")
         continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x or "steam" in x.lower())
-    out.append(dict(m, esito=p["esito"], prob=p["prob_pct"], fair=p["quota_fair"], minima=p.get("quota_minima"),
+    out.append(dict(m, sbobet=quota_sbobet(data, p["esito"]) or "Sbobet n.d.", esito=p["esito"], prob=p["prob_pct"], fair=p["quota_fair"], minima=p.get("quota_minima"),
                     quota=p.get("miglior_quota"), fiducia=p["fiducia"], stake=p["stake_unita"], sg=pr["segnale_gol"],
                     sr=pr["segnale_risultato"], segnali=sig,
                     ritardo=[(c["esito"], c["miglior_quota"], c["bookmaker"], c["ev_pct"]) for c in pr.get("book_in_ritardo", [])][:2]))
@@ -74,12 +75,12 @@ if bassa_quota:
 b365.sort(key=lambda x: -x["ev"])
 for x in b365:
     print(f"[BET365 IN RITARDO] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} @{x['quota']} su Bet365 "
-          f"| quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
+          f"| {x['sbobet']} | quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
 gia = {(x["partita"], x["esito"]) for x in b365}
 out = [x for x in out if (x["partita"], x["esito"]) not in gia]
 for x in out:
     print(f"[INFORMATIVA] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} {x['prob']}% fair {x['fair']} "
-          f"min {x['minima']} miglior quota {x['quota']} | fiducia {x['fiducia']} {x['stake']}u")
+          f"min {x['minima']} miglior quota {x['quota']} | {x['sbobet']} | fiducia {x['fiducia']} {x['stake']}u")
     print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")
     if x["ritardo"]:
         print("    book in ritardo:", x["ritardo"])

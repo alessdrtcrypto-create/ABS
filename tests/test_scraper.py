@@ -52,3 +52,19 @@ def test_bet365_in_ritardo():
     out = bet365_in_ritardo(pr)
     assert len(out) == 1 and out[0]["quota"] == 2.05 and out[0]["stake"] == 1.0
     assert bet365_in_ritardo({}) == []
+
+
+def test_quota_sbobet():
+    from abs_analyzer.scanner import quota_sbobet
+    data = {"quotes": [
+        {"bookmaker": "Sbobet", "market": "AH", "period": "FT", "cur_line": -0.75, "cur_a": 1.95, "cur_b": 1.93},
+        {"bookmaker": "Sbobet", "market": "OU", "period": "FT", "cur_line": 2.75, "cur_a": 1.88, "cur_b": 2.0},
+        {"bookmaker": "Sbobet", "market": "1X2", "period": "FT", "cur_a": 1.7, "cur_draw": 3.8, "cur_b": 4.9},
+        {"bookmaker": "Bet365", "market": "AH", "period": "FT", "cur_line": -0.5, "cur_a": 1.8, "cur_b": 2.05},
+    ]}
+    assert quota_sbobet(data, "Ospite +0.75 (handicap asiatico)") == "Sbobet @1.93"
+    assert quota_sbobet(data, "Casa -0.50 (handicap asiatico)").startswith("Sbobet linea casa -0.75")
+    assert quota_sbobet(data, "Under 2.75") == "Sbobet @2.0"
+    assert quota_sbobet(data, "Under 3.5").startswith("Sbobet linea 2.75")
+    assert quota_sbobet(data, "X") == "Sbobet @3.8"
+    assert quota_sbobet(data, "Goal") is None
