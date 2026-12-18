@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
-from abs_analyzer.scanner import scan
+from abs_analyzer.scanner import bet365_in_ritardo, scan
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
 
@@ -33,8 +33,8 @@ for js in tables:
         if now < ko <= now + timedelta(minutes=WINDOW_MIN):
             cands.append(r)
 cands.sort(key=lambda r: -r.get("punteggio", 0))
-cands = cands[:int(sys.argv[2]) if len(sys.argv) > 2 else 25]
-out = []
+cands = cands[:int(sys.argv[2]) if len(sys.argv) > 2 else 80]
+out, b365 = [], []
 for r in cands:
     cid = ids.get(r["partita"])
     if not cid:
@@ -46,6 +46,9 @@ for r in cands:
         print("errore confronto", r["partita"], e)
         continue
     pr = a["pronostico_regole"]
+    ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
+    for c in bet365_in_ritardo(pr):
+        b365.append(dict(c, partita=r["partita"], campionato=r["campionato"], ora_ita=ko_it))
     m = pr.get("pronostico_principale")
     if not m:
         continue
@@ -55,7 +58,6 @@ for r in cands:
         continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x)
     key = r["partita"]
-    ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
     out.append(dict(partita=key, campionato=r["campionato"], ora_ita=ko_it, esito=m["esito"], prob=m["prob_pct"],
                     minima=m.get("quota_minima"), fiducia=m["fiducia"], stake=m["stake_unita"], segnali=sig,
                     sg=pr["segnale_gol"], sr=pr["segnale_risultato"], nuova=key not in state,
@@ -70,8 +72,15 @@ for r in cands:
     (ROOT / f"data/auto/{slug}_{now.strftime('%H%M')}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
 rank = {"alta": 0, "media": 1, "bassa": 2}
 out.sort(key=lambda x: (rank.get(x["fiducia"], 3), -abs(x["sg"]) - abs(x["sr"])))
-print(f"Scansione {now:%H:%M} UTC: {len(cands)} partite verificate su tutti i book")
-for x in out:
+print(f"Scansione {now:%H:%M} UTC: {len(cands)} partite verificate su tutti i book, "
+      f"{len(b365)} con BET365 IN RITARDO (giocata verificata, da riconfermare al via)")
+b365.sort(key=lambda x: (x["ora_ita"], -x["ev"]))
+for x in b365:
+    print(f"[BET365 IN RITARDO] {x['ora_ita']} {x['campionato']} | {x['partita']} -> {x['esito']} @{x['quota']} su Bet365 "
+          f"| quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
+print("Conferme informative (valore da verificare: giocale solo se trovi almeno la quota minima):")
+gia = {(x["partita"], x["esito"]) for x in b365}
+for x in [y for y in out if (y["partita"], y["esito"]) not in gia]:
     tag = "NUOVA" if x["nuova"] else "gia' segnalata"
     print(f"[{tag}] {x['ora_ita']} {x['campionato']} | {x['partita']} -> {x['esito']} {x['prob']}% min {x['minima']} fiducia {x['fiducia']} {x['stake']}u")
     print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")

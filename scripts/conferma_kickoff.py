@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
+from abs_analyzer.scanner import bet365_in_ritardo
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live_matches, next_matches, parse_comparison
 
@@ -40,7 +41,7 @@ except Exception as e:
     print("tabella Live non disponibile:", e)
 
 rank = {"alta": 0, "media": 1, "bassa": 2}
-out, scarse, errori, bassa_quota = [], 0, 0, []
+out, scarse, errori, bassa_quota, b365 = [], 0, 0, [], []
 for cid, m in cands.items():
     try:
         a = analyze(MatchSnapshot.model_validate(parse_comparison(fetch_comparison(cid))), Settings())
@@ -48,6 +49,8 @@ for cid, m in cands.items():
         errori += 1
         continue
     pr = a["pronostico_regole"]
+    for c in bet365_in_ritardo(pr):
+        b365.append(dict(m, **c))
     p = pr.get("pronostico_principale")
     if not p or p.get("fiducia") not in ("media", "alta"):
         scarse += 1
@@ -64,12 +67,18 @@ for cid, m in cands.items():
 out.sort(key=lambda x: (rank[x["fiducia"]], -abs(x["sg"]) - abs(x["sr"])))
 ita = (now + timedelta(hours=1)).strftime("%H:%M")
 print(f"Conferma al via {ita} (ora italiana): {len(cands)} partite in partenza controllate su tutti i book, "
-      f"{len(out)} confermate (fiducia media/alta, quota >= {QUOTA_MIN}), {scarse} senza conferma, "
+      f"{len(b365)} giocate BET365 IN RITARDO (verificate), {len(out)} conferme informative (fiducia media/alta, quota >= {QUOTA_MIN}), {scarse} senza conferma, "
       f"{len(bassa_quota)} scartate per quota bassa, {errori} errori")
 if bassa_quota:
     print("    scartate per quota sotto", QUOTA_MIN, ":", "; ".join(bassa_quota))
+b365.sort(key=lambda x: -x["ev"])
+for x in b365:
+    print(f"[BET365 IN RITARDO] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} @{x['quota']} su Bet365 "
+          f"| quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
+gia = {(x["partita"], x["esito"]) for x in b365}
+out = [x for x in out if (x["partita"], x["esito"]) not in gia]
 for x in out:
-    print(f"[CONFERMATA] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} {x['prob']}% fair {x['fair']} "
+    print(f"[INFORMATIVA] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} {x['prob']}% fair {x['fair']} "
           f"min {x['minima']} miglior quota {x['quota']} | fiducia {x['fiducia']} {x['stake']}u")
     print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")
     if x["ritardo"]:

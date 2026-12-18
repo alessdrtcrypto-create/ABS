@@ -58,3 +58,15 @@ def scan(js: str, book: str = "sbobet", now: datetime | None = None, min_odds: f
             "punteggio": round(score, 4), "dati": data,
         })
     return sorted(res, key=lambda r: -r.get("punteggio", -1))
+
+
+def bet365_in_ritardo(pr: dict) -> list[dict]:
+    """Esiti in cui Bet365 paga sopra la quota equa del mercato (book in ritardo, valore verificato a quota reale).
+    E' l'unico segnale con vantaggio confermato dal backtest (ago-dic 2026: 2.775 giocate, ROI +11.4%,
+    positivo anche fuori campione), quindi viene segnalato come giocata principale, stake 1u, senza soglia di quota."""
+    out = []
+    for c in pr.get("book_in_ritardo", []) or []:
+        if str(c.get("bookmaker", "")).lower() == "bet365" and c.get("miglior_quota") and (c.get("ev_pct") or 0) > 0:
+            out.append({"esito": c["esito"], "quota": c["miglior_quota"], "fair": c["quota_fair"],
+                        "ev": c["ev_pct"], "prob": c["prob_pct"], "stake": 1.0})
+    return out

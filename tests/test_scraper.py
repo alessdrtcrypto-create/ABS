@@ -41,3 +41,14 @@ def test_parse_confronto():
     ou = next(q for q in snap.quotes if q.market == "OU")
     assert (ou.open_line, ou.cur_line, ou.cur_a, ou.cur_b) == (2.5, 2.25, 1.88, 2.04)
     assert snap.trends[0].tot == 10 and snap.trends[0].over25 == 4 and snap.trends[0].acx == "MG 1-3"
+
+
+def test_bet365_in_ritardo():
+    from abs_analyzer.scanner import bet365_in_ritardo
+    pr = {"book_in_ritardo": [
+        {"esito": "Casa -0.25 (handicap asiatico)", "miglior_quota": 2.05, "bookmaker": "Bet365", "quota_fair": 1.92, "ev_pct": 6.8, "prob_pct": 52.0},
+        {"esito": "Over 2.5", "miglior_quota": 1.95, "bookmaker": "Sbobet", "quota_fair": 1.90, "ev_pct": 2.6, "prob_pct": 52.6},
+    ]}
+    out = bet365_in_ritardo(pr)
+    assert len(out) == 1 and out[0]["quota"] == 2.05 and out[0]["stake"] == 1.0
+    assert bet365_in_ritardo({}) == []
