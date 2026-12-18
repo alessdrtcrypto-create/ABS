@@ -1,0 +1,62 @@
+Periodo 2026-08-01 - 2026-09-30: 14202 partite con spread e moneyline misurabili
+  CONCORDI           7066 (49.8%)
+  DIVERGENTI           32 ( 0.2%)
+  SOLO SPREAD         389 ( 2.7%)
+  SOLO MONEYLINE     2775 (19.5%)
+  FERMI              3940 (27.7%)
+
+TEST 1 - giocate Bet365 in ritardo per stato del mercato (quota reale Bet365, stake 1)
+  Bet365 in ritardo: tutte                                   n=1817  ROI  +13.2%  t  +6.2  utile  +240.2u
+    giocate sui gol (fuori test)                             n=116   ROI   +8.3%  t  +1.0  utile    +9.7u
+  Bet365 sul risultato: tutte                                n=1701  ROI  +13.6%  t  +6.2  utile  +230.5u
+    CONCORDI                                                 n=1228  ROI  +17.0%  t  +6.6  utile  +208.8u
+      CONCORDI, giocata a favore dei movimenti               n=1226  ROI  +17.2%  t  +6.7  utile  +210.8u
+      CONCORDI, giocata contro i movimenti                   n=2     ROI -100.0%  t  +0.0  utile    -2.0u
+    DIVERGENTI                                               n=4     ROI  +25.5%  t  +0.5  utile    +1.0u
+      DIVERGENTI, giocata dalla parte dello spread           n=4     ROI  +25.5%  t  +0.5  utile    +1.0u
+    SOLO SPREAD                                              n=52    ROI  +21.1%  t  +1.8  utile   +11.0u
+      SOLO SPREAD, a favore                                  n=51    ROI  +22.5%  t  +1.9  utile   +11.5u
+      SOLO SPREAD, contro                                    n=1     ROI  -50.0%  t  +0.0  utile    -0.5u
+    SOLO MONEYLINE                                           n=227   ROI  +13.2%  t  +2.3  utile   +30.0u
+      SOLO MONEYLINE, a favore                               n=202   ROI   +9.6%  t  +1.6  utile   +19.4u
+      SOLO MONEYLINE, contro                                 n=25    ROI  +42.3%  t  +2.5  utile   +10.6u
+    FERMI                                                    n=190   ROI  -10.7%  t  -1.6  utile   -20.3u
+
+TEST 2 - segnale da solo: handicap asiatico alla miglior quota di chiusura (linea Sbobet)
+  CONCORDI: AH lato opposto                                  n=7066  ROI   -5.6%  t  -5.1  utile  -395.7u
+  CONCORDI: AH lato spread                                   n=7066  ROI   +1.2%  t  +1.2  utile   +86.9u
+  DIVERGENTI: AH lato opposto                                n=32    ROI   -8.5%  t  -0.6  utile    -2.7u
+  DIVERGENTI: AH lato spread                                 n=32    ROI   +2.8%  t  +0.2  utile    +0.9u
+  SOLO SPREAD: AH lato opposto                               n=389   ROI   -4.7%  t  -1.0  utile   -18.4u
+  SOLO SPREAD: AH lato spread                                n=389   ROI   -0.8%  t  -0.2  utile    -3.3u
+
+Periodo 2026-10-01 - 2026-12-31: 14495 partite con spread e moneyline misurabili
+  CONCORDI           6985 (48.2%)
+  DIVERGENTI           23 ( 0.2%)
+  SOLO SPREAD         481 ( 3.3%)
+  SOLO MONEYLINE     2888 (19.9%)
+  FERMI              4118 (28.4%)
+
+TEST 1 - giocate Bet365 in ritardo per stato del mercato (quota reale Bet365, stake 1)
+  Bet365 in ritardo: tutte                                   n=958   ROI   +8.0%  t  +2.6  utile   +76.5u
+    giocate sui gol (fuori test)                             n=33    ROI   +4.1%  t  +0.2  utile    +1.3u
+  Bet365 sul risultato: tutte                                n=925   ROI   +8.1%  t  +2.6  utile   +75.2u
+    CONCORDI                                                 n=692   ROI   +9.1%  t  +2.5  utile   +63.2u
+      CONCORDI, giocata a favore dei movimenti               n=689   ROI   +9.3%  t  +2.6  utile   +64.2u
+      CONCORDI, giocata contro i movimenti                   n=3     ROI  -34.0%  t  -0.6  utile    -1.0u
+    DIVERGENTI                                               n=3     ROI  -13.0%  t  -0.2  utile    -0.4u
+      DIVERGENTI, giocata dalla parte dello spread           n=3     ROI  -13.0%  t  -0.2  utile    -0.4u
+    SOLO SPREAD                                              n=46    ROI   -6.6%  t  -0.5  utile    -3.0u
+      SOLO SPREAD, a favore                                  n=46    ROI   -6.6%  t  -0.5  utile    -3.0u
+    SOLO MONEYLINE                                           n=98    ROI   -6.9%  t  -0.8  utile    -6.8u
+      SOLO MONEYLINE, a favore                               n=85    ROI   -3.0%  t  -0.3  utile    -2.5u
+      SOLO MONEYLINE, contro                                 n=13    ROI  -32.8%  t  -1.3  utile    -4.3u
+    FERMI                                                    n=86    ROI  +25.8%  t  +2.4  utile   +22.2u
+
+TEST 2 - segnale da solo: handicap asiatico alla miglior quota di chiusura (linea Sbobet)
+  CONCORDI: AH lato opposto                                  n=6985  ROI   -4.7%  t  -4.3  utile  -331.6u
+  CONCORDI: AH lato spread                                   n=6985  ROI   -0.3%  t  -0.3  utile   -24.0u
+  DIVERGENTI: AH lato opposto                                n=23    ROI   -1.6%  t  -0.1  utile    -0.4u
+  DIVERGENTI: AH lato spread                                 n=23    ROI   -2.9%  t  -0.2  utile    -0.7u
+  SOLO SPREAD: AH lato opposto                               n=481   ROI   +1.0%  t  +0.2  utile    +4.7u
+  SOLO SPREAD: AH lato spread                                n=481   ROI   -5.9%  t  -1.5  utile   -28.4u
