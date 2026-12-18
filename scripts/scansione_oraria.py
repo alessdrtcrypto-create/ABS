@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
-from abs_analyzer.scanner import bet365_in_ritardo, quota_sbobet, scan
+from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, movimenti, quota_sbobet, scan
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_table, match_ids, parse_comparison
 
@@ -34,7 +34,7 @@ for js in tables:
             cands.append(r)
 cands.sort(key=lambda r: -r.get("punteggio", 0))
 cands = cands[:int(sys.argv[2]) if len(sys.argv) > 2 else 80]
-out, b365 = [], []
+out, b365, bloccate = [], [], []
 for r in cands:
     cid = ids.get(r["partita"])
     if not cid:
@@ -47,8 +47,13 @@ for r in cands:
         continue
     pr = a["pronostico_regole"]
     ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
+    mov = movimenti(data)
+    mtxt = mov["testo"] if mov else "movimenti n.d."
     for c in bet365_in_ritardo(pr):
-        b365.append(dict(c, partita=r["partita"], campionato=r["campionato"], ora_ita=ko_it,
+        if contro_movimento(c["esito"], mov):
+            bloccate.append(f"{r['partita']} {c['esito']} @{c['quota']} ({mtxt})")
+            continue
+        b365.append(dict(c, mov=mtxt, partita=r["partita"], campionato=r["campionato"], ora_ita=ko_it,
                          sbobet=quota_sbobet(data, c["esito"]) or "Sbobet n.d."))
     m = pr.get("pronostico_principale")
     if not m:
@@ -57,9 +62,12 @@ for r in cands:
     if q_eff < QUOTA_MIN:
         print(f"scartata per quota bassa: {r['partita']} {m['esito']} @{q_eff}")
         continue
+    if contro_movimento(m["esito"], mov):
+        bloccate.append(f"{r['partita']} {m['esito']} ({mtxt})")
+        continue
     sig = " | ".join(x for x in pr["lettura_segnali"] if "book indipendenti" in x)
     key = r["partita"]
-    out.append(dict(partita=key, sbobet=quota_sbobet(data, m["esito"]) or "Sbobet n.d.", campionato=r["campionato"], ora_ita=ko_it, esito=m["esito"], prob=m["prob_pct"],
+    out.append(dict(partita=key, mov=mtxt, sbobet=quota_sbobet(data, m["esito"]) or "Sbobet n.d.", campionato=r["campionato"], ora_ita=ko_it, esito=m["esito"], prob=m["prob_pct"],
                     minima=m.get("quota_minima"), fiducia=m["fiducia"], stake=m["stake_unita"], segnali=sig,
                     sg=pr["segnale_gol"], sr=pr["segnale_risultato"], nuova=key not in state,
                     alternative=[(c["esito"], c["prob_pct"], c["quota_fair"]) for c in pr["alternative"][:2]],
@@ -79,11 +87,15 @@ b365.sort(key=lambda x: (x["ora_ita"], -x["ev"]))
 for x in b365:
     print(f"[BET365 IN RITARDO] {x['ora_ita']} {x['campionato']} | {x['partita']} -> {x['esito']} @{x['quota']} su Bet365 "
           f"| {x['sbobet']} | quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
+    print(f"    movimenti: {x['mov']}")
+if bloccate:
+    print("Bloccate perche' contro il movimento concorde di spread e 1X2:", "; ".join(bloccate))
 print("Conferme informative (valore da verificare: giocale solo se trovi almeno la quota minima):")
 gia = {(x["partita"], x["esito"]) for x in b365}
 for x in [y for y in out if (y["partita"], y["esito"]) not in gia]:
     tag = "NUOVA" if x["nuova"] else "gia' segnalata"
     print(f"[{tag}] {x['ora_ita']} {x['campionato']} | {x['partita']} -> {x['esito']} {x['prob']}% min {x['minima']} | {x['sbobet']} | fiducia {x['fiducia']} {x['stake']}u")
+    print(f"    movimenti: {x['mov']}")
     print(f"    segnale gol {x['sg']:+.2f} risultato {x['sr']:+.2f} | {x['segnali']}")
     if x["alternative"]: print("    alternative:", x["alternative"])
     if x["book_in_ritardo"]: print("    book in ritardo:", x["book_in_ritardo"])

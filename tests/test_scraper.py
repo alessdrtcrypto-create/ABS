@@ -68,3 +68,30 @@ def test_quota_sbobet():
     assert quota_sbobet(data, "Under 3.5").startswith("Sbobet linea 2.75")
     assert quota_sbobet(data, "X") == "Sbobet @3.8"
     assert quota_sbobet(data, "Goal") is None
+
+
+def test_movimenti_e_contro_movimento():
+    from abs_analyzer.scanner import contro_movimento, movimenti
+
+    def q(bk, mk, ol, oa, od, ob, cl, ca, cd, cb):
+        return {"bookmaker": bk, "market": mk, "period": "FT", "open_line": ol, "open_a": oa, "open_draw": od,
+                "open_b": ob, "cur_line": cl, "cur_a": ca, "cur_draw": cd, "cur_b": cb}
+    # mercato che si sposta verso casa su spread e 1X2
+    data = {"quotes": [q("Sbobet", "AH", 0.0, 1.95, None, 1.95, -0.25, 1.95, None, 1.95),
+                       q("12bet", "AH", 0.0, 1.95, None, 1.95, -0.25, 1.90, None, 2.00),
+                       q("Sbobet", "1X2", None, 2.6, 3.2, 2.8, None, 2.3, 3.3, 3.2),
+                       q("Avg", "1X2", None, 2.6, 3.2, 2.8, None, 5.0, 3.3, 1.5)]}
+    m = movimenti(data)
+    assert m["stato"] == "concordi" and m["spread"] > 0.1 and m["moneyline"] > 2
+    assert "casa" in m["testo"]
+    assert contro_movimento("Ospite +0.25 (handicap asiatico)", m)
+    assert contro_movimento("2", m) and contro_movimento("X2", m)
+    assert not contro_movimento("Casa -0.25 (handicap asiatico)", m)
+    assert not contro_movimento("Over 2.5", m)
+    assert not contro_movimento("Ospite +0.25", None)
+    # mercato fermo: nessun blocco
+    fermo = {"quotes": [q("Sbobet", "AH", 0.0, 1.95, None, 1.95, 0.0, 1.95, None, 1.95),
+                        q("Sbobet", "1X2", None, 2.6, 3.2, 2.8, None, 2.6, 3.2, 2.8)]}
+    mf = movimenti(fermo)
+    assert mf["stato"] == "fermi" and not contro_movimento("2", mf)
+    assert movimenti({"quotes": []}) is None

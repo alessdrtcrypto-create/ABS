@@ -95,3 +95,75 @@ def quota_sbobet(data: dict, esito: str) -> str | None:
         q = sb["1X2"]
         return f"Sbobet @{ {'1': q['cur_a'], 'X': q['cur_draw'], '2': q['cur_b']}[esito] }"
     return None
+
+
+# ------------------------------------------------------------------ movimenti spread / moneyline
+_CLONI = {"crown"}  # stesso fornitore di 188bet: contato una volta sola
+SOGLIA_SPREAD, SOGLIA_1X2 = 0.10, 2.0
+
+
+def _fair2(a, b):
+    if not a or not b or a <= 1 or b <= 1:
+        return None
+    return (1 / a) / (1 / a + 1 / b)
+
+
+def _fair3(a, x, b):
+    if not a or not x or not b or min(a, x, b) <= 1:
+        return None
+    s = 1 / a + 1 / x + 1 / b
+    return (1 / a / s, 1 / x / s, 1 / b / s)
+
+
+def movimenti(data: dict) -> dict | None:
+    """Variazione dall'apertura dello spread (handicap asiatico, in gol di supremazia casa) e della moneyline
+    (1X2, prob. equa 1 meno prob. equa 2, in punti percentuali): mediana tra i book, escluso Avg e i cloni.
+    Stessa misura del backtest scripts/backtest_divergenza.py."""
+    import statistics
+    ds, dm = [], []
+    for q in data.get("quotes", []):
+        bk = str(q.get("bookmaker", "")).lower()
+        if q.get("period", "FT") != "FT" or bk.startswith("avg") or bk in _CLONI:
+            continue
+        if q.get("market") == "AH" and q.get("open_line") is not None and q.get("cur_line") is not None:
+            po, pc = _fair2(q.get("open_a"), q.get("open_b")), _fair2(q.get("cur_a"), q.get("cur_b"))
+            if po is not None and pc is not None:
+                ds.append((-q["cur_line"] + 4.5 * (pc - 0.5)) - (-q["open_line"] + 4.5 * (po - 0.5)))
+        elif q.get("market") == "1X2":
+            po = _fair3(q.get("open_a"), q.get("open_draw"), q.get("open_b"))
+            pc = _fair3(q.get("cur_a"), q.get("cur_draw"), q.get("cur_b"))
+            if po and pc:
+                dm.append(((pc[0] - pc[2]) - (po[0] - po[2])) * 100)
+    if not ds or not dm:
+        return None
+    dS, dM = statistics.median(ds), statistics.median(dm)
+    ns, nm = abs(dS) >= SOGLIA_SPREAD, abs(dM) >= SOGLIA_1X2
+    if ns and nm:
+        stato = "concordi" if dS * dM > 0 else "DIVERGENTI"
+    else:
+        stato = "solo spread" if ns else ("solo 1X2" if nm else "fermi")
+
+    def d(x, soglia, unita):
+        if abs(x) < soglia:
+            return f"fermo ({x:+.2f}{unita})" if unita == " gol" else f"fermo ({x:+.1f}{unita})"
+        return f"-> {'casa' if x > 0 else 'ospite'} ({x:+.2f}{unita})" if unita == " gol" \
+            else f"-> {'casa' if x > 0 else 'ospite'} ({x:+.1f}{unita})"
+    testo = f"spread {d(dS, SOGLIA_SPREAD, ' gol')}, 1X2 {d(dM, SOGLIA_1X2, ' pp')}: {stato}"
+    return {"spread": round(dS, 3), "moneyline": round(dM, 2), "stato": stato, "testo": testo}
+
+
+def lato_esito(esito: str) -> int | None:
+    """+1 se l'esito punta sulla squadra di casa, -1 sull'ospite, None se non è un esito sul risultato."""
+    if esito.startswith("Casa ") or esito in ("1", "1X"):
+        return 1
+    if esito.startswith("Ospite ") or esito in ("2", "X2"):
+        return -1
+    return None
+
+
+def contro_movimento(esito: str, mov: dict | None) -> bool:
+    """True se spread e 1X2 si sono mossi entrambi (concordi) nella direzione opposta all'esito.
+    Backtest ago-dic 2026: puntare contro il movimento concorde ha reso -5.6% e -4.7% (circa 7.000 partite per
+    periodo), quindi queste giocate non vengono segnalate."""
+    sd = lato_esito(esito)
+    return bool(mov and sd and mov["stato"] == "concordi" and sd * mov["spread"] < 0)
