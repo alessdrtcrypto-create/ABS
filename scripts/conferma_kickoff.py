@@ -93,7 +93,11 @@ for x in b365:
     print(f"    movimenti: {x['mov']}")
 # notifica parallela ntfy: solo le giocate Bet365 che passano tutti i controlli alle quote di chiusura
 for x in b365:
-    titolo, corpo = testo_giocata(dict(x, ora_ita=ita))
+    try:  # orario d'inizio della partita (ora italiana), non quello dell'esecuzione
+        ko_ita = (datetime.fromisoformat(x["kickoff"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
+    except (KeyError, ValueError, AttributeError):
+        ko_ita = f"{ita} ({x.get('fonte', 'in corso')})"
+    titolo, corpo = testo_giocata(dict(x, ora_ita=ko_ita))
     print(f"    ntfy {x['partita']}: {invia_ntfy(titolo, corpo, tags=['soccer', 'white_check_mark'])}")
 gia = {(x["partita"], x["esito"]) for x in b365}
 out = [x for x in out if (x["partita"], x["esito"]) not in gia]
