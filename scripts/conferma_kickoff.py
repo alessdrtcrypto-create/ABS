@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
 from abs_analyzer.engine import analyze
 from abs_analyzer.scanner import bet365_in_ritardo, contro_movimento, lettura_spread_total, movimenti, quota_sbobet, under_bloccato
+from abs_analyzer.notify import invia_ntfy, testo_giocata
 from abs_analyzer.schemas import MatchSnapshot
 from abs_analyzer.scraper import fetch_comparison, fetch_live, fetch_table, live_matches, next_matches, parse_comparison
 
@@ -90,6 +91,10 @@ for x in b365:
     print(f"[BET365 IN RITARDO] {x['campionato']} | {x['partita']} ({x['fonte']}) -> {x['esito']} @{x['quota']} su Bet365 "
           f"| {x['sbobet']} | quota equa {x['fair']} EV {x['ev']:+.1f}% prob {x['prob']}% | stake {x['stake']}u")
     print(f"    movimenti: {x['mov']}")
+# notifica parallela ntfy: solo le giocate Bet365 che passano tutti i controlli alle quote di chiusura
+for x in b365:
+    titolo, corpo = testo_giocata(dict(x, ora_ita=ita))
+    print(f"    ntfy {x['partita']}: {invia_ntfy(titolo, corpo, tags=['soccer', 'white_check_mark'])}")
 gia = {(x["partita"], x["esito"]) for x in b365}
 out = [x for x in out if (x["partita"], x["esito"]) not in gia]
 for x in out:

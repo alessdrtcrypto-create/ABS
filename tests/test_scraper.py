@@ -111,3 +111,13 @@ def test_lettura_spread_total():
     lt2 = lettura_spread_total(data2)
     assert lt2["tendenza"] is None and not under_bloccato("Under 2.25", lt2)
     assert lettura_spread_total({"quotes": []}) is None
+
+
+def test_ntfy(monkeypatch):
+    from abs_analyzer.notify import invia_ntfy, testo_giocata
+    monkeypatch.delenv("NTFY_TOPIC", raising=False)
+    assert invia_ntfy("t", "m") == "non configurato"
+    t, c = testo_giocata({"partita": "A - B", "ora_ita": "15:00", "esito": "Casa -0.25", "quota": 2.05,
+                          "sbobet": "Sbobet @1.95", "fair": 1.92, "ev": 6.8, "prob": 52.0, "stake": 1.0,
+                          "campionato": "Serie A", "mov": "spread -> casa"})
+    assert t == "ABS 15:00 A - B" and "Casa -0.25 @2.05 su Bet365" in c and "Sbobet @1.95" in c and "EV +6.8%" in c
