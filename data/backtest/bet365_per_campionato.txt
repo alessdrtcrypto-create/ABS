@@ -1,0 +1,7 @@
+  TUTTE       ago-set: n=1817  ROI  +13.2% t +6.2 | ott-dic: n=958   ROI   +8.0% t +2.6 | tot: n=0
+  principali  ago-set: n=920   ROI   +9.2% t +3.0 | ott-dic: n=474   ROI   +2.1% t +0.5 | tot: n=1394  ROI   +6.8% t +2.7
+  minori      ago-set: n=339   ROI  +14.3% t +2.9 | ott-dic: n=220   ROI  +17.7% t +2.9 | tot: n=559   ROI  +15.6% t +4.1
+  coppe       ago-set: n=173   ROI  +17.6% t +2.5 | ott-dic: n=91    ROI  +11.8% t +1.2 | tot: n=264   ROI  +15.6% t +2.8
+  giovanili   ago-set: n=171   ROI  +27.2% t +4.0 | ott-dic: n=87    ROI   +2.1% t +0.2 | tot: n=258   ROI  +18.7% t +3.3
+  femminili   ago-set: n=127   ROI   +9.0% t +1.2 | ott-dic: n=61    ROI   +5.3% t +0.5 | tot: n=188   ROI   +7.8% t +1.2
+  amichevoli  ago-set: n=87    ROI  +21.8% t +2.3 | ott-dic: n=25    ROI  +47.4% t +3.1 | tot: n=112   ROI  +27.5% t +3.3
