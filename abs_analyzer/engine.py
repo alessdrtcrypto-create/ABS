@@ -307,6 +307,8 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
     ou_books = []
     for b in books:
         r = b.get("OU")
+        if settings.dedup_clones and b.name in clones:
+            continue
         if r and r.cu.complete("OU") and r.cu.line - (live.goals if live else 0) > 0:
             f = fit_lambdas(total_line=r.cu.line - (live.goals if live else 0), q_over=_q_two_way(r.cu), rho=rho)
             if f:
@@ -324,9 +326,13 @@ def analyze(snapshot: MatchSnapshot, settings: Optional[Settings] = None, stats:
         f_op = scale(_fit_side(b, "op", rho, default_total / f_rem))
         f_cu = _fit_side(b, "cu", rho, default_total, live)
         book_fits[b.name] = (f_op, f_cu, _book_weight(b))
-        if f_cu:
+        if settings.dedup_clones and b.name in clones:
+            f_cu_cons = f_op_cons = None  # stesso fornitore di un altro book: fuori dal consenso
+        else:
+            f_cu_cons, f_op_cons = f_cu, f_op
+        if f_cu_cons:
             fits_cu.append((f_cu, _book_weight(b)))
-        if f_op:
+        if f_op_cons:
             fits_op.append((f_op, _book_weight(b)))
         if f_op and f_cu:
             entry["gol_attesi"] = {

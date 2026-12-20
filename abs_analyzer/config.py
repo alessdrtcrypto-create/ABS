@@ -29,6 +29,9 @@ class Settings:
     history_dir: str = field(default_factory=lambda: os.environ.get("ABS_HISTORY_DIR", "data/history"))
     registry_path: str = field(default_factory=lambda: os.environ.get("ABS_REGISTRY", "data/registro.json"))
     # Mercati da non proporre mai nel pronostico (preferenza dell'utente). Separati da virgola; "" = nessuno.
+    # Book clonati (quote identiche, stesso fornitore, es. Crown = 188bet): se True contano una volta sola anche
+    # nella quota equa di consenso. Sperimentale: da adottare solo se il backtest lo conferma.
+    dedup_clones: bool = field(default_factory=lambda: os.environ.get("ABS_DEDUP_CLONI", "0") == "1")
     excluded_markets: tuple = field(default_factory=lambda: tuple(
         m.strip().lower() for m in os.environ.get("ABS_EXCLUDE_MARKETS", "multigol").split(",") if m.strip()))
 
