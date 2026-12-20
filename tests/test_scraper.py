@@ -121,3 +121,19 @@ def test_ntfy(monkeypatch):
                           "sbobet": "Sbobet @1.95", "fair": 1.92, "ev": 6.8, "prob": 52.0, "stake": 1.0,
                           "campionato": "Serie A", "mov": "spread -> casa"})
     assert t == "ABS 15:00 A - B" and "Casa -0.25 @2.05 su Bet365" in c and "Sbobet @1.95" in c and "EV +6.8%" in c
+
+
+def test_registra_giocate_interpreta():
+    import importlib.util
+    from abs_analyzer.notify import quota_minima, testo_giocata
+    spec = importlib.util.spec_from_file_location("rg", "scripts/registra_giocate.py")
+    rg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rg)
+    x = {"partita": "A - B", "ora_ita": "15:00", "esito": "Under 2.75", "quota": 1.95, "sbobet": "Sbobet @1.80",
+         "fair": 1.83, "ev": 6.6, "prob": 54.6, "stake": 1.0, "campionato": "Serie A", "mov": "fermi", "id": "abc123"}
+    t, c = testo_giocata(x)
+    assert f"almeno @{quota_minima(1.83)}" in c and quota_minima(1.83) == 1.86
+    g = rg.interpreta({"title": t, "message": c, "time": 1766242800})
+    assert g["rif"] == "abc123" and g["esito"] == "Under 2.75" and g["quota"] == 1.95 and g["fair"] == 1.83
+    assert g["ev"] == 6.6 and g["campionato"] == "Serie A" and g["partita"] == "A - B" and g["sbobet"] == "Sbobet @1.80"
+    assert rg.interpreta({"title": "ABS prova", "message": "ciao", "time": 0}) is None

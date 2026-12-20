@@ -29,13 +29,21 @@ def invia_ntfy(titolo: str, messaggio: str, tags: list[str] | None = None, prior
         return f"errore: {e}"
 
 
+def quota_minima(fair: float) -> float:
+    """Quota sotto la quale la giocata non ha piu' valore: quota equa + 1.5% (soglia del valore verificato)."""
+    return round(fair * 1.015 + 0.004, 2)
+
+
 def testo_giocata(x: dict) -> tuple[str, str]:
     """Titolo e corpo della notifica ntfy per una giocata Bet365 confermata alla chiusura."""
     titolo = f"ABS {x.get('ora_ita', '')} {x['partita']}".strip()
     righe = [f"{x['esito']} @{x['quota']} su Bet365",
              f"{x.get('sbobet') or 'Sbobet n.d.'} | quota equa {x['fair']} | EV {x['ev']:+.1f}% | prob {x['prob']}%",
              f"Stake {x.get('stake', 1.0)}u | {x.get('campionato', '')}"]
+    righe.append(f"Gioca solo se trovi almeno @{quota_minima(x['fair'])} (sotto non c'e' piu' valore)")
     if x.get("mov"):
         righe.append(f"Movimenti: {x['mov']}")
     righe.append("Confermata alle quote di chiusura: passa tutti i controlli.")
+    if x.get("id"):
+        righe.append(f"rif: {x['id']}")
     return titolo, "\n".join(righe)
