@@ -21,7 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-from abs_analyzer.scraper import _calls  # noqa: E402
+from abs_analyzer.config import Settings  # noqa: E402
+from abs_analyzer.engine import analyze  # noqa: E402
+from abs_analyzer.poisson import ah_home_shares, ou_over_shares, score_matrix  # noqa: E402
+from abs_analyzer.schemas import MatchSnapshot  # noqa: E402
+from abs_analyzer.scraper import _calls, fetch_comparison, parse_comparison  # noqa: E402
 from archivio_scarica import LAST1_ARGS, fetch_last  # noqa: E402
 from backtest import esito_frazione  # noqa: E402
 
@@ -53,6 +57,48 @@ def interpreta(m: dict) -> dict | None:
             "fair": float(fair.group(1)) if fair else None, "ev": float(ev.group(1)) if ev else None,
             "prob": float(prob.group(1)) if prob else None, "campionato": camp.group(1).strip() if camp else "",
             "sbobet": sbo.group(1).strip() if sbo else "", "ts": m["time"]}
+
+
+def verifica_chiusura(rif: str, esito: str, quota: float) -> dict | None:
+    """Rilegge la pagina di confronto a partita iniziata (quote di chiusura finali) e misura se la giocata
+    notificata prima del via era ancora valida al fischio d'inizio."""
+    es = esito.replace(" (handicap asiatico)", "")
+    m = re.match(r"(Casa|Ospite|Over|Under) ([+-]?[\d.]+)$", es)
+    if not m:
+        return None
+    lato, x = m.group(1), float(m.group(2))
+    data = parse_comparison(fetch_comparison(rif))
+    a = analyze(MatchSnapshot.model_validate(data), Settings())
+    mod = a.get("modello") or {}
+    ga = mod.get("gol_attesi_consenso_cu") or {}
+    if not ga.get("casa") or not ga.get("ospite"):
+        return None
+    mat = score_matrix(ga["casa"], ga["ospite"], rho=mod.get("rho_dixon_coles") or 0.0)
+    mercato = "AH" if lato in ("Casa", "Ospite") else "OU"
+    if mercato == "AH":
+        linea_casa = x if lato == "Casa" else -x
+        A, B = ah_home_shares(mat, linea_casa)
+        if lato == "Ospite":
+            A, B = B, A
+    else:
+        linea_casa = x
+        A, B = ou_over_shares(mat, x)
+        if lato == "Under":
+            A, B = B, A
+    if not A:
+        return None
+    fair = 1 + B / A
+    b365 = None
+    for q in data.get("quotes", []):
+        if str(q.get("bookmaker", "")).lower() == "bet365" and q.get("market") == mercato and q.get("period", "FT") == "FT" \
+                and q.get("cur_line") is not None and abs(q["cur_line"] - linea_casa) < 1e-9:
+            b365 = q["cur_a"] if lato in ("Casa", "Over") else q["cur_b"]
+    ev_presa = (A * (quota - 1) - B) * 100
+    out = {"quota_equa_finale": round(fair, 3), "bet365_finale": b365,
+           "ev_quota_presa_pct": round(ev_presa, 2),
+           "ancora_valida": ev_presa >= 1.5,
+           "clv_su_bet365_pct": round((quota / b365 - 1) * 100, 2) if b365 else None}
+    return out
 
 
 def bet_id(rif: str, esito: str) -> str:
@@ -125,9 +171,30 @@ def main():
             x["risultato"] = ESITO_DA_FRAZIONE[f]
             x["note"] += f" | Risultato: {gh}-{ga} (1T {ghh}-{gah})"
             chiuse += 1
+    # verifica alle quote di chiusura finali (una volta sola per giocata, a partita iniziata o finita)
+    verificate = 0
+    for x in reg:
+        if "rif=" not in (x.get("note") or "") or x.get("verifica_chiusura") is not None:
+            continue
+        if "partita iniziata" in x["note"]:
+            continue  # notificata gia' a partita in corso: nessun confronto possibile
+        if x["risultato"] == "in attesa":
+            continue  # aspetta che sia chiusa: la pagina allora mostra di sicuro le quote finali
+        rif = x["note"].split("rif=")[1].split()[0]
+        try:
+            v = verifica_chiusura(rif, x["esito_giocato"], x["quota"])
+        except Exception as e:
+            print(f"verifica chiusura {x['partita']}: {e}")
+            continue
+        if v:
+            x["verifica_chiusura"] = v
+            verificate += 1
     path.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n")
     n_att = sum(1 for x in reg if x["risultato"] == "in attesa")
-    print(f"registro giocate: {nuove} nuove da ntfy, {chiuse} chiuse con il risultato, {n_att} in attesa")
+    ver = [x["verifica_chiusura"] for x in reg if x.get("verifica_chiusura")]
+    valide = sum(1 for v in ver if v["ancora_valida"])
+    print(f"registro giocate: {nuove} nuove da ntfy, {chiuse} chiuse con il risultato, {n_att} in attesa, "
+          f"{verificate} verificate alla chiusura finale (in totale {valide}/{len(ver)} ancora valide al via)")
 
 
 if __name__ == "__main__":

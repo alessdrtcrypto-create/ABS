@@ -31,6 +31,9 @@ class Bet(BaseModel):
     risultato: Esito = "in attesa"
     simulata: bool = Field(default=False, description="True = pronostico monitorato senza soldi reali")
     note: Optional[str] = None
+    # verifica alle quote di chiusura finali (giocate notificate prima del via): quota equa finale, quota Bet365
+    # finale sulla stessa linea, valore della quota presa rispetto alla quota equa finale, ancora valida o no
+    verifica_chiusura: Optional[dict] = None
 
 
 def profit(b: Bet) -> Optional[float]:
