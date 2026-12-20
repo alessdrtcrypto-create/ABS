@@ -1,0 +1,21 @@
+Controllo di fedeltà sull'handicap asiatico: {'AH salvate': 1728, 'AH ritrovate': 1627, 'AH in più': 308}
+  ago-set | EV 1.5-5%                                  n=416   ROI   +3.2%  t  +0.7  utile   +13.2u
+  ago-set | EV >=5%                                    n=214   ROI  +13.8%  t  +2.3  utile   +29.5u
+  ago-set | OU Bet365 NUOVE linee                      n=514   ROI   +6.4%  t  +1.7  utile   +32.9u
+  ago-set | OU Bet365 Over                             n=332   ROI   +7.2%  t  +1.5  utile   +23.8u
+  ago-set | OU Bet365 Under                            n=298   ROI   +6.3%  t  +1.2  utile   +18.8u
+  ago-set | OU Bet365 già coperte oggi (1.5/2.5/3.5)   n=116   ROI   +8.3%  t  +1.0  utile    +9.7u
+  ago-set | OU Bet365 linea .25/.75                    n=297   ROI   +1.2%  t  +0.2  utile    +3.5u
+  ago-set | OU Bet365 linea .5                         n=333   ROI  +11.7%  t  +2.4  utile   +39.1u
+  ago-set | OU Bet365 tutte                            n=630   ROI   +6.8%  t  +1.9  utile   +42.6u
+  ott-dic | EV 1.5-5%                                  n=141   ROI  +18.5%  t  +2.5  utile   +26.1u
+  ott-dic | EV >=5%                                    n=84    ROI   +7.1%  t  +0.7  utile    +6.0u
+  ott-dic | OU Bet365 NUOVE linee                      n=192   ROI  +16.0%  t  +2.6  utile   +30.7u
+  ott-dic | OU Bet365 Over                             n=118   ROI  +22.5%  t  +2.8  utile   +26.5u
+  ott-dic | OU Bet365 Under                            n=107   ROI   +5.1%  t  +0.6  utile    +5.5u
+  ott-dic | OU Bet365 già coperte oggi (1.5/2.5/3.5)   n=33    ROI   +4.1%  t  +0.2  utile    +1.3u
+  ott-dic | OU Bet365 linea .25/.75                    n=107   ROI  +23.6%  t  +2.8  utile   +25.2u
+  ott-dic | OU Bet365 linea .5                         n=118   ROI   +5.8%  t  +0.7  utile    +6.8u
+  ott-dic | OU Bet365 tutte                            n=225   ROI  +14.2%  t  +2.4  utile   +32.0u
+  tot | OU Bet365 NUOVE linee                          n=706   ROI   +9.0%  t  +2.8  utile   +63.6u
+  tot | OU Bet365 già coperte oggi (1.5/2.5/3.5)       n=149   ROI   +7.4%  t  +1.0  utile   +11.0u

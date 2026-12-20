@@ -237,6 +237,35 @@ def build_candidates(a: dict, g: float, s: float) -> list[dict]:
                     "ev_pct": ev, "asse": "risultato", "inclinazione": tilt, "coerenza": round(coh, 3),
                     "punteggio": round(prob_score + 1.2 * coh + val, 3), "motivi": why})
 
+    # total line: migliore quota per linea e lato su TUTTE le linee (anche .25/.75/intere), come per l'handicap.
+    # Backtest ago-dic 2026 (scripts/backtest_ou_bet365.py): Bet365 in ritardo sulle linee OU nuove +6.4% / +16.0%.
+    best_ou: dict = {}
+    for q in (a.get("comparazione_e_value") or {}).get("tutte_le_quote", []):
+        if q["mercato"] != "OU" or not q.get("quota_fair_modello") or q.get("linea") is None:
+            continue
+        k = (q["esito"], float(q["linea"]))
+        if k not in best_ou or q["quota"] > best_ou[k]["quota"]:
+            best_ou[k] = q
+    gia = {c["esito"] for c in out}
+    for (side, line), q in best_ou.items():
+        name = f"{'Over' if side == 'over' else 'Under'} {line:g}"
+        if name in gia:
+            continue
+        fair = q["quota_fair_modello"]
+        p_eq = 1 / fair
+        tilt = 1.0 if side == "over" else -1.0
+        coh = tilt * g
+        ev = q["ev_pct"]
+        prob_score = _clip(1 - abs(p_eq - 0.6) / 0.2)
+        val = _clip(ev * 0.15, -0.3, 0.6) if ev > 0 else (-0.3 if ev < -4 else 0.0)
+        why = [f"miglior quota {q['quota']} ({q['bookmaker']}), quota equa {fair}, valore atteso {ev:+.1f}%"]
+        if abs(g) >= 0.15:
+            why.insert(0, f"{'coerente' if coh > 0 else 'in contrasto'} con il segnale {'piu' if g > 0 else 'meno'} gol ({g:+.2f})")
+        out.append({"mercato": "Under/Over linea asiatica", "esito": name, "prob_pct": round(p_eq * 100, 1),
+                    "quota_fair": fair, "quota_minima": round(fair * 1.02, 2), "miglior_quota": q["quota"],
+                    "bookmaker": q["bookmaker"], "ev_pct": ev, "asse": "gol", "inclinazione": tilt,
+                    "coerenza": round(coh, 3), "punteggio": round(prob_score + 1.2 * coh + val, 3), "motivi": why})
+
     # mercati suggeriti da ACX non coperti sopra (1° tempo, 2° tempo, squadre)
     for name, x in acx.items():
         if any(c["esito"] == name for c in out):
@@ -295,7 +324,7 @@ def rule_based_pick(a: dict, two: Optional[dict] = None) -> dict:
 
     # 2) altrimenti il miglior esito coerente, preferendo quote non visibili (da verificare) a quote senza valore
     def eligible(c):
-        if c["mercato"] in ("ACX", "Handicap asiatico") or not playable(c):
+        if c["mercato"] in ("ACX", "Handicap asiatico", "Under/Over linea asiatica") or not playable(c):
             return False
         if c["prob_pct"] < 60 or c["coerenza"] < -0.25:
             return False
@@ -335,9 +364,9 @@ def rule_based_pick(a: dict, two: Optional[dict] = None) -> dict:
     for c in ranked:
         if c["esito"] in seen or c["prob_pct"] < 50 or c["coerenza"] < -0.25:
             continue
-        if c["valore"] == "assente" and c["mercato"] != "Handicap asiatico":
+        if c["valore"] == "assente" and c["mercato"] not in ("Handicap asiatico", "Under/Over linea asiatica"):
             continue
-        if c["mercato"] == "Handicap asiatico" and c["valore"] != "verificato":
+        if c["mercato"] in ("Handicap asiatico", "Under/Over linea asiatica") and c["valore"] != "verificato":
             continue
         if c["asse"] == "risultato" and (conv or abs(s) < 0.3 or c["coerenza"] <= 0):
             continue
