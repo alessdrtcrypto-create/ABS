@@ -1,0 +1,12 @@
+ago-set
+  metodo attuale (consenso)                    n=1817  ROI  +13.2%  t +6.2
+    confermata da Sbobet                       n=630   ROI   +9.2%  t +2.6
+    NON confermata da Sbobet                   n=82    ROI   +7.8%  t +0.8
+    Sbobet su altra linea / assente            n=1105  ROI  +15.9%  t +5.7
+  variante SOLO SBOBET (>=1.5% sopra)          n=1450  ROI   +4.8%  t +2.0
+ott-dic
+  metodo attuale (consenso)                    n=958   ROI   +8.0%  t +2.6
+    confermata da Sbobet                       n=179   ROI  +14.8%  t +2.2
+    NON confermata da Sbobet                   n=23    ROI   -0.6%  t -0.0
+    Sbobet su altra linea / assente            n=756   ROI   +6.6%  t +1.9
+  variante SOLO SBOBET (>=1.5% sopra)          n=691   ROI   +7.7%  t +2.2
