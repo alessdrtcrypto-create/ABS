@@ -1,0 +1,60 @@
+# Progetto ABS: istruzioni permanenti e lezioni imparate
+
+Questo file viene letto da ogni sessione di lavoro sul progetto (anche quelle programmate). Contiene le regole
+dell'utente e le lezioni imparate dagli errori: va aggiornato ogni volta che si scopre un errore o si fa un test.
+
+## Regole dell'utente
+- Rispondere sempre in italiano.
+- Mai proporre Multigol. L'utente preferisce Over/Under e handicap a pareggio e NoGoal.
+- Dare sempre un livello di fiducia.
+- Le giocate sono prove simulate, registrate in `data/registro.json`.
+- "Cerca i risultati..." = cercare sul web e chiudere le giocate nel registro.
+
+## Il metodo (stato attuale)
+- Giocata principale verificata: **Bet365 in ritardo**. Bet365 paga sopra la quota equa del consenso di tutti i
+  book (Sbobet, Crown, 188bet, 12bet, 18bet, Bet365, pesati per categoria) alle quote di chiusura.
+  Vale per l'handicap asiatico e per l'Over/Under su tutte le linee.
+- Blocchi: niente giocate contro il movimento concorde di spread e 1X2; niente Under con favorito netto
+  (0.75-1.25 gol) e linea gol <= 2.25.
+- Notifiche ntfy solo per le giocate Bet365 confermate al via, a partita non iniziata, con la quota minima.
+- Il registro automatico (`scripts/registra_giocate.py`, ogni ora alle :52) registra e chiude le giocate e le
+  verifica alle quote di chiusura finali.
+- Revisione settimanale: `scripts/revisione.py`.
+
+## Disciplina dei test (obbligatoria)
+- Una regola nuova si adotta solo se il criterio è fissato PRIMA di guardare i risultati, se è positiva nel
+  periodo di scoperta (agosto-settembre) e se resta positiva nella verifica fuori campione (ottobre-dicembre, poi
+  i mesi nuovi). Scrivere il criterio nel docstring dello script prima di lanciarlo.
+- Mai cambiare il metodo per una giornata o una settimana storta: servono centinaia di giocate.
+- Ogni test va salvato in `scripts/` con il risultato in `data/backtest/`, anche quando la regola fallisce.
+
+## Lezioni imparate (errori e test falliti)
+1. **Hash dei book che cambiano** (dicembre 2026): il sito cambia periodicamente gli indirizzi delle tabelle.
+   Si leggono dinamicamente dal menu di nextgame.html (`book_hash`). Se tutto dà 404, controllare prima questo.
+2. **Regole proposte troppo adattate ai dati**: solo book in ritardo, niente Sbobet/12bet e stake proporzionato
+   all'EV avevano +13.8% in agosto-settembre ma solo +4.7% fuori campione. Non adottate. Lezione: il periodo di
+   scoperta sovrastima sempre.
+3. **"Valore da verificare" illusorio**: il ROI calcolato alla quota minima non è reale; il modello coincide con il
+   mercato (Brier 0.2139 contro 0.2140). Vantaggio solo dove un book paga sopra la quota equa.
+4. **Movimenti delle quote**: da soli non danno vantaggio oltre la quota di chiusura. La divergenza spread/1X2 è
+   rarissima (0.2%). Andare contro il movimento concorde perde circa il 5% (da qui il blocco).
+5. **Sbobet come unico riferimento**: rende meno del consenso (+4.8%/+7.7% contro +13.2%/+8.0%). Come conferma
+   aggiuntiva non migliora in modo stabile. Il consenso di più book è più stabile del singolo book migliore.
+6. **Over/Under solo su 4 linee .5**: le giocate Bet365 erano quasi tutte sullo spread. Estese a tutte le linee
+   OU (+6.4% / +16.0% fuori campione).
+7. **Orari delle attività programmate**: un orario al minuto 0 veniva spostato di circa 10 minuti, quindi le
+   conferme arrivavano a partita iniziata. Usare minuti non tondi (:58, :13, :28, :43) e controllare
+   `last_fired_at`.
+8. **Sessioni programmate nuove**: non possono fare push (403). Per salvare dati serve la sessione persistente
+   del registro (:52).
+9. **Notifiche a partita iniziata**: la pagina di confronto mostra ancora le quote pre-partita, ma l'utente non può
+   più giocarle. Su ntfy non si inviano.
+10. **Categorie di campionato**: nessuna da escludere. Bet365 è più in ritardo nelle serie minori e nelle coppe.
+11. **Crown = 188bet** (quote identiche): nel consenso contano due volte. Test in corso con l'opzione
+    `ABS_DEDUP_CLONI`. Aggiornare questa riga con l'esito.
+
+## Da fare / da ricontrollare
+- Ogni mese: riscaricare l'archivio dei giorni nuovi (`scripts/archivio_scarica.py`) e rifare la verifica di
+  Bet365 in ritardo, spread e OU, sui mesi nuovi (fuori campione vero).
+- Da metà gennaio 2027: misura del vantaggio di giocare su Sbobet prima della chiusura (`data/quote50`).
+- Dopo 2-3 settimane di registro: quante giocate perdono valore tra la notifica e il via (`verifica_chiusura`).
