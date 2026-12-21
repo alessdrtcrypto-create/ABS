@@ -57,8 +57,17 @@ dell'utente e le lezioni imparate dagli errori: va aggiornato ogni volta che si 
     media: e' soprattutto una correzione di metodo.
 12. **Processi lunghi in background**: il computer cloud puo' riavviarsi di notte e interromperli. Lanciarli come
     attivita' tracciata e renderli riprendibili (backtest.py salta i giorni gia' fatti).
+13. **Segnali Bet365 spariti prima del via** (21 dic 2026): su 3 giorni, 57 segnali delle :52 su 76 spariscono in
+    chiusura, quasi sempre perche' Bet365 si corregge. Resa provvisoria +43% (47 partite, molto fortunata e non
+    ripetibile), valore +6.5% contro la chiusura, come i confermati. NON adottato: criterio in
+    `scripts/backtest_segnali_spariti.py` (almeno 200 spariti dal 22/12). Dubbio aperto: la quota mostrata dal sito
+    potrebbe non essere piu' disponibile su Bet365; va controllata dal vivo.
+14. **Resoconti incompleti**: "nessuna giocata" va detto distinguendo i segnali delle :50 dalle conferme al via, e
+    citando i segnali spariti.
 
 ## Da fare / da ricontrollare
+- Quando gli spariti dal 22/12 arrivano a 200 (e comunque alla verifica del 20 gennaio): rilanciare
+  `scripts/backtest_segnali_spariti.py` e applicare il criterio scritto nel docstring.
 - Ogni mese: riscaricare l'archivio dei giorni nuovi (`scripts/archivio_scarica.py`) e rifare la verifica di
   Bet365 in ritardo, spread e OU, sui mesi nuovi (fuori campione vero).
 - Da metà gennaio 2027: misura del vantaggio di giocare su Sbobet prima della chiusura (`data/quote50`).

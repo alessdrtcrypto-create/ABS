@@ -1,0 +1,107 @@
+partite con rilevazione entro 60 minuti dal via: 678, finite e abbinate 668, errori 0 []
+
+SCOPERTA (fino al 21/12/2026)
+  confermati  n=19   valore contro chiusura   +6.4% (t +6.4)   ROI  +22.7% (t +1.1)   utile +4.31u
+  spariti     n=57   valore contro chiusura   +6.5% (t +9.1)   ROI  +43.2% (t +4.3)   utile +24.61u
+  nuovi       n=10   valore contro chiusura n.d.               ROI  +25.8% (t +1.0)   utile +2.58u
+
+SCOPERTA senza le 2 partite gia' note
+  confermati  n=19   valore contro chiusura   +6.4% (t +6.4)   ROI  +22.7% (t +1.1)   utile +4.31u
+  spariti     n=55   valore contro chiusura   +6.4% (t +8.7)   ROI  +43.3% (t +4.2)   utile +23.82u
+  nuovi       n=10   valore contro chiusura n.d.               ROI  +25.8% (t +1.0)   utile +2.58u
+
+  giorno 2026-12-19
+  confermati  n=10   valore contro chiusura   +7.0% (t +4.5)   ROI  +36.3% (t +1.2)   utile +3.63u
+  spariti     n=19   valore contro chiusura   +7.6% (t +6.6)   ROI  +50.5% (t +3.3)   utile +9.59u
+  nuovi       n=2    valore contro chiusura n.d.               ROI   +0.0% (t +0.0)   utile +0.00u
+
+  giorno 2026-12-20
+  confermati  n=9    valore contro chiusura   +5.7% (t +4.5)   ROI   +7.6% (t +0.3)   utile +0.68u
+  spariti     n=36   valore contro chiusura   +5.8% (t +6.1)   ROI  +39.5% (t +2.9)   utile +14.23u
+  nuovi       n=8    valore contro chiusura n.d.               ROI  +32.2% (t +1.2)   utile +2.58u
+
+  giorno 2026-12-21
+  confermati  n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+  spariti     n=2    valore contro chiusura   +8.6% (t +2.3)   ROI  +39.0% (t +1.0)   utile +0.78u
+  nuovi       n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+
+  mercato AH
+  confermati  n=15   valore contro chiusura   +5.7% (t +5.4)   ROI  +17.2% (t +0.7)   utile +2.58u
+  spariti     n=30   valore contro chiusura   +7.2% (t +8.3)   ROI  +37.2% (t +2.8)   utile +11.16u
+  nuovi       n=7    valore contro chiusura n.d.               ROI  +36.9% (t +1.0)   utile +2.58u
+
+  mercato OU
+  confermati  n=4    valore contro chiusura   +9.0% (t +3.6)   ROI  +43.2% (t +0.9)   utile +1.73u
+  spariti     n=12   valore contro chiusura   +4.7% (t +4.1)   ROI   +3.8% (t +0.2)   utile +0.46u
+  nuovi       n=3    valore contro chiusura n.d.               ROI   +0.0% (t +0.0)   utile +0.00u
+
+  mercato 1X2
+  confermati  n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+  spariti     n=15   valore contro chiusura n.d.               ROI  +86.5% (t +6.5)   utile +12.98u
+  nuovi       n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+
+VERIFICA (dal 22/12/2026)
+  confermati  n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+  spariti     n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+  nuovi       n=0    valore contro chiusura n.d.               ROI n.d.               utile +0.00u
+
+spariti: Bet365 ha cambiato quota o linea in 54 casi su 57; negli altri si e' mossa la quota equa
+controllo: segnali prima del via gia' salvati allora con lo stesso codice (dal 21/12): 2 su 2
+anticipo mediano sul via: 7 minuti
+  2026-12-19 -7' FC Tokyo U21 - Nagoya Grampus U21 | Casa -0.75 @1.95 EV +3.5% -> in chiusura +6.2% | 5-0 +0.95u
+  2026-12-19 -37' De Red FC - Persela Lamongan | Ospite +0.25 @1.93 EV +9.0% -> in chiusura +10.9% | 0-0 +0.46u
+  2026-12-19 -7' Aksarayspor - Menemen Belediye Spor | Casa -0.75 @1.93 EV +5.5% -> in chiusura +12.5% | 5-1 +0.93u
+  2026-12-19 -7' Aksarayspor - Menemen Belediye Spor | 1 @1.7 EV +2.3% -> in chiusura n.d. | 5-1 +0.70u
+  2026-12-19 -7' Nagaworld FC - Phnom Penh FC | Casa +0.25 @1.83 EV +2.3% -> in chiusura +3.8% | 0-0 +0.42u
+  2026-12-19 -7' Nong Bua Lamphu - Songkhla FC | Casa -0.75 @1.85 EV +1.9% -> in chiusura +4.3% | 1-0 +0.43u
+  2026-12-19 -7' KF Drenica Skenderaj - Gjilani | 2 @2.0 EV +4.8% -> in chiusura n.d. | 0-3 +1.00u
+  2026-12-19 -7' KF Drenica Skenderaj - Gjilani | Ospite -0.25 @1.8 EV +7.2% -> in chiusura +7.6% | 0-3 +0.80u
+  2026-12-19 -7' Belediye Derincespor - Corluspor | Over 3 @1.83 EV +4.2% -> in chiusura +6.6% | 3-0 +0.00u
+  2026-12-19 -7' Belediye Derincespor - Corluspor | Casa -0.75 @1.9 EV +13.6% -> in chiusura +15.3% | 3-0 +0.90u
+  2026-12-19 -7' Belediye Derincespor - Corluspor | 1 @1.7 EV +10.4% -> in chiusura n.d. | 3-0 +0.70u
+  2026-12-19 -37' Boston United - Yeovil Town | 2 @2.4 EV +4.4% -> in chiusura n.d. | 1-3 +1.40u
+  2026-12-19 -37' Somaspor - Kastamonuspor | Over 3.5 @1.88 EV +12.5% -> in chiusura +14.1% | 4-0 +0.88u
+  2026-12-19 -37' St Pryve St Hilaire - Orleans US 45 | Casa +0.75 @2.03 EV +3.3% -> in chiusura +5.7% | 1-1 +1.03u
+  2026-12-19 -7' Billericay Town - AFC Totton | Under 3.25 @1.93 EV +2.5% -> in chiusura +1.3% | 2-2 -1.00u
+  2026-12-19 -7' Zamalek - Young Africans | Ospite +0.75 @2.0 EV +8.3% -> in chiusura +9.6% | 3-1 -1.00u
+  2026-12-19 -7' Al Rayyan - Al Wahda(UAE) | 1 @2.0 EV +3.7% -> in chiusura n.d. | 4-0 +1.00u
+  2026-12-19 -7' Strasbourg W - Paris Saint Germain (W) | Ospite -1.25 @1.95 EV +5.4% -> in chiusura +5.6% | 0-1 -0.50u
+  2026-12-19 -7' Terrassa - Utebo FC | Casa -0.75 @2.0 EV +2.6% -> in chiusura +2.6% | 2-1 +0.50u
+  2026-12-20 -7' V-Varen Nagasaki U21 - Shimizu S-Pulse U21 | 1 @2.88 EV +2.9% -> in chiusura n.d. | 3-1 +1.88u
+  2026-12-20 -7' Sydney FC (W) - Central Coast Mariners (W) | Ospite -0.00 @1.78 EV +2.6% -> in chiusura +1.9% | 0-1 +0.78u
+  2026-12-20 -37' New fair Kuitan - South China AA | Casa +0.50 @2.0 EV +5.6% -> in chiusura +10.1% | 2-1 +1.00u
+  2026-12-20 -7' Hantharwady United - Ispe FC | Ospite +0.25 @1.85 EV +2.1% -> in chiusura +3.8% | 3-2 -1.00u
+  2026-12-20 -37' Yadanarbon FC - YANGON UNITED | 2 @1.38 EV +8.5% -> in chiusura n.d. | 1-2 +0.38u
+  2026-12-20 -7' UD San Sebastian Reyes B - Fuenlabrada | Ospite -0.75 @1.85 EV +6.4% -> in chiusura +7.7% | 1-0 -1.00u
+  2026-12-20 -7' Ankarademirspor - Inegolspor | Casa -1.00 @1.98 EV +2.2% -> in chiusura +3.9% | 3-2 +0.00u
+  2026-12-20 -7' Iskenderun FK - Kahramanmaras Bld | Ospite -2.25 @1.85 EV +6.6% -> in chiusura +9.0% | 0-3 +0.85u
+  2026-12-20 -7' Visakha FC - Tiffy Army FC | Over 4.5 @1.9 EV +4.3% -> in chiusura +5.8% | 10-2 +0.90u
+  2026-12-20 -7' Visakha FC - Tiffy Army FC | Casa -3.25 @1.9 EV +6.0% -> in chiusura +9.4% | 10-2 +0.90u
+  2026-12-20 -7' Baleares - Castellon B | Over 3 @1.85 EV +1.9% -> in chiusura +3.2% | 3-2 +0.85u
+  2026-12-20 -7' Atletico Zabal U19 - Sporting Atletico U19 | 2 @2.6 EV +2.6% -> in chiusura n.d. | 1-2 +1.60u
+  2026-12-20 -7' Marbella U19 - Cadiz U19 | Casa -1.00 @1.85 EV +5.4% -> in chiusura +0.6% | 3-2 +0.00u
+  2026-12-20 -7' FC Martinenc - Pobla Mafumet | Casa 0.00 @1.9 EV +10.8% -> in chiusura +11.5% | 1-0 +0.90u
+  2026-12-20 -7' FC Martinenc - Pobla Mafumet | 1 @2.45 EV +8.4% -> in chiusura n.d. | 1-0 +1.45u
+  2026-12-20 -37' Calavera CF U19 - Malaga U19 | Over 3 @1.8 EV +1.6% -> in chiusura +3.7% | 0-1 -1.00u
+  2026-12-20 -37' Calavera CF U19 - Malaga U19 | Casa +1.00 @2.0 EV +10.7% -> in chiusura +15.1% | 0-1 +0.00u
+  2026-12-20 -7' FK Velez Mostar - Borac Banja Luka | 2 @1.57 EV +4.0% -> in chiusura n.d. | 1-3 +0.57u
+  2026-12-20 -7' FK Velez Mostar - Borac Banja Luka | Ospite -1.00 @2.05 EV +9.0% -> in chiusura +10.2% | 1-3 +1.05u
+  2026-12-20 -7' Durham Wildcats LFC (W) - Ipswich Town (W) | Ospite -0.75 @1.9 EV +5.3% -> in chiusura +4.9% | 1-3 +0.90u
+  2026-12-20 -7' FC Bekasi City - PSIS Semarang | 2 @1.8 EV +4.4% -> in chiusura n.d. | 1-2 +0.80u
+  2026-12-20 -7' FC Bekasi City - PSIS Semarang | Ospite -0.75 @2.0 EV +4.1% -> in chiusura +4.5% | 1-2 +0.50u
+  2026-12-20 -7' Persiba Balikpapan - Persipura Jayapura | Under 2.75 @2.0 EV +4.4% -> in chiusura +5.7% | 0-2 +1.00u
+  2026-12-20 -7' Queen\s Park (W) - Renfrew (W) | 1 @1.13 EV +2.0% -> in chiusura n.d. | 5-2 +0.13u
+  2026-12-20 -7' Muang Thong United - Kasetsart FC | 1 @1.42 EV +2.9% -> in chiusura n.d. | 3-2 +0.42u
+  2026-12-20 -37' PAEEK - E.N.Paralimniou | Casa -0.75 @2.0 EV +4.9% -> in chiusura -3.0% | 0-1 -1.00u
+  2026-12-20 -7' Jeunesse Sportive Omrane - ES Hamam-Sousse | Casa -0.25 @1.78 EV +2.4% -> in chiusura +3.4% | 2-1 +0.78u
+  2026-12-20 -37' Las Palmas C - Marino | 1 @1.7 EV +5.2% -> in chiusura n.d. | 2-1 +0.70u
+  2026-12-20 -7' Spartans (W) - Celtic (W) | Under 4.25 @1.83 EV +3.4% -> in chiusura +7.4% | 0-1 +0.83u
+  2026-12-20 -7' Aduana Stars - Vision FC | Ospite +1.00 @1.78 EV +1.7% -> in chiusura +4.4% | 0-1 +0.78u
+  2026-12-20 -7' Rivers United - Enyimba | Over 2.75 @1.83 EV +2.4% -> in chiusura -2.1% | 1-0 -1.00u
+  2026-12-20 -7' Al-Riffa - Manama Club | Under 3.5 @1.9 EV +1.9% -> in chiusura +1.9% | 3-1 -1.00u
+  2026-12-20 -7' Al-Jazira(UAE) - Al-Garrafa | Under 3 @1.95 EV +3.7% -> in chiusura +4.2% | 2-1 +0.00u
+  2026-12-20 -7' Motril - Torredonjimeno | Casa -1.25 @2.03 EV +2.3% -> in chiusura +4.5% | 5-0 +1.03u
+  2026-12-20 -7' Humble Lions - Tivoli Gardens FC | 2 @1.25 EV +8.2% -> in chiusura n.d. | 0-1 +0.25u
+  2026-12-20 -7' Humble Lions - Tivoli Gardens FC | Ospite -1.75 @1.8 EV +18.2% -> in chiusura +18.7% | 0-1 -1.00u
+  2026-12-21 -7' Croissant Msaken - Sfax Railways | Under 2 @1.98 EV +4.1% -> in chiusura +4.8% | 1-1 +0.00u
+  2026-12-21 -7' US Tataouine - E.S.Beni Khalled | Ospite +1.25 @1.78 EV +9.8% -> in chiusura +12.3% | 0-0 +0.78u
