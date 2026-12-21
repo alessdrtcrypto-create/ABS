@@ -1,0 +1,26 @@
+Book in ritardo: primi 4 (come il motore oggi)
+Giorni confrontati: 139 (2026-08-01 - 2026-12-17)
+
+ago-set: giocate in comune 2165, solo base 167, solo dedup 36
+  BASE tutte                 n=2332  ROI  +11.7%  t +6.3  utile  +272.1u
+  BASE spread                n=1345  ROI  +12.3%  t +5.2  utile  +164.8u
+  BASE Over/Under            n=631   ROI   +6.6%  t +1.9  utile   +41.6u
+  BASE 1X2 e altri           n=356   ROI  +18.5%  t +3.3  utile   +65.7u
+  BASE   tolte da dedup      n=167   ROI  +13.2%  t +1.9  utile   +22.0u
+  DEDUP tutte                n=2201  ROI  +11.9%  t +6.2  utile  +261.0u
+  DEDUP spread               n=1289  ROI  +12.7%  t +5.3  utile  +164.0u
+  DEDUP Over/Under           n=575   ROI   +7.4%  t +2.0  utile   +42.5u
+  DEDUP 1X2 e altri          n=337   ROI  +16.2%  t +2.8  utile   +54.5u
+  DEDUP   aggiunte da dedup  n=36    ROI  +30.4%  t +2.2  utile   +10.9u
+
+ott-dic: giocate in comune 1055, solo base 96, solo dedup 26
+  BASE tutte                 n=1151  ROI   +9.2%  t +3.3  utile  +106.2u
+  BASE spread                n=383   ROI  +12.8%  t +2.9  utile   +48.9u
+  BASE Over/Under            n=226   ROI  +13.7%  t +2.4  utile   +31.0u
+  BASE 1X2 e altri           n=542   ROI   +4.8%  t +1.1  utile   +26.3u
+  BASE   tolte da dedup      n=96    ROI   -4.4%  t -0.5  utile    -4.2u
+  DEDUP tutte                n=1081  ROI  +10.3%  t +3.6  utile  +111.0u
+  DEDUP spread               n=350   ROI  +14.0%  t +3.1  utile   +49.0u
+  DEDUP Over/Under           n=205   ROI  +15.7%  t +2.6  utile   +32.1u
+  DEDUP 1X2 e altri          n=526   ROI   +5.7%  t +1.3  utile   +29.8u
+  DEDUP   aggiunte da dedup  n=26    ROI   +2.1%  t +0.1  utile    +0.5u

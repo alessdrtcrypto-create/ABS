@@ -29,9 +29,10 @@ class Settings:
     history_dir: str = field(default_factory=lambda: os.environ.get("ABS_HISTORY_DIR", "data/history"))
     registry_path: str = field(default_factory=lambda: os.environ.get("ABS_REGISTRY", "data/registro.json"))
     # Mercati da non proporre mai nel pronostico (preferenza dell'utente). Separati da virgola; "" = nessuno.
-    # Book clonati (quote identiche, stesso fornitore, es. Crown = 188bet): se True contano una volta sola anche
-    # nella quota equa di consenso. Sperimentale: da adottare solo se il backtest lo conferma.
-    dedup_clones: bool = field(default_factory=lambda: os.environ.get("ABS_DEDUP_CLONI", "0") == "1")
+    # Book clonati (quote identiche, stesso fornitore, es. Crown = 188bet): contano una volta sola anche nella quota
+    # equa di consenso. Adottato dopo il backtest ago-dic 2026 (scripts/backtest_cloni.py): Bet365 in ritardo
+    # +11.7% -> +11.9% e +9.2% -> +10.3%. ABS_DEDUP_CLONI=0 per tornare al calcolo precedente.
+    dedup_clones: bool = field(default_factory=lambda: os.environ.get("ABS_DEDUP_CLONI", "1") == "1")
     excluded_markets: tuple = field(default_factory=lambda: tuple(
         m.strip().lower() for m in os.environ.get("ABS_EXCLUDE_MARKETS", "multigol").split(",") if m.strip()))
 

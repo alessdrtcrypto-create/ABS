@@ -8,7 +8,9 @@ e Over/Under su tutte le linee, stake 1, quota reale Bet365.
 Regola fissata prima: si adotta DEDUP solo se il ROI è migliore in entrambi i periodi (agosto-settembre e
 ottobre-dicembre) senza un calo drastico del numero di giocate.
 
-Uso: python scripts/backtest_cloni.py <cartella_base> <cartella_dedup>
+Uso: python scripts/backtest_cloni.py <cartella_base> <cartella_dedup> [--tutti]
+  --tutti: usa la lista completa dei book in ritardo invece dei primi 4 esposti dal motore (controllo: sull'archivio
+           il risultato è identico, il taglio ai primi 4 non esclude giocate Bet365)
 """
 import gzip
 import json
@@ -22,6 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest import profitto  # noqa: E402
 
 
+TUTTI = "--tutti" in sys.argv  # lista completa dei book in ritardo invece dei primi 4
+
+
 def giocate(fa):
     out = []
     for l in gzip.open(fa, "rt"):
@@ -29,9 +34,13 @@ def giocate(fa):
         if not r.get("ris") or "cand" not in r:
             continue
         for c in r["cand"]:
-            if c["esito"] in r["ritardo"] and c["book"] == "Bet365" and c["quota"] and c["f"] is not None \
-                    and (c["ev"] or 0) > 0:
-                mk = "spread" if c["mercato"] == "Handicap asiatico" else "Over/Under"
+            # lista completa dei book in ritardo (stessi criteri del motore, senza il taglio ai primi 4)
+            lag = c.get("valore") == "verificato" and (c.get("coerenza") or 0) >= 0 and (c.get("prob") or 0) >= 35 \
+                and c["mercato"] != "ACX" and not (r.get("conv") and c.get("asse") == "risultato")
+            if (lag if TUTTI else c["esito"] in r["ritardo"]) and c["book"] == "Bet365" and c["quota"] \
+                    and c["f"] is not None and (c["ev"] or 0) > 0:
+                mk = "spread" if c["mercato"] == "Handicap asiatico" else (
+                    "Over/Under" if c["esito"].startswith(("Over", "Under")) else "1X2 e altri")
                 out.append((r["id"], c["esito"], mk, profitto(c["f"], c["quota"])))
     return out
 
@@ -45,7 +54,9 @@ def riga(nome, v):
 
 
 def main():
-    b, d = Path(sys.argv[1]) / "analisi", Path(sys.argv[2]) / "analisi"
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    b, d = Path(args[0]) / "analisi", Path(args[1]) / "analisi"
+    print("Book in ritardo:", "lista completa" if TUTTI else "primi 4 (come il motore oggi)")
     giorni = sorted({f.name for f in b.glob("*.jsonl.gz")} & {f.name for f in d.glob("*.jsonl.gz")})
     acc = defaultdict(list)
     diff = defaultdict(int)
@@ -71,7 +82,7 @@ def main():
         print(f"\n{per}: giocate in comune {diff[(per, 'in comune')]}, solo base {diff[(per, 'solo base')]}, "
               f"solo dedup {diff[(per, 'solo dedup')]}")
         for nome in ("BASE", "DEDUP"):
-            for k in ("tutte", "spread", "Over/Under", "  tolte da dedup", "  aggiunte da dedup"):
+            for k in ("tutte", "spread", "Over/Under", "1X2 e altri", "  tolte da dedup", "  aggiunte da dedup"):
                 if (per, nome, k) in acc:
                     print(riga(f"{nome} {k}", acc[(per, nome, k)]))
 

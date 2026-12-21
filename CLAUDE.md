@@ -12,7 +12,8 @@ dell'utente e le lezioni imparate dagli errori: va aggiornato ogni volta che si 
 
 ## Il metodo (stato attuale)
 - Giocata principale verificata: **Bet365 in ritardo**. Bet365 paga sopra la quota equa del consenso di tutti i
-  book (Sbobet, Crown, 188bet, 12bet, 18bet, Bet365, pesati per categoria) alle quote di chiusura.
+  book (Sbobet, Crown, 188bet, 12bet, 18bet, Bet365, pesati per categoria; Crown e 188bet, clonati, contano
+  una volta sola) alle quote di chiusura.
   Vale per l'handicap asiatico e per l'Over/Under su tutte le linee.
 - Blocchi: niente giocate contro il movimento concorde di spread e 1X2; niente Under con favorito netto
   (0.75-1.25 gol) e linea gol <= 2.25.
@@ -50,8 +51,12 @@ dell'utente e le lezioni imparate dagli errori: va aggiornato ogni volta che si 
 9. **Notifiche a partita iniziata**: la pagina di confronto mostra ancora le quote pre-partita, ma l'utente non può
    più giocarle. Su ntfy non si inviano.
 10. **Categorie di campionato**: nessuna da escludere. Bet365 è più in ritardo nelle serie minori e nelle coppe.
-11. **Crown = 188bet** (quote identiche): nel consenso contano due volte. Test in corso con l'opzione
-    `ABS_DEDUP_CLONI`. Aggiornare questa riga con l'esito.
+11. **Crown = 188bet** (quote identiche): contavano due volte nella quota equa. Test su 139 giorni (dic 2026):
+    contandoli una volta Bet365 in ritardo passa da +11.7% a +11.9% (ago-set) e da +9.2% a +10.3% (ott-dic), con
+    circa il 6% di giocate in meno. Adottato (`dedup_clones`, attivo di default). Miglioramento piccolo, fiducia
+    media: e' soprattutto una correzione di metodo.
+12. **Processi lunghi in background**: il computer cloud puo' riavviarsi di notte e interromperli. Lanciarli come
+    attivita' tracciata e renderli riprendibili (backtest.py salta i giorni gia' fatti).
 
 ## Da fare / da ricontrollare
 - Ogni mese: riscaricare l'archivio dei giorni nuovi (`scripts/archivio_scarica.py`) e rifare la verifica di
