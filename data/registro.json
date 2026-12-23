@@ -2174,8 +2174,15 @@
   "prob_modello_pct": 51.9,
   "quota_chiusura": 2.03,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "vinta",
   "simulata": true,
-  "note": "[NTFY BET365] 09:00 ita, quota di chiusura Bet365, quota equa 1.925, EV +5.4%, Sbobet @1.8 | rif=7ed5d1ba831cd5244f62fbecd14f142f5ecb6492"
+  "note": "[NTFY BET365] 09:00 ita, quota di chiusura Bet365, quota equa 1.925, EV +5.4%, Sbobet @1.8 | rif=7ed5d1ba831cd5244f62fbecd14f142f5ecb6492 | Risultato: 1-4 (1T 0-2)",
+  "verifica_chiusura": {
+   "quota_equa_finale": 1.863,
+   "bet365_finale": null,
+   "ev_quota_presa_pct": 8.95,
+   "ancora_valida": true,
+   "clv_su_bet365_pct": null
+  }
  }
 ]
