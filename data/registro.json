@@ -2184,5 +2184,39 @@
    "ancora_valida": true,
    "clv_su_bet365_pct": null
   }
+ },
+ {
+  "id": "efe3b215",
+  "data": "2026-12-23",
+  "partita": "Persib Bandung - Bhayangkara Solo FC",
+  "campionato": "Indonesia Super League",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Ospite +1.25 (handicap asiatico)",
+  "bookmaker": "Bet365",
+  "quota": 1.83,
+  "stake": 1.0,
+  "prob_modello_pct": 56.3,
+  "quota_chiusura": 1.83,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 13:00 ita, quota di chiusura Bet365, quota equa 1.777, EV +2.7%, Sbobet linea casa -1.00: Casa @1.92 / Ospite @1.92 | rif=94afd36bbfff96246b41870d2112f11ae059c6b0"
+ },
+ {
+  "id": "2df6e72f",
+  "data": "2026-12-23",
+  "partita": "Persib Bandung - Bhayangkara Solo FC",
+  "campionato": "Indonesia Super League",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 3",
+  "bookmaker": "Bet365",
+  "quota": 1.95,
+  "stake": 1.0,
+  "prob_modello_pct": 52.8,
+  "quota_chiusura": 1.95,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 13:00 ita, quota di chiusura Bet365, quota equa 1.895, EV +2.3%, Sbobet @1.8 | rif=94afd36bbfff96246b41870d2112f11ae059c6b0"
  }
 ]
