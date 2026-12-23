@@ -2160,5 +2160,22 @@
   "risultato": "vinta",
   "simulata": true,
   "note": "[NTFY BET365] 21:15 ita (notifica arrivata a partita iniziata: (live 9')), quota di chiusura Bet365, quota equa 1.864, EV +4.1%, Sbobet @1.78 | rif=2607494efcebf4a6485b0016cf8f3e0ff9f96644 | Risultato: 2-3 (1T 2-1)"
+ },
+ {
+  "id": "1f0d3b41",
+  "data": "2026-12-23",
+  "partita": "PVF-CAND U19 - T T Hanoi U19",
+  "campionato": "Vietnam Championship U19",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Ospite -0.50 (handicap asiatico)",
+  "bookmaker": "Bet365",
+  "quota": 2.03,
+  "stake": 1.0,
+  "prob_modello_pct": 51.9,
+  "quota_chiusura": 2.03,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 09:00 ita, quota di chiusura Bet365, quota equa 1.925, EV +5.4%, Sbobet @1.8 | rif=7ed5d1ba831cd5244f62fbecd14f142f5ecb6492"
  }
 ]
