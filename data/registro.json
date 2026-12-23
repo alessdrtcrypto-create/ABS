@@ -2218,5 +2218,22 @@
   "risultato": "in attesa",
   "simulata": true,
   "note": "[NTFY BET365] 13:00 ita, quota di chiusura Bet365, quota equa 1.895, EV +2.3%, Sbobet @1.8 | rif=94afd36bbfff96246b41870d2112f11ae059c6b0"
+ },
+ {
+  "id": "1e8f1524",
+  "data": "2026-12-23",
+  "partita": "AL Salt - Dogra FC",
+  "campionato": "Jordan Premier League",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Ospite +0.50 (handicap asiatico)",
+  "bookmaker": "Bet365",
+  "quota": 2.0,
+  "stake": 1.0,
+  "prob_modello_pct": 50.8,
+  "quota_chiusura": 2.0,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 14:00 ita, quota di chiusura Bet365, quota equa 1.969, EV +1.6%, Sbobet linea casa -0.25: Casa @1.66 / Ospite @2.16 | rif=049b1ee655b7db76b1e45a2b46c68f1d2b42c77f"
  }
 ]
