@@ -2256,5 +2256,39 @@
    "ancora_valida": false,
    "clv_su_bet365_pct": 0.0
   }
+ },
+ {
+  "id": "001409d4",
+  "data": "2026-12-24",
+  "partita": "Pattani - Chonburi Shark FC",
+  "campionato": "Thai League 1",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Ospite -0.50 (handicap asiatico)",
+  "bookmaker": "Bet365",
+  "quota": 1.95,
+  "stake": 1.0,
+  "prob_modello_pct": 55.2,
+  "quota_chiusura": 1.95,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.811, EV +7.7%, Sbobet linea casa +0.75: Casa @1.99 / Ospite @1.89 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a"
+ },
+ {
+  "id": "85afaa52",
+  "data": "2026-12-24",
+  "partita": "Pattani - Chonburi Shark FC",
+  "campionato": "Thai League 1",
+  "mercato": "Under/Over",
+  "esito_giocato": "2",
+  "bookmaker": "Bet365",
+  "quota": 1.9,
+  "stake": 1.0,
+  "prob_modello_pct": 55.2,
+  "quota_chiusura": 1.9,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.81, EV +4.9%, Sbobet @1.72 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a"
  }
 ]
