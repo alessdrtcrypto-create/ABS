@@ -2270,9 +2270,16 @@
   "prob_modello_pct": 55.2,
   "quota_chiusura": 1.95,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.811, EV +7.7%, Sbobet linea casa +0.75: Casa @1.99 / Ospite @1.89 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a"
+  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.811, EV +7.7%, Sbobet linea casa +0.75: Casa @1.99 / Ospite @1.89 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a | Risultato: 1-1 (1T 0-1)",
+  "verifica_chiusura": {
+   "quota_equa_finale": 1.807,
+   "bet365_finale": 1.95,
+   "ev_quota_presa_pct": 7.89,
+   "ancora_valida": true,
+   "clv_su_bet365_pct": 0.0
+  }
  },
  {
   "id": "85afaa52",
@@ -2287,9 +2294,9 @@
   "prob_modello_pct": 55.2,
   "quota_chiusura": 1.9,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "persa",
   "simulata": true,
-  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.81, EV +4.9%, Sbobet @1.72 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a"
+  "note": "[NTFY BET365] 12:00 ita, quota di chiusura Bet365, quota equa 1.81, EV +4.9%, Sbobet @1.72 | rif=a21b701bcbd47b22ab21d6a74b7f48af927c586a | Risultato: 1-1 (1T 0-1)"
  },
  {
   "id": "ea51a1b4",
