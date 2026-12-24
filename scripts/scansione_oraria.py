@@ -4,6 +4,7 @@ Stato delle partite gia' segnalate in data/auto/segnalate.json."""
 import json, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
@@ -46,7 +47,7 @@ for r in cands:
         print("errore confronto", r["partita"], e)
         continue
     pr = a["pronostico_regole"]
-    ko_it = (datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")) + timedelta(hours=1)).strftime("%H:%M")
+    ko_it = datetime.fromisoformat(r["kickoff_utc"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
     mov = movimenti(data)
     mtxt = mov["testo"] if mov else "movimenti n.d."
     lt = lettura_spread_total(data)

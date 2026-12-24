@@ -64,6 +64,11 @@ dell'utente e le lezioni imparate dagli errori: va aggiornato ogni volta che si 
     potrebbe non essere piu' disponibile su Bet365; va controllata dal vivo.
 14. **Resoconti incompleti**: "nessuna giocata" va detto distinguendo i segnali delle :50 dalle conferme al via, e
     citando i segnali spariti.
+15. **"Non arrivano segnali"** (24 dic 2026): per rispondere serviva ricostruire tutto a mano (ntfy conserva i messaggi
+    solo circa 12 ore e le sessioni programmate non salvano nulla). Ora si lancia prima `python scripts/diagnosi.py`
+    e si ricontrollano le chiusure dei segnali "NON confermata". Limite: non dimostra che la notifica arrivi al telefono.
+16. **Ora italiana fissata a UTC+1** in scansione e conferme: con l'ora legale (da fine marzo) sarebbe stata sbagliata
+    di un'ora. Usare sempre `ZoneInfo("Europe/Rome")`.
 
 ## Da fare / da ricontrollare
 - Quando gli spariti dal 22/12 arrivano a 200 (e comunque alla verifica del 20 gennaio): rilanciare

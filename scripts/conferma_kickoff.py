@@ -6,6 +6,7 @@ Uso: python scripts/conferma_kickoff.py [minuti_prima=10] [minuti_dopo=5]"""
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from abs_analyzer.config import Settings
@@ -78,7 +79,7 @@ for cid, m in cands.items():
                     sr=pr["segnale_risultato"], segnali=sig,
                     ritardo=[(c["esito"], c["miglior_quota"], c["bookmaker"], c["ev_pct"]) for c in pr.get("book_in_ritardo", [])][:2]))
 out.sort(key=lambda x: (rank[x["fiducia"]], -abs(x["sg"]) - abs(x["sr"])))
-ita = (now + timedelta(hours=1)).strftime("%H:%M")
+ita = now.astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
 print(f"Conferma al via {ita} (ora italiana): {len(cands)} partite in partenza controllate su tutti i book, "
       f"{len(b365)} giocate BET365 IN RITARDO (verificate), {len(out)} conferme informative (fiducia media/alta, quota >= {QUOTA_MIN}), {scarse} senza conferma, "
       f"{len(bassa_quota)} scartate per quota bassa, {len(bloccate)} bloccate, {errori} errori")
@@ -99,7 +100,7 @@ for x in b365:
         continue
     try:  # orario d'inizio della partita (ora italiana), non quello dell'esecuzione
         ko = datetime.fromisoformat(x["kickoff"].replace("Z", "+00:00"))
-        ko_ita = (ko + timedelta(hours=1)).strftime("%H:%M")
+        ko_ita = ko.astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
     except (KeyError, ValueError, AttributeError):
         ko, ko_ita = None, ita
     if ko is not None and datetime.now(timezone.utc) > ko + timedelta(minutes=1):
