@@ -2386,5 +2386,22 @@
    "ancora_valida": true,
    "clv_su_bet365_pct": 0.0
   }
+ },
+ {
+  "id": "413007f2",
+  "data": "2026-12-24",
+  "partita": "Raja Club Athletic - Wydad Casablanca",
+  "campionato": "Botola Pro 1",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 2",
+  "bookmaker": "Bet365",
+  "quota": 1.98,
+  "stake": 1.0,
+  "prob_modello_pct": 54.8,
+  "quota_chiusura": 1.98,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 19:00 ita, quota di chiusura Bet365, quota equa 1.826, EV +6.2%, Sbobet @1.66 | rif=f9fec9843279d2b25029075fa193e376e3ada5c0"
  }
 ]
