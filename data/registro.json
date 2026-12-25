@@ -2434,5 +2434,39 @@
    "ancora_valida": true,
    "clv_su_bet365_pct": null
   }
+ },
+ {
+  "id": "50b2b20d",
+  "data": "2026-12-25",
+  "partita": "Ghaz Al Shamal - Al-Naft",
+  "campionato": "Iraq Stars League",
+  "mercato": "Under/Over",
+  "esito_giocato": "Under 1.75",
+  "bookmaker": "Bet365",
+  "quota": 1.98,
+  "stake": 1.0,
+  "prob_modello_pct": 52.5,
+  "quota_chiusura": 1.98,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.905, EV +3.4%, Sbobet linea 1.5: Over @1.81 / Under @1.99 | rif=ff30c057cde563b16f08fb7d25cb9df2097d0d3c"
+ },
+ {
+  "id": "3b53b675",
+  "data": "2026-12-25",
+  "partita": "Dayrot - Tersana SC",
+  "campionato": "Egypt Division 2",
+  "mercato": "Handicap asiatico",
+  "esito_giocato": "Casa +1.00 (handicap asiatico)",
+  "bookmaker": "Bet365",
+  "quota": 1.95,
+  "stake": 1.0,
+  "prob_modello_pct": 58.2,
+  "quota_chiusura": 1.95,
+  "fiducia": "media",
+  "risultato": "in attesa",
+  "simulata": true,
+  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.718, EV +9.8%, Sbobet linea casa +0.75: Casa @1.88 / Ospite @1.88 | rif=0878483f593812d4586d4bdf2ffdd9bf57dfeb85"
  }
 ]
