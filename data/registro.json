@@ -2448,9 +2448,16 @@
   "prob_modello_pct": 52.5,
   "quota_chiusura": 1.98,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "mezza persa",
   "simulata": true,
-  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.905, EV +3.4%, Sbobet linea 1.5: Over @1.81 / Under @1.99 | rif=ff30c057cde563b16f08fb7d25cb9df2097d0d3c"
+  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.905, EV +3.4%, Sbobet linea 1.5: Over @1.81 / Under @1.99 | rif=ff30c057cde563b16f08fb7d25cb9df2097d0d3c | Risultato: 1-1 (1T 0-1)",
+  "verifica_chiusura": {
+   "quota_equa_finale": 1.905,
+   "bet365_finale": 1.98,
+   "ev_quota_presa_pct": 3.4,
+   "ancora_valida": true,
+   "clv_su_bet365_pct": 0.0
+  }
  },
  {
   "id": "3b53b675",
@@ -2465,8 +2472,15 @@
   "prob_modello_pct": 58.2,
   "quota_chiusura": 1.95,
   "fiducia": "media",
-  "risultato": "in attesa",
+  "risultato": "rimborsata",
   "simulata": true,
-  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.718, EV +9.8%, Sbobet linea casa +0.75: Casa @1.88 / Ospite @1.88 | rif=0878483f593812d4586d4bdf2ffdd9bf57dfeb85"
+  "note": "[NTFY BET365] 13:30 ita, quota di chiusura Bet365, quota equa 1.718, EV +9.8%, Sbobet linea casa +0.75: Casa @1.88 / Ospite @1.88 | rif=0878483f593812d4586d4bdf2ffdd9bf57dfeb85 | Risultato: 1-2 (1T 0-2)",
+  "verifica_chiusura": {
+   "quota_equa_finale": 1.691,
+   "bet365_finale": null,
+   "ev_quota_presa_pct": 11.12,
+   "ancora_valida": true,
+   "clv_su_bet365_pct": null
+  }
  }
 ]
